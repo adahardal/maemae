@@ -368,7 +368,7 @@ begin
   update public.hunts set from_user = nw where from_user = old;
   update public.hunts set to_user = nw where to_user = old;
   delete from public.push_subs where user_id = old;
-  select code into oldcode from public.profiles where id = old;
+  select p.code into oldcode from public.profiles p where p.id = old;   -- p.code: the argument is also called code
   update public.profiles set code = upper(substr(md5(gen_random_uuid()::text), 1, 7)) where id = old;   -- frees the friend code
   update public.profiles n set name = o.name, extra = o.extra, code = oldcode from public.profiles o where n.id = nw and o.id = old;
   delete from public.recovery where user_id = nw;
