@@ -841,7 +841,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 <main class="library">
   <div class="lib-head">
     <div class="logo-big"><svg><use href="#logo"/></svg><div><h1>maemae</h1><p>kedi kütüphanemiz</p></div></div>
-    <div class="head-r"><button class="paw-chip" id="pawChip" aria-label="Pati puanı ve kedi dükkanı">🐾 <b id="pawN">0</b></button>
+    <div class="head-r"><button class="paw-chip" id="pawChip" aria-label="Pati puanı ve kedi dükkanı">💎 <b id="pawN">0</b></button>
     <button class="menu-btn" id="menuBtn" aria-label="Menü">☰ Menü<span class="cnt hidden" id="menuCnt"></span></button></div>
   </div>
   <div class="lib-stats" id="libStats"></div>
@@ -948,7 +948,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
       <button class="menu-row" id="mapBtn"><i>🗺️</i><span><b>Harita</b><small>Kedilerin ve keşfettiğin yerler</small></span></button>
       <button class="menu-row" id="fameBtn"><i>🏆</i><span><b>En iyiler</b><small>En sevilen kediler sıralaması</small></span></button>
       <button class="menu-row" id="fuseBtn"><i>🧬</i><span><b>Birleştir</b><small>5 kartı birleştir, bir üst seviye kazan</small></span></button>
-      <button class="menu-row" id="shopBtn"><i>🛍️</i><span><b>Kedi dükkanı</b><small>Pati puanlarını harca</small></span></button>
+      <button class="menu-row" id="shopBtn"><i>🛍️</i><span><b>Kedi dükkanı</b><small>💎 Pati puanlarını harca</small></span></button>
       <button class="menu-row" id="awardsBtn"><i>🏅</i><span><b>Ödüller</b><small>Rozetler, ödül yolu ve hakların</small></span></button>
     </div>
     <div class="panel menu-list">
@@ -956,6 +956,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
       <button class="menu-row" id="accountBtn"><i>🔑</i><span><b>Hesap ve kurtarma</b><small id="accState">Telefon değişirse kartların kaybolmasın</small></span></button>
       <button class="menu-row" id="themeBtn"><i>🎨</i><span><b>Arka plan rengi</b><small>Uygulamanın rengini seç</small></span></button>
       <button class="menu-row" data-keep id="soundBtn"><i>🔊</i><span><b>Ses</b><small>Pırıltı ve miyav sesleri</small></span><em class="tgl" id="soundState"></em></button>
+      <button class="menu-row" data-keep id="powerBtn"><i>🔋</i><span><b>Pil tasarrufu</b><small>Kartları 3D yerine hafif görünümle aç, telefon daha az ısınsın</small></span><em class="tgl" id="powerState"></em></button>
       <button class="menu-row" data-keep id="pushBtn"><i>🔔</i><span><b>Bildirimler</b><small>Teklif, paket ya da kedi avı gelince haber ver</small></span><em class="tgl" id="pushState"></em></button>
     </div>
   </div>
@@ -1871,7 +1872,7 @@ let card3d = null, fails3d = 0;
 const load3D = () => import('./card3d.js?v=4');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
 async function start3D(delay = 0){
   const card = vCard, c = curCard;
-  if (fails3d > 2 || !card || !location.protocol.startsWith('http')) return;
+  if (DB.lowPower || fails3d > 2 || !card || !location.protocol.startsWith('http')) return;   // battery saver keeps the lighter CSS card
   const here = () => vCard === card && !vScene.querySelector('.mystery');
   try {
     const mod = await load3D(); await wait(delay); if (!here()) return;
@@ -3339,7 +3340,7 @@ async function upsertCards(list, now){
 }
 // everything that is not a card or binder (badges, tokens, quests…) rides along on the profile
 const EXTRA = ['added','tokens','claimed','badges','unlocked','upgrades','rarities','streak','players','secrets','pets',
-  'questsDone','huntsWon','tradesDone','quests','theme','themePat','fog','sound','giftOpened','recovery','paws'];
+  'questsDone','huntsWon','tradesDone','quests','theme','themePat','fog','sound','giftOpened','recovery','paws','lowPower'];
 const extraOf = () => Object.fromEntries(EXTRA.filter(k => DB[k] !== undefined).map(k => [k, DB[k]]));
 async function pushLocal(){
   const S = DB.sync, now = new Date().toISOString();
@@ -3853,6 +3854,7 @@ function pingHunt(id){
 function renderMenu(){
   if (!DB) return;
   $('#soundState').textContent = DB.sound ? 'Açık' : 'Kapalı'; $('#soundState').classList.toggle('on', !!DB.sound);
+  $('#powerState').textContent = DB.lowPower ? 'Açık' : 'Kapalı'; $('#powerState').classList.toggle('on', !!DB.lowPower);
   $('#pushState').textContent = DB.push ? 'Açık' : 'Kapalı'; $('#pushState').classList.toggle('on', !!DB.push);
   $('#accState').textContent = DB.recovery ? `✅ Kurtarma kodu var · ${new Date(DB.recovery).toLocaleDateString('tr-TR')}` : '⚠️ Kurtarma kodu yok, oluşturmanı öneririm';
   const n = (+$('#tradeCnt').textContent || 0) + (+$('#questCnt').textContent || 0);
@@ -3944,6 +3946,7 @@ async function setPush(on){
   saveLocal(); renderMenu();
 }
 $('#pushBtn').onclick = () => setPush(!DB.push);
+$('#powerBtn').onclick = () => { DB.lowPower = !DB.lowPower; saveLocal(); renderMenu(); notify(DB.lowPower ? '🔋 Pil tasarrufu açık: kartlar hafif görünümle açılacak' : '✨ Kartlar yine 3D açılacak'); };
 
 /* ---------- paw points and the cat shop ---------- */
 // points go to the wallet of whoever opened the card, they are never written on the card: a traded card carries no "value"
@@ -3952,7 +3955,7 @@ const cardPaws = c => RPAWS[c.rarity] * (c.shinyCat ? 2 : 1) + (c.season ? 5 : 0
 function addPaws(n, why){
   if (!n) return;
   DB.paws = (DB.paws || 0) + n; persist();
-  notify(`+${n} 🐾${why ? ' · ' + why : ''}`);
+  notify(`+${n} 💎${why ? ' · ' + why : ''}`);
   renderPaws(); if (isOpen('#shopView')) renderShop();
 }
 function renderPaws(){ if (DB) $('#pawN').textContent = DB.paws || 0; }
@@ -3973,12 +3976,12 @@ const SHOP_ITEM = Object.fromEntries(SHOP.flatMap(g => g.items).map(i => [i.id, 
 function renderShop(){
   const w = DB.paws || 0;
   $('#shopBody').innerHTML = `
-    <div class="panel shop-wallet"><span class="sw-n">🐾 ${w}</span><span>pati puanın var</span></div>
+    <div class="panel shop-wallet"><span class="sw-n">💎 ${w}</span><span>pati puanın var</span></div>
     ${SHOP.map(g => `<div class="panel"><h3>${g.g}</h3><div class="shop-grid">${g.items.map(i => { const own = i.own?.();
       return `<div class="shop-item${own ? ' own' : ''}"><span class="si-e"${i.sw ? ` style="background:${i.sw}"` : ''}>${i.e}</span>
         <b>${esc(i.t)}</b><small>${esc(i.have ? i.have() : i.d)}</small>
-        ${own ? '<span class="si-own">✓ Sende</span>' : `<button class="btn small" data-buy="${esc(i.id)}"${w < i.p ? ' disabled' : ''}>🐾 ${i.p}</button>`}</div>`; }).join('')}</div></div>`).join('')}
-    <div class="panel"><h3>🐾 Nasıl kazanılır?</h3>
+        ${own ? '<span class="si-own">✓ Sende</span>' : `<button class="btn small" data-buy="${esc(i.id)}"${w < i.p ? ' disabled' : ''}>💎 ${i.p}</button>`}</div>`; }).join('')}</div></div>`).join('')}
+    <div class="panel"><h3>💎 Nasıl kazanılır?</h3>
       <p class="hint-txt">Zarla açılan her kart: Common 1 · Uncommon 2 · Rare 5 · Epic 10 · Mythic 25 · Legendary 50 (shiny 2 kat, mevsim kartı +5). Nadirliği elle seçilen kartlar puan getirmez.</p>
       <p class="hint-txt">Görev +10 · üç görev birden +20 · 🐾 Yine gördük +2 · kart yükselince +5 · yeni bölge +5 · kedi avı +15 · takas +3</p></div>`;
 }
@@ -3987,7 +3990,7 @@ $('#shopClose').onclick = () => hide('#shopView');
 $('#shopBody').addEventListener('click', e => {
   const b = e.target.closest('[data-buy]'); if (!b) return;
   const i = SHOP_ITEM[b.dataset.buy]; if (!i || i.own?.() || (DB.paws || 0) < i.p) return;
-  if (i.p >= 300 && !confirm(`${i.t} için 🐾 ${i.p} harcansın mı?`)) return;
+  if (i.p >= 300 && !confirm(`${i.t} için 💎 ${i.p} harcansın mı?`)) return;
   DB.paws -= i.p; i.buy(); persist();
   notify(`🛍️ ${i.e} ${esc(i.t)} senin!`, true); sfx.chime();
   renderShop(); renderPaws(); checkAwards();

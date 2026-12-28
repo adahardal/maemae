@@ -17,7 +17,7 @@ Sokakta gördüğümüz kedileri fotoğraflayıp koleksiyon kartına dönüştü
 - **🗺️ Harita** (Leaflet + OpenStreetMap), **🏆 En iyiler**, **🏅 Ödüller** (rozetler, kedi sayısına göre ödül yolu, şans patisi), **🔥 seri**, **🎂 yıl dönümleri**, **🎄 mevsim çerçeveleri**, **🔊 sesler**, **📤 kartı resim olarak paylaşma**.
 - **🔄 Takas:** arkadaş kodu ile eşleşme, birbirinin kütüphanesine bakma, takas ya da hediye teklifi, kabul/ret.
 - **📅 Günlük görevler** (`QUESTS`, her gün 3 tane, hepsi bitince şans patisi), **🧭 harita keşfi** (sis; her kedi ~1 km'lik kareyi açar), **🌦️ hava durumu** (Open-Meteo, konum ~1 km'ye yuvarlanarak), **🌈 shiny kedi** (`SHINY_ODDS`), **🎨 uygulama arka plan rengi** (`THEMES`).
-- **🐾 Pati puanı ve 🛍️ Kedi dükkanı:** sadece zarla açılan kartlar puan getirir (`RPAWS`, `cardPaws`); puan kartın değil açan kişinin cüzdanına yazılır (`DB.paws`). Dükkan: `SHOP`.
+- **💎 Pati puanı ve 🛍️ Kedi dükkanı:** sadece zarla açılan kartlar puan getirir (`RPAWS`, `cardPaws`); puan kartın değil açan kişinin cüzdanına yazılır (`DB.paws`). Dükkan: `SHOP`.
 - **Yıldızlar:** boş bırakılan özellik "bilinmiyor" sayılır, puan bilinenlerin ortalamasıdır (`score()`).
 - **Arkadaşla:** kartla not gönderme, 🎁 sürpriz paket (`packs` tablosu, `open_pack`), 🔎 kedi avı (`hunts` tablosu, `hunt_ping` mesafeyi sunucuda hesaplar).
 
