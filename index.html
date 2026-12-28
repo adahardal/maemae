@@ -880,6 +880,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
     <div id="map"></div>
     <div class="map-bar">
       <button class="btn soft" id="mapHere">📍 Neredeyim?</button>
+      <button class="btn soft" id="mapFog">🌫️ Sis: kapalı</button>
       <button class="btn hidden" id="mapPickOk">Bu konumu kaydet</button>
     </div>
     <div class="v-hint" id="mapHint"></div>
@@ -2547,6 +2548,7 @@ async function openMap(mode = 'browse', start = null, cb = null){
   $('#mapView').classList.toggle('pick', mode === 'pick');
   $('#mapTitle').textContent = mode === 'pick' ? '📍 Kedinin yerini seç' : '🗺️ Kedi haritası';
   $('#mapPickOk').classList.toggle('hidden', mode !== 'pick');
+  $('#mapFog').classList.toggle('hidden', mode === 'pick');
   $('#mapHint').textContent = mode === 'pick' ? 'Haritada kediyi bulduğunuz yere dokun' : '';
   show('#mapView');
   try { await loadLeaflet(); }
@@ -2579,6 +2581,7 @@ async function openMap(mode = 'browse', start = null, cb = null){
   }
 }
 $('#mapBtn').onclick = () => openMap('browse');
+$('#mapFog').onclick = () => { DB.fog = !DB.fog; saveLocal(); if (map && mapMode === 'browse') { fogLayer?.remove(); drawFog(); } };
 $('#mapClose').onclick = () => hide('#mapView');
 $('#mapHere').onclick = () => {
   if (!navigator.geolocation || !map) return notify('Konum alınamadı 😿');
@@ -3613,10 +3616,12 @@ let fogLayer = null;
 function drawFog(){
   const sq = [...exploredCells()].map(k => { const [a, b] = k.split(':').map(Number), s = a * CELL, w = b * CELL;
     return [[s, w], [s + CELL, w], [s + CELL, w + CELL], [s, w + CELL]]; });
+  // by default the map stays clear and explored squares glow soft pink; the fog is an opt-in game mode
   fogLayer = L.layerGroup([
-    L.polygon([[[85, -180], [85, 180], [-85, 180], [-85, -180]], ...sq], {stroke:false, fillColor:'#2b2250', fillOpacity:.55, interactive:false}),
-    ...sq.map(q => L.polygon(q, {color:'#ff8fc0', weight:1.5, fill:false, interactive:false}))
+    ...(DB.fog ? [L.polygon([[[85, -180], [85, 180], [-85, 180], [-85, -180]], ...sq], {stroke:false, fillColor:'#fff', fillOpacity:.7, interactive:false})] : []),
+    ...sq.map(q => L.polygon(q, {stroke:false, fillColor:'#ff8fc0', fillOpacity:DB.fog ? .12 : .28, interactive:false}))
   ]).addTo(map);
+  $('#mapFog').textContent = DB.fog ? '🌫️ Sis: açık' : '🌫️ Sis: kapalı';
 }
 
 /* ---------- shared album: every cat the two of you found together ---------- */
