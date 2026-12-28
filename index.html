@@ -802,6 +802,20 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 .binder .b-pat{position:absolute;inset:0;pointer-events:none}
 .pat-sw button{width:64px!important;height:52px!important;border-radius:14px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0 0 4px}
 .pat-sw button span{font-family:Grandstander;font-weight:800;font-size:11px;color:var(--ink);background:rgba(255,255,255,.85);border-radius:99px;padding:1px 6px}
+/* ---------- paw points + shop ---------- */
+.head-r{display:flex;align-items:center;gap:8px}
+.paw-chip{border:0;cursor:pointer;font-family:Grandstander;font-weight:800;font-size:15px;color:var(--ink);background:#fff3c4;border-radius:99px;padding:10px 14px;box-shadow:0 3px 0 rgba(61,44,62,.12)}
+.shop-wallet{display:flex;align-items:baseline;justify-content:center;gap:10px;font-weight:700}
+.sw-n{font-family:Grandstander;font-weight:900;font-size:32px}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.shop-item{background:var(--soft);border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.shop-item .si-e{font-size:30px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#fff}
+.shop-item b{font-family:Grandstander;font-weight:800;font-size:14px}
+.shop-item small{font-size:11px;font-weight:600;opacity:.6;min-height:28px}
+.shop-item .btn:disabled{opacity:.4}
+.shop-item.own{background:#e9f8ef}
+.si-own{font-family:Grandstander;font-weight:800;font-size:13px;color:#1f7a52;padding:6px 0}
+#shopView{z-index:12}
 </style>
 </head>
 <body>
@@ -827,7 +841,8 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 <main class="library">
   <div class="lib-head">
     <div class="logo-big"><svg><use href="#logo"/></svg><div><h1>maemae</h1><p>kedi kütüphanemiz</p></div></div>
-    <button class="menu-btn" id="menuBtn" aria-label="Menü">☰ Menü<span class="cnt hidden" id="menuCnt"></span></button>
+    <div class="head-r"><button class="paw-chip" id="pawChip" aria-label="Pati puanı ve kedi dükkanı">🐾 <b id="pawN">0</b></button>
+    <button class="menu-btn" id="menuBtn" aria-label="Menü">☰ Menü<span class="cnt hidden" id="menuCnt"></span></button></div>
   </div>
   <div class="lib-stats" id="libStats"></div>
   <div id="annivWrap"></div>
@@ -933,6 +948,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
       <button class="menu-row" id="mapBtn"><i>🗺️</i><span><b>Harita</b><small>Kedilerin ve keşfettiğin yerler</small></span></button>
       <button class="menu-row" id="fameBtn"><i>🏆</i><span><b>En iyiler</b><small>En sevilen kediler sıralaması</small></span></button>
       <button class="menu-row" id="fuseBtn"><i>🧬</i><span><b>Birleştir</b><small>5 kartı birleştir, bir üst seviye kazan</small></span></button>
+      <button class="menu-row" id="shopBtn"><i>🛍️</i><span><b>Kedi dükkanı</b><small>Pati puanlarını harca</small></span></button>
       <button class="menu-row" id="awardsBtn"><i>🏅</i><span><b>Ödüller</b><small>Rozetler, ödül yolu ve hakların</small></span></button>
     </div>
     <div class="panel menu-list">
@@ -950,6 +966,14 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
   <div class="wide">
     <div class="ov-head"><h2 class="ov-title">🔑 Hesap ve kurtarma</h2><button class="icon-btn" id="accClose" aria-label="Kapat">✕</button></div>
     <div id="accBody"></div>
+  </div>
+</div>
+
+<!-- ===== SHOP ===== -->
+<div class="overlay" id="shopView">
+  <div class="wide">
+    <div class="ov-head"><h2 class="ov-title">🛍️ Kedi dükkanı</h2><button class="icon-btn" id="shopClose" aria-label="Kapat">✕</button></div>
+    <div id="shopBody"></div>
   </div>
 </div>
 
@@ -1170,9 +1194,9 @@ const COLORS = {
 const CHARMS = Object.assign(
   Object.fromEntries(['🍓','😭','🪩','✨','😼','🧚🏻‍♀️','🪼','🌷','🌸','🌻','🍁','🍄','🍤','🍭','🧋','🎸','🗽','🗿','🎠','💒','🪆','🎏','💌'].map(e => [e, e])),
   {bow:'🎀', clover:'🍀', star:'⭐️', cherry:'🍒', bear:'🧸', heart:'💖', fish:'🐟', moon:'🌙', paw:'🐾', key:'🗝️', ball:'🎱', ghost:'👻'},
-  Object.fromEntries(['🐈','🌈','👑','🪐','🦄','💎','🪄'].map(e => [e, e]))
+  Object.fromEntries(['🐈','🌈','👑','🪐','🦄','💎','🪄','🧁','🪷','🫶'].map(e => [e, e]))
 );
-const CHARM_LOCK = {'🐈':1, '🌈':5, '👑':10, '🪐':20, '🦄':30, '💎':50, '🪄':'secret'};
+const CHARM_LOCK = {'🐈':1, '🌈':5, '👑':10, '🪐':20, '🦄':30, '💎':50, '🪄':'secret', '🧁':'shop', '🪷':'shop', '🫶':'shop'};
 const REWARDS = [
   {n:1,   icon:'🐈', text:'Minik kedi charm\'ı',               give:{charm:'🐈'}},
   {n:3,   icon:'🍀', text:'1 Şans patisi',                    give:{luck:1}},
@@ -1245,7 +1269,10 @@ const BGS = {
   ocean:  {name:'Deniz', stops:['#2f8fd0','#8fe0ff']},
   grass:  {name:'Çimen', stops:['#bfe9a3','#f2ffe6']},
   night:  {name:'Gece', stops:['#141238','#3d2f86'], stars:true},
-  galaxy: {name:'Galaksi', stops:['#2a0f4f','#7a2f9e','#e0609a'], stars:true}
+  galaxy: {name:'Galaksi', stops:['#2a0f4f','#7a2f9e','#e0609a'], stars:true},
+  aurora: {name:'Kutup ışığı', stops:['#1b2a6b','#2fd3a6','#b388ff'], stars:true, lock:'shop'},
+  candy:  {name:'Şeker', stops:['#ffb3d9','#fff0a8','#b3f0ff'], dots:'rgba(255,255,255,.85)', lock:'shop'},
+  sakura: {name:'Sakura', stops:['#ffd6e7','#fff5f9'], dots:'rgba(255,160,195,.6)', lock:'shop'}
 };
 const bgCSS = b => [
   b.dots && `radial-gradient(circle,${b.dots} 0 1.4cqw,transparent 1.6cqw) 0 0/9cqw 9cqw`,
@@ -1428,6 +1455,8 @@ function migrate(){
   DB.tokens ??= {luck:0, mythic:0, legend:0};
   DB.claimed ??= []; DB.badges ??= {}; DB.unlocked ??= {charms:[], colors:[]};
   DB.upgrades ??= 0; DB.rarities ??= [];
+  DB.unlocked.bgs ??= [];
+  if (DB.paws == null) DB.paws = 50;   // a small welcome gift so the shop is not empty-handed on day one
   DB.streak ??= {count:0, best:0, last:null}; DB.players ??= ['Ben', 'O'];
   DB.sound ??= true; DB.quizRight ??= 0; DB.quizBest ??= 0;
   DB.sync ??= {cards:{}, binders:{}}; DB.seenTrades ??= []; DB.tradesDone ??= 0;
@@ -1674,7 +1703,7 @@ function renderShelf(){
       <span class="gbar">${by.map((v, i) => `<i class="g${i}" style="width:${Math.min(100, v / GOAL * 100)}%"></i>`).join('')}</span>
       <span class="glegend"><i class="dot g0"></i>${esc(DB.players[0])} ${by[0]} · <i class="dot g1"></i>${esc(DB.players[1])} ${by[1]} · <i class="dot g2"></i>İkimiz ${by[2]}</span>
     </div>`;
-  renderMenu();
+  renderMenu(); renderPaws();
   const Q = dayQuests(), nd = Q.ids.find(id => !Q.done.includes(id));
   const needCode = sb && !DB.recovery && real().length >= 3;
   $('#dailyWrap').innerHTML = (needCode ? `<button class="daily rec-banner" id="recBanner">🔑 Kartların güvende mi? <small>Telefon değişirse kaybolmasınlar diye kurtarma kodu oluştur</small></button>` : '')
@@ -2063,13 +2092,13 @@ function burst(n, sym){
 async function seenAgain(c){
   if (c.lastSeen === today()) return notify('Bugün zaten gördünüz 💕 Yarın tekrar!');
   c.lastSeen = today(); c.seenTotal = (c.seenTotal || 0) + 1;
-  sfx.meow(); bumpStreak(); questEvent('seen', c);
+  sfx.meow(); bumpStreak(); questEvent('seen', c); addPaws(2, 'buluşma');
   const idx = RAR.indexOf(c.rarity);
   if (idx >= 0 && idx < RAR.length - 1) {
     c.seen = (c.seen || 0) + 1;
     if (c.seen >= 5) {
       const from = c.rarity;
-      c.seen = 0; c.rarity = RAR[idx + 1]; DB.upgrades++;
+      c.seen = 0; c.rarity = RAR[idx + 1]; DB.upgrades++; addPaws(5, 'kart yükseldi');
       rollFx(c, from);
       if (!DB.rarities.includes(c.rarity)) DB.rarities.push(c.rarity);
       persist();
@@ -2351,7 +2380,7 @@ function renderEditor(){
   $('#eDemo').innerHTML = Object.entries(CATS).map(([k, v]) =>
     `<button type="button" data-v="${k}" class="${k === draft.demo ? 'on' : ''}" style="background:${v.fur}" aria-label="${k}"></button>`).join('');
   $('#eBg').innerHTML = Object.entries(BGS).map(([k, b]) =>
-    `<button type="button" data-v="${k}" class="${k === (draft.bg || '') ? 'on' : ''}" title="${b.name}" aria-label="${b.name}" style="background:${b.sw || `linear-gradient(${b.stops.join(',')})`}"></button>`).join('');
+    `<button type="button" data-v="${k}" class="${k === (draft.bg || '') ? 'on' : ''} ${bgOpen(k) ? '' : 'locked'}" title="${b.name}" aria-label="${b.name}" style="background:${b.sw || `linear-gradient(${b.stops.join(',')})`}"></button>`).join('');
   $('#eKnownWrap').classList.toggle('hidden', !isNew);
   $('#eBy').innerHTML = segHTML([['0', DB.players[0]], ['1', DB.players[1]], ['2', '💞 İkimiz']], String(draft.by ?? 2));
   $('#eGender').innerHTML = segHTML(GENDERS, draft.gender);
@@ -2422,7 +2451,7 @@ segClick('#eBy', b => draft.by = b.dataset.v);
 segClick('#eGender', b => draft.gender = b.dataset.v);
 segClick('#eAgeCat', b => draft.ageCat = b.dataset.v);
 segClick('#eTok', b => draft._tok = b.dataset.v);
-segClick('#eBg', b => draft.bg = b.dataset.v);
+segClick('#eBg', b => { if (bgOpen(b.dataset.v)) draft.bg = b.dataset.v; else notify('🔒 Bu arka plan 🛍️ Kedi dükkanından açılır'); });
 segClick('#eRar', b => { if (isNew) draft._pick = b.dataset.v; else draft.rarity = b.dataset.v; });
 segClick('#eStats', b => { const k = b.dataset.k, n = +b.dataset.n; draft.stats[k] = draft.stats[k] === n ? 0 : n; });
 $('#eLocHere').onclick = () => {
@@ -2481,6 +2510,7 @@ $('#eSave').onclick = () => {
     if (tok) DB.tokens[tok]--;
     Object.assign(draft, {rarity:r, serial:newSerial(), date:today(), createdAt:Date.now(), season:seasonOf()});
     if (Math.random() < SHINY_ODDS) draft.shinyCat = true;
+    draft.rolled = !pick && tok !== 'mythic' && tok !== 'legend';   // only cards the dice decided earn paw points
     newCell = !!draft.loc && !exploredCells().has(cellKey(draft.loc));
     rollFx(draft);
     bumpStreak();
@@ -2500,11 +2530,12 @@ $('#eSave').onclick = () => {
   if (isNew) {
     openViewer(c, {reveal:true, pack:true, onDone:() => {
       checkAwards();
+      if (c.rolled) setTimeout(() => addPaws(cardPaws(c), 'yeni kart'), 1400);
       if (c.shinyCat) setTimeout(() => { notify('🌈 SHINY KEDİ!! 250 kediden birinde çıkar ✨', true); burst(40, '✦'); sfx.sparkle(6); }, 900);
     }});
     addWeather(c);
     questEvent('add', c);
-    if (newCell) { questEvent('explore', c); setTimeout(() => notify('🧭 Yeni bir bölge keşfettin!', true), 2500); }
+    if (newCell) { questEvent('explore', c); addPaws(5, 'yeni bölge'); setTimeout(() => notify('🧭 Yeni bir bölge keşfettin!', true), 2500); }
   } else { openViewer(c); checkAwards(); }
   questEvent('save', c);
 };
@@ -2520,6 +2551,7 @@ async function addWeather(c){
 
 /* ---------- binder editor ---------- */
 let bDraft = null, bIsNew = false;
+const bgOpen = k => !BGS[k]?.lock || DB.unlocked.bgs.includes(k);
 const colorOpen = k => !COLORS[k].lock || DB.unlocked.colors.includes(k);
 const charmOpen = k => !CHARM_LOCK[k] || DB.unlocked.charms.includes(k);
 function renderBEditor(){
@@ -2553,7 +2585,7 @@ $('#bColors').onclick = e => {
 function toggleIn(arr, k, max){ const i = arr.indexOf(k); if (i >= 0) arr.splice(i, 1); else if (arr.length < max) arr.push(k); else notify(`En fazla ${max} tane seçebilirsin`); }
 $('#bCharms').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (!charmOpen(b.dataset.v)) return notify(CHARM_LOCK[b.dataset.v] === 'secret' ? '🔒 Bu charm gizli bir sırla açılır…' : `🔒 ${CHARM_LOCK[b.dataset.v]} kedide açılır`);
+  if (!charmOpen(b.dataset.v)) return notify(CHARM_LOCK[b.dataset.v] === 'secret' ? '🔒 Bu charm gizli bir sırla açılır…' : CHARM_LOCK[b.dataset.v] === 'shop' ? '🔒 Bu charm 🛍️ Kedi dükkanından açılır' : `🔒 ${CHARM_LOCK[b.dataset.v]} kedide açılır`);
   toggleIn(bDraft.charms, b.dataset.v, 4); renderBEditor();
 };
 $('#bStickers').onclick = e => { const b = e.target.closest('button'); if (!b) return; toggleIn(bDraft.stickers, b.dataset.v, 5); renderBEditor(); };
@@ -3307,7 +3339,7 @@ async function upsertCards(list, now){
 }
 // everything that is not a card or binder (badges, tokens, quests…) rides along on the profile
 const EXTRA = ['added','tokens','claimed','badges','unlocked','upgrades','rarities','streak','players','secrets','pets',
-  'questsDone','huntsWon','tradesDone','quests','theme','themePat','fog','sound','giftOpened','recovery'];
+  'questsDone','huntsWon','tradesDone','quests','theme','themePat','fog','sound','giftOpened','recovery','paws'];
 const extraOf = () => Object.fromEntries(EXTRA.filter(k => DB[k] !== undefined).map(k => [k, DB[k]]));
 async function pushLocal(){
   const S = DB.sync, now = new Date().toISOString();
@@ -3419,7 +3451,7 @@ async function loadSocial(){
   DB.seenTrades = DB.seenTrades.slice(-200);
 }
 function onArrived(list){
-  DB.tradesDone += list.length; saveLocal(); checkAwards();
+  DB.tradesDone += list.length; addPaws(3 * list.length, 'takas'); checkAwards();
   if (surprisePending) {
     surprisePending = false;
     notify(`🎁 Paketten ${list.length} kart çıktı!`, true);
@@ -3653,11 +3685,11 @@ function questEvent(type, c){
     const q = QUEST[id];
     if (Q.done.includes(id) || !q?.on({type, c}, Q.letter)) continue;
     Q.prog[id] = (Q.prog[id] || 0) + 1; changed = true;
-    if (Q.prog[id] >= q.n) { Q.done.push(id); DB.questsDone++; notify(`✅ Görev tamam: ${esc(qText(q, Q))}`, true); sfx.chime(); }
+    if (Q.prog[id] >= q.n) { Q.done.push(id); DB.questsDone++; notify(`✅ Görev tamam: ${esc(qText(q, Q))}`, true); sfx.chime(); addPaws(10, 'görev'); }
   }
   if (!changed) return;
   if (!Q.all && Q.done.length === Q.ids.length) {
-    Q.all = true; DB.tokens.luck++;
+    Q.all = true; DB.tokens.luck++; addPaws(20, 'bütün görevler');
     setTimeout(() => { notify('🎉 Bugünün bütün görevleri tamam! Ödül: 🍀 1 Şans patisi', true); burst(30); }, 1400);
   }
   persist(); renderShelf(); if (isOpen('#questView')) renderQuests(); checkAwards();
@@ -3807,7 +3839,7 @@ function pingHunt(id){
     const {data, error} = await sb.rpc('hunt_ping', {hunt_id:id, plat:p.coords.latitude, plng:p.coords.longitude});
     if (error) return notify('😿 ' + esc(error.message));
     if (data.status === 'found') {
-      DB.huntsWon++; saveLocal(); delete huntHint[id];
+      DB.huntsWon++; addPaws(15, 'kedi avı'); delete huntHint[id];
       notify('🎉 BULDUN!! Kedi artık senin', true); sfx.chime(); hide('#tradeView');
       return refreshCloud();
     }
@@ -3913,11 +3945,59 @@ async function setPush(on){
 }
 $('#pushBtn').onclick = () => setPush(!DB.push);
 
+/* ---------- paw points and the cat shop ---------- */
+// points go to the wallet of whoever opened the card, they are never written on the card: a traded card carries no "value"
+const RPAWS = {common:1, uncommon:2, rare:5, epic:10, mythic:25, legendary:50};
+const cardPaws = c => RPAWS[c.rarity] * (c.shinyCat ? 2 : 1) + (c.season ? 5 : 0);
+function addPaws(n, why){
+  if (!n) return;
+  DB.paws = (DB.paws || 0) + n; persist();
+  notify(`+${n} 🐾${why ? ' · ' + why : ''}`);
+  renderPaws(); if (isOpen('#shopView')) renderShop();
+}
+function renderPaws(){ if (DB) $('#pawN').textContent = DB.paws || 0; }
+const CHARM_PRICE = {'🧁':40, '🪷':40, '🫶':40, '🐈':30, '🌈':50, '👑':120, '🪐':150, '🦄':200, '💎':300};
+const SHOP = [
+  {g:'🎟️ Haklar', items:[
+    {id:'luck', e:'🍀', t:'Şans patisi', d:'Bir sonraki zarda Common çıkmaz', p:60, buy:() => DB.tokens.luck++, have:() => `${DB.tokens.luck} tane var`},
+    {id:'mythic', e:'🌙', t:'Mythic garantisi', d:'Bir kartı kesin Mythic aç', p:400, buy:() => DB.tokens.mythic++, have:() => `${DB.tokens.mythic} tane var`},
+    {id:'legend', e:'👑', t:'Legendary hakkı', d:'Bir kartı kesin Legendary aç', p:1200, buy:() => DB.tokens.legend++, have:() => `${DB.tokens.legend} tane var`}]},
+  {g:'✨ Charm\'lar', items:Object.entries(CHARM_PRICE).map(([e, p]) => ({id:'c' + e, e, t:CHARM_LOCK[e] === 'shop' ? 'Dükkana özel charm' : 'Charm', d:'Binder kapağına as', p,
+    own:() => DB.unlocked.charms.includes(e), buy:() => DB.unlocked.charms.push(e)}))},
+  {g:'📚 Binder renkleri', items:[['gold', '🥇', 'Altın', 150], ['galaxy', '🌌', 'Galaksi', 150], ['bubble', '🫧', 'Köpük', 200]].map(([k, e, t, p]) =>
+    ({id:'k' + k, e, t:`${t} binder`, d:'Binder ayarlarından seç', p, sw:COLORS[k].sw, own:() => DB.unlocked.colors.includes(k), buy:() => DB.unlocked.colors.push(k)}))},
+  {g:'🎨 Kart arka planları', items:Object.entries(BGS).filter(([, b]) => b.lock === 'shop').map(([k, b]) =>
+    ({id:'b' + k, e:'', t:b.name, d:'Kedi eklerken seç', p:80, sw:`linear-gradient(${b.stops.join(',')})`, own:() => DB.unlocked.bgs.includes(k), buy:() => DB.unlocked.bgs.push(k)}))}
+];
+const SHOP_ITEM = Object.fromEntries(SHOP.flatMap(g => g.items).map(i => [i.id, i]));
+function renderShop(){
+  const w = DB.paws || 0;
+  $('#shopBody').innerHTML = `
+    <div class="panel shop-wallet"><span class="sw-n">🐾 ${w}</span><span>pati puanın var</span></div>
+    ${SHOP.map(g => `<div class="panel"><h3>${g.g}</h3><div class="shop-grid">${g.items.map(i => { const own = i.own?.();
+      return `<div class="shop-item${own ? ' own' : ''}"><span class="si-e"${i.sw ? ` style="background:${i.sw}"` : ''}>${i.e}</span>
+        <b>${esc(i.t)}</b><small>${esc(i.have ? i.have() : i.d)}</small>
+        ${own ? '<span class="si-own">✓ Sende</span>' : `<button class="btn small" data-buy="${esc(i.id)}"${w < i.p ? ' disabled' : ''}>🐾 ${i.p}</button>`}</div>`; }).join('')}</div></div>`).join('')}
+    <div class="panel"><h3>🐾 Nasıl kazanılır?</h3>
+      <p class="hint-txt">Zarla açılan her kart: Common 1 · Uncommon 2 · Rare 5 · Epic 10 · Mythic 25 · Legendary 50 (shiny 2 kat, mevsim kartı +5). Nadirliği elle seçilen kartlar puan getirmez.</p>
+      <p class="hint-txt">Görev +10 · üç görev birden +20 · 🐾 Yine gördük +2 · kart yükselince +5 · yeni bölge +5 · kedi avı +15 · takas +3</p></div>`;
+}
+$('#shopBtn').onclick = $('#pawChip').onclick = () => { renderShop(); show('#shopView'); };
+$('#shopClose').onclick = () => hide('#shopView');
+$('#shopBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-buy]'); if (!b) return;
+  const i = SHOP_ITEM[b.dataset.buy]; if (!i || i.own?.() || (DB.paws || 0) < i.p) return;
+  if (i.p >= 300 && !confirm(`${i.t} için 🐾 ${i.p} harcansın mı?`)) return;
+  DB.paws -= i.p; i.buy(); persist();
+  notify(`🛍️ ${i.e} ${esc(i.t)} senin!`, true); sfx.chime();
+  renderShop(); renderPaws(); checkAwards();
+});
+
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (fusing) return;
   if (isOpen('#pickView')) return hide('#pickView');
-  for (const id of ['#accountView', '#huntEditor', '#themeView', '#questView', '#menuView']) if (isOpen(id)) return hide(id);
+  for (const id of ['#shopView', '#accountView', '#huntEditor', '#themeView', '#questView', '#menuView']) if (isOpen(id)) return hide(id);
   for (const id of ['#editor','#bEditor']) if (isOpen(id)) return hide(id);
   if (isOpen('#mapView') && $('#mapView').classList.contains('pick')) return hide('#mapView');
   if (isOpen('#viewer')) return closeViewer();
