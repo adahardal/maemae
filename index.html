@@ -534,7 +534,7 @@ label.btn input{display:none}
 .rank .who{flex:1;min-width:0}
 .rank .who b{display:block;font-family:Grandstander;font-weight:800;font-size:16px}
 .rank .who span{font-size:12px;font-weight:700;opacity:.55}
-.rank .pts{font-family:Grandstander;font-weight:900;color:#f0a400}
+.rank .pts{font-family:Grandstander;font-weight:900;color:#c27c00}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
 .champ{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px;padding:5px 0}
 .champ b{font-family:Grandstander;font-weight:800}
@@ -633,6 +633,8 @@ body.night{color:#f5edff;background:
   radial-gradient(circle at 82% 8%,#fff6c9 0 26px,rgba(255,246,201,.25) 30px,transparent 70px),
   linear-gradient(#141238,#2b2266 60%,#4a3a8f)}
 :is(body.night,body.dark-page) :is(.next-reward,.goal,.anniv,.daily){color:var(--ink)}
+/* light chips and panels that sit straight on the page (merge screen, card picker) keep dark text too; a selected chip stays white-on-dark */
+:is(body.night,body.dark-page) :is(.seg button:not(.on),.pick-panel){color:var(--ink)}
 /* the logo cat keeps its dark face lines and gets a soft light halo, so it stands out on dark backgrounds */
 :is(body.night,body.dark-page) .logo-big svg{color:var(--ink);filter:drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 6px rgba(255,210,235,.7))}
 #eBg button{width:34px;height:34px;border-radius:10px}
