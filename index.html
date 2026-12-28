@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Grandstander:wght@600;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
 <style>
 :root{ --ink:#3d2c3e; --soft:#f4e9f0;
   --heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M.5,.96 C.22,.76 0,.58 0,.32 C0,.13 .15,0 .3,0 C.4,0 .47,.06 .5,.13 C.53,.06 .6,0 .7,0 C.85,0 1,.13 1,.32 C1,.58 .78,.76 .5,.96 Z'/%3E%3C/svg%3E"); }
@@ -220,6 +221,14 @@ button{font:inherit;color:inherit}
   transform:rotateX(var(--rx)) rotateY(var(--ry));
   transition:transform .8s cubic-bezier(.2,1.25,.35,1),--mx .8s ease-out,--my .8s ease-out,--spin .8s ease-out;
 }
+/* the opened card in real 3D (card3d.js). Once it is drawn, the CSS card only keeps the glow behind it */
+.card3d{position:absolute;z-index:3;pointer-events:none;max-width:none;transition:opacity .16s}
+.scene.in3d .card{transition:none}
+.scene.in3d .face{display:none}
+.scene.in3d .card:is([data-r=mythic],[data-r=legendary]):not([data-off~=glow])::before{animation:aura3d 2.4s ease-in-out infinite alternate}
+@keyframes aura3d{from{opacity:.5}to{opacity:.95}}
+.scene.in3d::before{content:"";position:absolute;inset:6% 4% -5%;border-radius:12cqw;background:rgba(60,25,75,.34);filter:blur(5cqw);pointer-events:none}
+#viewer:has(.in3d) #vGyro{display:none}
 .card.dragging{transition:none}
 .card.dragging[data-side=front] .back,.card.dragging[data-side=back] .front{visibility:hidden}
 .card.hovering{transition:transform .15s ease-out,--mx .15s ease-out,--my .15s ease-out,--spin .15s ease-out}
@@ -1802,6 +1811,7 @@ function lightStep(){
 function apply(){
   if (!vCard) return;
   const ex = rx + ty, ey = ry + tx, r = Math.PI / 180;
+  if (card3d) return card3d.pose(ex, ey, !!drag);
   vCard.style.setProperty('--rx', ex + 'deg');
   vCard.style.setProperty('--ry', ey + 'deg');
   vCard.style.setProperty('--mx', clamp(50 + 70*Math.sin(ey*r), 0, 100) + '%');
@@ -1810,6 +1820,30 @@ function apply(){
   const c = Math.cos(ey * r); vCard.dataset.side = c > .3 ? 'front' : c < -.3 ? 'back' : '';   // the face turned away is not painted while dragging
   if (!litRaf && flakes.length) litRaf = requestAnimationFrame(lightStep);
 }
+/* ---------- real 3D card (card3d.js, Three.js) ----------
+   Takes over from the CSS card once its first frame is ready; when anything fails the CSS card just stays. */
+let card3d = null, fails3d = 0;
+const load3D = () => import('./card3d.js?v=4');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
+async function start3D(delay = 0){
+  const card = vCard, c = curCard;
+  if (fails3d > 2 || !card || !location.protocol.startsWith('http')) return;
+  const here = () => vCard === card && !vScene.querySelector('.mystery');
+  try {
+    const mod = await load3D(); await wait(delay); if (!here()) return;
+    const kit = {CV, BGS, FLAKE, WX, SEASON_EMOJI, grad, sticker, loadImg, svgURL, artSrc, fxOff, fxOn, LOGO_SVG, MOON_SVG, HEART_SVG, TEX:() => (drawTextures(), TEX)};
+    const ctl = await mod.mount({scene:vScene, card:c, html:cardHTML(c), kit, current:here, pose:() => ({rx:rx + ty, ry:ry + tx}),
+      onReady(){ if (gyroOn) setGyro(false); vScene.classList.add('in3d'); freeFlakes(); },
+      onPose(x, y){ card.style.transform = `rotateX(${x}deg) rotateY(${y}deg)`; },
+      onLost(){ if (vCard === card) { stop3D(); vScene.querySelectorAll('.glitter').forEach(el => { el._f = null; el.replaceChildren(); }); mountFlakes(); apply(); } }});
+    if (!ctl) return;
+    if (here()) card3d = ctl; else ctl.unmount();
+  } catch (e) { fails3d++; console.warn('3D card not available, using the CSS card', e); }
+}
+function stop3D(){
+  const ctl = card3d; card3d = null; ctl?.unmount();
+  vScene.classList.remove('in3d'); if (vCard) vCard.style.transform = '';
+}
+
 // fingers and the motion sensor report more often than the screen draws: once per frame is enough
 let applyRaf = 0;
 const applySoon = () => { applyRaf ||= requestAnimationFrame(() => { applyRaf = 0; apply(); }); };
@@ -1822,7 +1856,7 @@ function syncViewerButtons(){
   $('#vAsk').classList.toggle('hidden', !ro);
 }
 function openViewer(c, opts = {}){
-  closePack();
+  closePack(); stop3D();
   curCard = c; viewOpts = opts; rx = ry = tx = ty = 0;
   vScene.innerHTML = cardHTML(c) + (opts.reveal ? `<div class="mystery"><svg class="m-logo"><use href="#logo"/></svg><div class="q">?</div><div class="tap">dokun!</div></div>` : '');
   vCard = vScene.querySelector('.card');
@@ -1834,15 +1868,18 @@ function openViewer(c, opts = {}){
   $('#viewer').classList.remove('unpack');
   if (opts.reveal) setupReveal(c, opts.onDone, opts.pack || opts.build);
   if (opts.pack && !matchMedia('(prefers-reduced-motion:reduce)').matches) setupPack(c);
+  if (opts.reveal) load3D().then(m => m.preload()).catch(() => {}); else start3D(480);   // after the zoom-in
 }
 function rerenderViewer(){
   if (!vCard || !curCard) return;
+  stop3D();
   vScene.innerHTML = cardHTML(curCard);
   vCard = vScene.querySelector('.card');
   mountFlakes();
   vCard.classList.add('dragging'); apply();
   requestAnimationFrame(() => vCard?.classList.remove('dragging'));
   syncViewerButtons();
+  start3D();
 }
 function setupReveal(c, onDone, build){
   const m = vScene.querySelector('.mystery');
@@ -1864,7 +1901,7 @@ function setupReveal(c, onDone, build){
     vCard.style.visibility = '';
     vCard.animate([{transform:'rotateY(-90deg) scale(.9)'}, {transform:'rotateY(0) scale(1)'}], {duration:420, easing:'cubic-bezier(.2,1.3,.4,1)'});
     celebrate(c.rarity);
-    if (build) buildLayers(vCard, c);
+    if (build) buildLayers(vCard, c).then(() => start3D()); else start3D(450);
     onDone?.();
   };
 }
@@ -1898,7 +1935,7 @@ function celebrate(r, text){
 }
 let revealQueue = [];   // cards from a surprise pack, opened one after another
 function closeViewer(){
-  closePack(); hide('#viewer'); vCard = null; freeFlakes();
+  closePack(); stop3D(); hide('#viewer'); vCard = null; freeFlakes();
   if (revealQueue.length) { const n = revealQueue.shift(); setTimeout(() => openViewer(n, {reveal:true, build:true, onDone:packHint}), 350); }
 }
 const packHint = () => { if (revealQueue.length) setTimeout(() => notify(`🎁 Sıradaki kart için Kapat'a bas · ${revealQueue.length} kart daha`), 1600); };
@@ -1953,6 +1990,7 @@ function endDrag(e){
   if (!drag) return;
   clearTimeout(petT);
   const tap = e?.type === 'pointerup' && !drag.moved && Date.now() - drag.t < 350;
+  if (card3d) ry += card3d.fling();   // a flick carries on
   drag = null;
   vCard?.classList.remove('dragging');
   settle();
@@ -2019,7 +2057,7 @@ async function seenAgain(c){
       rollFx(c, from);
       if (!DB.rarities.includes(c.rarity)) DB.rarities.push(c.rarity);
       persist();
-      vCard.animate([{transform:'rotate(-3deg)'}, {transform:'rotate(3deg)'}], {duration:90, iterations:10});
+      (card3d ? vScene : vCard).animate([{transform:'rotate(-3deg)'}, {transform:'rotate(3deg)'}], {duration:90, iterations:10});
       await wait(900);
       rerenderViewer();
       celebrate(c.rarity, `${LABEL[from]} → ${LABEL[c.rarity]}!`);

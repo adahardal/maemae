@@ -25,6 +25,10 @@ Sokakta gördüğümüz kedileri fotoğraflayıp koleksiyon kartına dönüştü
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html` | **Uygulamanın tamamı.** HTML + CSS + JavaScript tek dosyada. Framework yok, derleme yok. |
+| `card3d.js` | Yakından açılan kartın gerçek 3D hali (Three.js). Görünüm ayarları en üstteki `CONFIG` içinde. 3D açılmazsa CSS kartı kalır. |
+| `card3d-paint.js` | HTML kartı 3D için resme ve folyo maskesine çevirir. Yerleri CSS'ten okur. |
+| `card3d-fx.js` | 3D kartın hareketli efektleri: sim, kar, yağmur, mevsim taneleri, ışınlar, gökkuşağı, shiny kedi. |
+| `vendor/three/`, `assets/*.hdr` | Three.js 0.188.0 ve stüdyo ışığı. Sadece ilk kart açılınca iner. |
 | `supabase.sql` | Veritabanı: tablolar, güvenlik kuralları (RLS), takas fonksiyonları. |
 | `manifest.webmanifest`, `apple-touch-icon.png`, `icon-512.png`, `icon.svg` | Ana ekrana eklenince görünen isim ve ikon. |
 
@@ -88,6 +92,7 @@ Koddaki `sb_publishable_...` anahtarı gizli değil, tarayıcıda durması norma
 
 ## Sık yapılacak değişiklikler
 
+- **3D kart:** `card3d.js` ya da `card3d-paint.js` / `card3d-fx.js` değişince `?v=` sayısını artır (`index.html` ve `card3d.js`), yoksa telefonlar bir süre eski dosyayı kullanır.
 - **Kartın arkasına yeni puan eklemek:** `STATS` listesine `['anahtar', 'Görünen ad']` ekle.
 - **Yeni charm:** `CHARMS` içine emoji ekle. Kilitli olsun istersen `CHARM_LOCK` ve `REWARDS`'a da ekle.
 - **Yeni rozet:** `BADGES`'e ekle, kazanılma koşulunu `earnedBadges()` içine yaz.
@@ -102,6 +107,7 @@ Koddaki `sb_publishable_...` anahtarı gizli değil, tarayıcıda durması norma
 
 - Yazı tipleri: Google Fonts (Grandstander, Quicksand, Caveat)
 - Harita: [Leaflet](https://leafletjs.com) 1.9.4 (cdnjs) + OpenStreetMap
+- 3D kart: [Three.js](https://threejs.org) 0.188.0 (MIT, repoda) + stüdyo ışığı [Studio Small 09](https://polyhaven.com/a/studio_small_09) (Poly Haven, CC0)
 - Bulut: [Supabase](https://supabase.com) (`@supabase/supabase-js` 2.110.0, jsDelivr)
 
 ---
