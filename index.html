@@ -655,6 +655,49 @@ body.night .next-reward,body.night .goal,body.night .anniv{color:var(--ink)}
 #fuseFx .f-card{position:absolute;left:50%;top:46%;width:104px;height:146px;margin:-73px 0 0 -52px}
 #fuseFx .f-flash{position:absolute;left:50%;top:46%;width:60px;height:60px;margin:-30px;border-radius:50%;background:#fff;box-shadow:0 0 60px 30px var(--glow),0 0 140px 70px var(--glow);opacity:0}
 .pick-panel{width:min(94vw,470px);background:rgba(255,255,255,.78);border-radius:18px;padding:12px}
+/* ---------- Ada's hologram, added back on top of the chrome/gold look for the two top rarities ----------
+   Each piece follows the card's effect layers: a matte frame (data-off~=frame) hides the frame pieces,
+   a matte picture (data-off~=art) hides the window pieces, no glow (data-off~=glow) stops the pulse. */
+.x-rainbow,.x-pearl,.x-sweep,.x-rays,.x-stars,.x-sparkle{position:absolute;pointer-events:none;display:none}
+.x-rainbow,.x-pearl,.x-sweep,.x-stars,.x-sparkle{inset:0}
+.x-rainbow{z-index:1;mix-blend-mode:color-dodge;opacity:.22;
+  background:repeating-linear-gradient(115deg,#ff8ac6 0%,#ffd76e 6%,#9dff9a 12%,#6fe3ff 18%,#b79bff 24%,#ff8ac6 30%) var(--mx) var(--my)/400% 400%}
+.x-rainbow.art{z-index:2;opacity:.2}
+.x-pearl{z-index:1;opacity:.38;mix-blend-mode:soft-light;background:linear-gradient(120deg,#ffc8ec,#c8fff0,#dccbff,#fff3c8,#ffc8ec);background-size:300% 300%;animation:xFoil 6s ease-in-out infinite}
+.x-sweep{z-index:6;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.85) 50%,transparent 62%);background-size:300% 100%;mix-blend-mode:overlay;animation:xSweep 3.4s ease-in-out infinite}
+.x-rays{left:50%;top:45%;width:190%;aspect-ratio:1;z-index:0;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg,var(--x-ray) 0 7deg,transparent 7deg 20deg);
+  -webkit-mask:radial-gradient(closest-side,#000 15%,transparent 72%);mask:radial-gradient(closest-side,#000 15%,transparent 72%);animation:xSpin 26s linear infinite}
+.x-stars{z-index:0;animation:xTw 2.4s ease-in-out infinite alternate;background:
+  radial-gradient(circle,#fff 0 .3cqw,rgba(255,255,255,.4) .45cqw,transparent .8cqw) 3cqw 2cqw/19cqw 23cqw,
+  radial-gradient(circle,#fff 0 .22cqw,transparent .5cqw) 11cqw 9cqw/27cqw 17cqw,
+  radial-gradient(circle,#fff 0 .4cqw,rgba(255,255,255,.35) .6cqw,transparent 1cqw) 17cqw 15cqw/37cqw 31cqw,
+  radial-gradient(circle,#fff 0 .18cqw,transparent .4cqw) 6cqw 19cqw/13cqw 29cqw}
+.x-sparkle{z-index:2;mix-blend-mode:screen;animation:xGlint 2.6s ease-in-out infinite alternate;background:
+  radial-gradient(circle,#fff 0 .35cqw,rgba(255,255,255,.55) .55cqw,transparent 1.2cqw) 0 0/17cqw 19cqw,
+  radial-gradient(circle,#fff 0 .25cqw,rgba(255,248,215,.5) .45cqw,transparent 1cqw) 7cqw 11cqw/23cqw 21cqw,
+  radial-gradient(circle,#fff 0 .45cqw,rgba(215,238,255,.55) .7cqw,transparent 1.5cqw) 13cqw 4cqw/31cqw 29cqw;
+  -webkit-mask-image:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.3) 45%,transparent 75%);
+          mask-image:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.3) 45%,transparent 75%)}
+@keyframes xFoil{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes xSweep{0%{background-position:130% 0}55%,100%{background-position:-30% 0}}
+@keyframes xSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes xTw{from{opacity:.35}to{opacity:1}}
+@keyframes xGlint{from{filter:brightness(.75)}to{filter:brightness(1.35)}}
+@keyframes xAura{from{box-shadow:0 0 0 .5cqw rgba(var(--aura),.5),0 0 4cqw rgba(var(--aura),.4),0 2.5cqw 7cqw rgba(40,10,20,.35)}
+  to{box-shadow:0 0 0 .7cqw rgba(var(--aura),.85),0 0 9cqw rgba(var(--aura),.75),0 2.5cqw 7cqw rgba(40,10,20,.35)}}
+.card[data-r=mythic]{--x-ray:rgba(255,190,120,.28)}
+.card[data-r=mythic] .x-rainbow:not(.art){opacity:.13}
+.card[data-r=legendary]{--x-ray:rgba(255,255,255,.6)}
+.card:is([data-r=mythic],[data-r=legendary]):not([data-off~=frame]) :is(.x-rainbow:not(.art),.x-sweep){display:block}
+.card[data-r=legendary]:not([data-off~=frame]) .x-pearl{display:block}
+.card:is([data-r=mythic],[data-r=legendary]):not([data-off~=art]) :is(.x-rays,.x-stars,.x-sparkle,.x-rainbow.art,.floaters){display:block}
+.card[data-r=mythic]:not([data-off~=art]) .floaters span{color:#ffd27a;text-shadow:0 0 1.5cqw #ff3d55,0 0 3cqw #ff3d55}
+.card[data-r=legendary]:not([data-off~=art]) .floaters span{color:#fff6c9;text-shadow:0 0 1.5cqw #fff,0 0 3cqw #ffc83d}
+.card:is([data-r=mythic],[data-r=legendary]):not([data-off~=glow]) .face{animation:xAura 2.4s ease-in-out infinite alternate}
+.mini :is(.x-pearl,.x-sweep,.x-rays,.x-stars,.x-sparkle){animation:none!important}
+.mini .x-sweep{display:none!important}
+.mini .card:is([data-r=mythic],[data-r=legendary]) .face{animation:none!important}
 </style>
 </head>
 <body>
@@ -1344,16 +1387,16 @@ function pawsHTML(c){
 }
 function frontHTML(c){
   return `<div class="face front">
-    <div class="holo frame-holo"></div><div class="metal"></div><div class="metal edge"></div><div class="lam"></div>
+    <div class="holo frame-holo"></div><div class="metal"></div><div class="metal edge"></div><div class="lam"></div><div class="x-rainbow"></div><div class="x-pearl"></div>
     <div class="inner">
       <div class="top"><div class="brand"><svg><use href="#logo"/></svg>maemae</div><div class="badge">${LABEL[c.rarity]}</div></div>
-      <div class="winwrap"><div class="winframe"><div class="window"${BGS[c.bg]?.stops ? ` style="--art:${bgCSS(BGS[c.bg])}"` : ''}>${MOON_SVG}${HEART_SVG}
+      <div class="winwrap"><div class="winframe"><div class="window"${BGS[c.bg]?.stops ? ` style="--art:${bgCSS(BGS[c.bg])}"` : ''}><div class="x-rays"></div><div class="x-stars"></div>${MOON_SVG}${HEART_SVG}<div class="x-rainbow art"></div><div class="x-sparkle"></div>
         <img class="cat ${imgCls(c)}" src="${artSrc(c)}" alt="" draggable="false">
         <div class="holo art-holo"></div><div class="glitter"></div><div class="floaters">${FLOATERS}</div>${seasonHTML(c)}</div></div>
         <i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i><i class="orn top"></i></div>
       <div class="plate"><span class="name">${esc(c.name || 'İsimsiz')}</span><div class="meta"><span>${c.serial}</span><span class="paws">${pawsHTML(c)}</span><span>${c.date}</span></div></div>
     </div>
-    <div class="glitter" style="z-index:1"></div><div class="shine"></div><div class="glare"></div></div>`;
+    <div class="glitter" style="z-index:1"></div><div class="shine"></div><div class="x-sweep"></div><div class="glare"></div></div>`;
 }
 function ageText(c){
   const p = [];
