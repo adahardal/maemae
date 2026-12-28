@@ -421,11 +421,16 @@ button{font:inherit;color:inherit}
   box-shadow:0 0 0 .3cqw var(--edge-line),0 0 1.6cqw rgba(var(--edge-glow),.4)}
 .card[data-r=legendary]:not([data-off~=edge]) .winframe,.card[data-r=legendary]:not([data-off~=edge]) .plate,.card[data-r=legendary]:not([data-off~=edge]) .back-inner{box-shadow:0 0 0 .3cqw var(--edge-line),0 0 1.6cqw rgba(var(--edge-glow),.45)}
 .card[data-r=legendary]:not([data-off~=edge]) .window{box-shadow:0 0 0 .3cqw var(--edge-line),inset 0 0 2.5cqw rgba(90,45,0,.35)}
-/* parts that did not win their shine when the card was opened (card.fxOff → data-off) */
-.card[data-r=epic][data-off~=frame]{--frame:#b592ec}
-.card[data-r=mythic][data-off~=frame]{--frame:#8e1530}
-.card[data-r=legendary][data-off~=frame]{--frame:#dcb04a}
-.card[data-off~=frame] .frame-holo,.card[data-off~=frame] .metal,.card[data-off~=frame] .face>.glitter,.card[data-off~=frame] .shine,.card[data-off~=frame] .glare{display:none!important}
+/* the base every card starts from: satin colour with a soft light that follows the tilt. Layers (data-off / data-fx) go on top */
+.card{--satin:radial-gradient(60% 42% at var(--mx) var(--my),rgba(255,255,255,.42),transparent)}
+.card[data-r=common]{--frame:var(--satin),linear-gradient(155deg,#dde1e7,#cbd0d8 55%,#b7bdc8)}
+.card[data-r=uncommon]{--frame:var(--satin),linear-gradient(155deg,#dcf4e0,#c6e8cd 55%,#a9d8b4)}
+.card[data-r=rare]{--frame:var(--satin),linear-gradient(155deg,#7fc2ff,#4b93ee 55%,#2f6fe0)}
+.card[data-r=epic][data-off~=frame]{--frame:var(--satin),linear-gradient(155deg,#cdb0f7,#a985ea 55%,#8860d6)}
+.card[data-r=mythic][data-off~=frame]{--frame:var(--satin),linear-gradient(155deg,#c42c4b,#96152f 55%,#660a1f)}
+.card[data-r=legendary][data-off~=frame]{--frame:var(--satin),linear-gradient(155deg,#f6d987,#dfb04a 55%,#bd8828)}
+.card[data-off~=frame] .frame-holo,.card[data-off~=frame] .metal,.card[data-off~=frame] .face>.glitter,.card[data-off~=frame] .shine{display:none!important}
+.card[data-off~=frame]{--glare:.2!important}
 .card[data-off~=art] .art-holo,.card[data-off~=art] .window .glitter,.card[data-off~=art] .floaters{display:none}
 .card[data-off~=art] .inner{z-index:7}
 .card[data-off~=name] .name{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--flat);filter:none;animation:none}
@@ -1048,21 +1053,26 @@ const bgCSS = b => [
   b.stars && 'radial-gradient(circle,#fff 0 .35cqw,transparent .55cqw) 0 0/10cqw 12cqw,radial-gradient(circle,#fff 0 .25cqw,transparent .45cqw) 5cqw 6cqw/8cqw 9cqw',
   `linear-gradient(${b.stops.join(',')})`
 ].filter(Boolean).join(',');
-// ---- effects are rolled when a card is opened: every one has its own FX_CHANCE
-// shiny rarities: card.fxOff lists the parts that stayed matte · plain rarities: card.fx lists the effects it won
-const FX_CHANCE = .5;
+// ---- every card is a satin base; effects are layers stacked on top when it is opened
+// LAYER_ODDS: weight of getting 0, 1, 2… layers, by how many layers the rarity can have. Which parts get them is random.
+// shiny rarities: card.fxOff lists the parts still showing the base · plain rarities: card.fx lists the layers it has
+const LAYER_ODDS = {2:[50, 33, 17], 4:[32, 28, 21, 13, 6], 5:[30, 26, 20, 13, 8, 3]};
+const LAYER_NAME = {frame:'Çerçeve', art:'Arka plan', name:'İsim', glow:'Dış ışık', edge:'Kenarlık', lam:'Laminasyon', glitter:'Sim'};
 const SHINY = ['epic','mythic','legendary'];
 const FX = ['frame', 'art', 'name', 'glow', 'edge'];
 const PLAIN_FX = ['glitter', 'lam'];
-const fxParts = r => !SHINY.includes(r) ? [] : r === 'epic' ? FX.filter(k => k !== 'edge') : FX;   // only the top two have a shiny inner border
+const fxParts = r => !SHINY.includes(r) ? PLAIN_FX : r === 'epic' ? FX.filter(k => k !== 'edge') : FX;   // only the top two have a shiny inner border
 const fxOff = (c, k) => !!c.fxOff?.includes(k);
 const fxOn = (c, k) => !SHINY.includes(c.rarity) && !!c.fx?.includes(k);
-function rollFx(c, from){   // from: rarity before an upgrade; parts it already had keep their result
-  const win = () => Math.random() < FX_CHANCE;
-  if (!SHINY.includes(c.rarity)) { c.fx ??= PLAIN_FX.filter(win); return; }
-  const had = fxParts(from);
-  if (had.length && !c.fxOff) return;   // card from before the roll existed: shines everywhere
-  c.fxOff = [...(c.fxOff || []).filter(k => had.includes(k)), ...fxParts(c.rarity).filter(k => !had.includes(k) && !win())];
+const layersOf = c => fxParts(c.rarity).filter(k => SHINY.includes(c.rarity) ? !fxOff(c, k) : fxOn(c, k));
+function rollFx(c, from){   // from: rarity before an upgrade; layers it already had are never lost
+  const shiny = SHINY.includes(c.rarity), parts = fxParts(c.rarity), was = shiny && SHINY.includes(from);
+  if (from && (was ? !c.fxOff : !shiny && c.fx)) return;   // older full-shine card, or a plain card that has rolled
+  const have = was ? fxParts(from).filter(k => !fxOff(c, k)) : [];
+  const n = Math.max(have.length, +pickRarity(LAYER_ODDS[parts.length].map((w, i) => [i, w])));
+  const rest = parts.filter(k => !have.includes(k)).sort(() => Math.random() - .5);
+  const on = [...have, ...rest.slice(0, n - have.length)];
+  if (shiny) c.fxOff = parts.filter(k => !on.includes(k)); else c.fx = on;
 }
 const STICKERS = ['🍑','❤️‍🔥','💤','🍞','🥐','🎠','🎏','🗽','🍓','🍀','🪩','🧸','🏎️','🎨','☀️','🫧','🌙','🎄','🐡','🪲','🐝','🐹','🍁','🪐','🌷','🌸','💖','🪆','😼'];
 const SAMPLE_LOC = {'Alsancak':{lat:38.4378,lng:27.1427}, 'Karşıyaka':{lat:38.4594,lng:27.1105}, 'Bornova':{lat:38.4663,lng:27.2187}, 'Göztepe':{lat:38.3961,lng:27.0857}, 'Fırın önü':{lat:38.4189,lng:27.1287}};
@@ -1323,7 +1333,7 @@ function backHTML(c){
   return `<div class="face back"><div class="holo frame-holo"></div><div class="glitter" style="z-index:1"></div><div class="metal"></div><div class="metal edge"></div><div class="lam"></div>
     <div class="back-inner">
       <div class="back-head"><svg><use href="#logo"/></svg>
-        <div><div class="back-title">${esc(c.name || 'İsimsiz')} ${sex}</div><div class="back-sub">${esc(ageText(c))} · ${c.serial}${c.seenTotal ? ` · 🐾 ${c.seenTotal} buluşma` : ''}${sameCat(c) > 1 ? ` · 🃏 ${sameCat(c)} kartı var` : ''}</div></div></div>
+        <div><div class="back-title">${esc(c.name || 'İsimsiz')} ${sex}</div><div class="back-sub">${esc(ageText(c))} · ${c.serial}${c.seenTotal ? ` · 🐾 ${c.seenTotal} buluşma` : ''}${layersOf(c).length ? ` · ✨ ${layersOf(c).length}/${fxParts(c.rarity).length}` : ''}${sameCat(c) > 1 ? ` · 🃏 ${sameCat(c)} kartı var` : ''}</div></div></div>
       <div class="stats">${STATS.map(([k, lab]) => `<div class="stat"><span><b class="bul">●</b>${lab}</span><span class="stars">${
         [1,2,3,4,5].map(n => `<i class="${n <= (c.stats[k]||0) ? 'on' : ''}">★</i>`).join('')}</span></div>`).join('')}</div>
       ${c.comment ? `<div class="comment">“${esc(c.comment)}”</div>` : ''}
@@ -1516,9 +1526,10 @@ function mountFlakes(){
   if (!SHINY.includes(curCard.rarity) && !fxOn(curCard, 'glitter')) return;
   const s = Math.min(2, devicePixelRatio || 1);
   vScene.querySelectorAll('.glitter').forEach(el => {
+    if (el._f) return flakes.push(el._f);
     const w = Math.round(el.offsetWidth * s), h = Math.round(el.offsetHeight * s); if (!w || !h) return;
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h; el.append(cv);
-    flakes.push({x:cv.getContext('2d'), F:makeFlakes(w, h, curCard.rarity), back:!!el.closest('.back')});
+    flakes.push(el._f = {x:cv.getContext('2d'), F:makeFlakes(w, h, curCard.rarity), back:!!el.closest('.back')});
   });
   paintAll(true);
 }
@@ -1563,7 +1574,7 @@ function openViewer(c, opts = {}){
   litX = litY = 0; mountFlakes();
   vScene.classList.remove('zoomin'); void vScene.offsetWidth; vScene.classList.add('zoomin');
   $('#viewer').classList.remove('unpack');
-  if (opts.reveal) setupReveal(c, opts.onDone);
+  if (opts.reveal) setupReveal(c, opts.onDone, opts.pack);
   if (opts.pack && !matchMedia('(prefers-reduced-motion:reduce)').matches) setupPack(c);
 }
 function rerenderViewer(){
@@ -1616,8 +1627,9 @@ function setupPack(c){
   pk.onpointerup = () => { if (done || x0 == null) return; x0 = null; if (tear < .06 || tear > .4) open(); else { pk.classList.add('settle'); setTear(0); } };
   pk.onpointercancel = () => { if (done) return; x0 = null; pk.classList.add('settle'); setTear(0); };
 }
-function setupReveal(c, onDone){
+function setupReveal(c, onDone, build){
   const m = vScene.querySelector('.mystery');
+  if (build) showLayers(vCard, c, []);
   vCard.style.visibility = 'hidden';
   m.style.setProperty('--glow', GLOW[c.rarity][0]);
   m.style.setProperty('--gi', GLOW[c.rarity][1]);
@@ -1635,8 +1647,28 @@ function setupReveal(c, onDone){
     vCard.style.visibility = '';
     vCard.animate([{transform:'rotateY(-90deg) scale(.9)'}, {transform:'rotateY(0) scale(1)'}], {duration:420, easing:'cubic-bezier(.2,1.3,.4,1)'});
     celebrate(c.rarity);
+    if (build) buildLayers(vCard, c);
     onDone?.();
   };
+}
+// the opened card shows its base first, then its layers snap on one by one
+const showLayers = (card, c, on) => {
+  const shiny = SHINY.includes(c.rarity);
+  card.dataset.off = shiny ? fxParts(c.rarity).filter(k => !on.includes(k)).join(' ') : '';
+  card.dataset.fx = shiny ? '' : on.join(' ');
+};
+async function buildLayers(card, c){
+  const list = layersOf(c), max = fxParts(c.rarity).length;
+  await wait(1100);
+  for (let i = 0; i < list.length; i++) {
+    if (vCard !== card) return;   // closed or re-drawn meanwhile: that already shows every layer
+    showLayers(card, c, list.slice(0, i + 1)); mountFlakes();
+    vScene.classList.remove('pop'); void vScene.offsetWidth; vScene.classList.add('pop');
+    const t = $('#toast'), full = i + 1 === max;
+    t.textContent = full ? '🌟 TAM PARLAK! 🌟' : `✨ +${i + 1} ${LAYER_NAME[list[i]]}`; t.className = 'show ' + c.rarity;
+    burst(full ? 40 : 6 + i * 3); sfx.sparkle(i + 1);
+    await wait(620);
+  }
 }
 function celebrate(r, text){
   vScene.classList.remove('pop'); void vScene.offsetWidth; vScene.classList.add('pop');
@@ -2203,12 +2235,12 @@ $('#mapPickOk').onclick = () => {
 
 /* ---------- share card as image ---------- */
 const CV = {
-  common:   {frame:['#cfd3da'], win:'#eceef2', art:['#f1f2f5'], plate:['#ffffff'], name:['#4a4f57'], meta:'#8a9099', brand:'#5f6570', badge:['#9aa0a8'], holo:0},
-  uncommon: {frame:['#cdebd3'], win:'#f2fbf3', art:['#e7f5ea'], plate:['#ffffff'], name:['#3d7a4f'], meta:'#6a9a77', brand:'#3f7a52', badge:['#6fbf86'], holo:0},
+  common:   {frame:['#dde1e7','#cbd0d8','#b7bdc8'], win:'#eceef2', art:['#f1f2f5'], plate:['#ffffff'], name:['#4a4f57'], meta:'#8a9099', brand:'#5f6570', badge:['#9aa0a8'], holo:0},
+  uncommon: {frame:['#dcf4e0','#c6e8cd','#a9d8b4'], win:'#f2fbf3', art:['#e7f5ea'], plate:['#ffffff'], name:['#3d7a4f'], meta:'#6a9a77', brand:'#3f7a52', badge:['#6fbf86'], holo:0},
   rare:     {frame:['#6db7ff','#2f6fe0'], win:'#e6f3ff', art:['#a8d6ff','#e8f4ff'], plate:['#ffffff'], name:['#1f5fd0','#3aa6f4'], meta:'#3f78c8', brand:'#ffffff', badge:['#1f5fd0','#4fa8ff'], holo:0, clouds:true},
-  epic:     {frame:['#d3b0ff','#a56bf5','#7d3fe0'], win:'#f4ebff', art:['#6a3fd6','#a77cff'], plate:['#ffffff'], name:['#6a22e0','#c05bff'], meta:'#7a45c8', brand:'#5a22b0', badge:['#6a22e0','#b06bff'], holo:.55, blend:'hard-light', flat:'#b592ec', flatName:'#6a22e0', art2:.3, artBlend:'screen'},
-  mythic:   {frame:['#5e0013','#b80f2e','#ff5f78','#ffe3e7','#e8304e','#8a0a22','#3d000c','#a80d2a','#ff7389','#ffffff','#e02a49','#7a0319','#3d000c','#c21633','#ffb3be','#c21633','#5e0013'], win:'#ffdfe3', art:['#3a0510','#22030a'], core:['#a5152f','#5c0a1b'], plate:['#1c0006','#5a0a18'], name:['#ffffff','#ffc2ca','#c2142f','#ff7f8f','#ffffff'], meta:'#ffd3d8', brand:'#fff3e0', badge:['#8a0018','#ff2d4a','#ffb36b'], holo:0, metal:'#ffffff', edge:['#f1e6f2','#f3d3e6','#dccdf2','#ffffff','#d3e6f4','#e2f2ea','#f1e6f2'], flat:'#8e1530', flatName:'#ffdfe3', moon:true, glow:'rgba(255,40,70,.9)'},
-  legendary:{frame:['#8a5200','#f2b632','#fffbe0','#ffd95e','#b87408','#6e3f00','#e8a820','#fff3b0','#f5c23c','#8f5600','#f0b52e','#fff8d0','#dc9a18','#6e3f00','#ffcf4a','#fffdf0','#d99a1a','#8a5200'], win:'#fff3c4', art:['#e2b04a','#b9801f'], plate:['#2e1a00','#5e3a00'], name:['#fffbe0','#ffdf6b','#b87408','#ffce45','#fff3b8'], meta:'#ffeab0', brand:'#4a2f00', badge:['#8a5d00','#ffe48a','#fffbe0','#8a5d00'], holo:0, metal:'#fff6c8', edge:['#b9801f','#dba632','#f3cf6a','#fffbe6','#f6d677','#dfaa35','#b9801f'], brush:true, flat:'#dcb04a', flatName:'#ffdf8a', core:['#fff3cb','#f3cf74'], glow:'rgba(255,200,60,.9)', badgeInk:'#4a2f00'}
+  epic:     {frame:['#d3b0ff','#a56bf5','#7d3fe0'], win:'#f4ebff', art:['#6a3fd6','#a77cff'], plate:['#ffffff'], name:['#6a22e0','#c05bff'], meta:'#7a45c8', brand:'#5a22b0', badge:['#6a22e0','#b06bff'], holo:.55, blend:'hard-light', flat:['#cdb0f7','#a985ea','#8860d6'], flatName:'#6a22e0', art2:.3, artBlend:'screen'},
+  mythic:   {frame:['#5e0013','#b80f2e','#ff5f78','#ffe3e7','#e8304e','#8a0a22','#3d000c','#a80d2a','#ff7389','#ffffff','#e02a49','#7a0319','#3d000c','#c21633','#ffb3be','#c21633','#5e0013'], win:'#ffdfe3', art:['#3a0510','#22030a'], core:['#a5152f','#5c0a1b'], plate:['#1c0006','#5a0a18'], name:['#ffffff','#ffc2ca','#c2142f','#ff7f8f','#ffffff'], meta:'#ffd3d8', brand:'#fff3e0', badge:['#8a0018','#ff2d4a','#ffb36b'], holo:0, metal:'#ffffff', edge:['#f1e6f2','#f3d3e6','#dccdf2','#ffffff','#d3e6f4','#e2f2ea','#f1e6f2'], flat:['#c42c4b','#96152f','#660a1f'], flatName:'#ffdfe3', moon:true, glow:'rgba(255,40,70,.9)'},
+  legendary:{frame:['#8a5200','#f2b632','#fffbe0','#ffd95e','#b87408','#6e3f00','#e8a820','#fff3b0','#f5c23c','#8f5600','#f0b52e','#fff8d0','#dc9a18','#6e3f00','#ffcf4a','#fffdf0','#d99a1a','#8a5200'], win:'#fff3c4', art:['#e2b04a','#b9801f'], plate:['#2e1a00','#5e3a00'], name:['#fffbe0','#ffdf6b','#b87408','#ffce45','#fff3b8'], meta:'#ffeab0', brand:'#4a2f00', badge:['#8a5d00','#ffe48a','#fffbe0','#8a5d00'], holo:0, metal:'#fff6c8', edge:['#b9801f','#dba632','#f3cf6a','#fffbe6','#f6d677','#dfaa35','#b9801f'], brush:true, flat:['#f6d987','#dfb04a','#bd8828'], flatName:'#ffdf8a', core:['#fff3cb','#f3cf74'], glow:'rgba(255,200,60,.9)', badgeInk:'#4a2f00'}
 };
 function grad(x, x0, y0, x1, y1, stops){
   if (stops.length === 1) return stops[0];
@@ -2231,7 +2263,7 @@ async function cardPNG(c){
   await Promise.all(['900 66px Grandstander','800 34px Grandstander','700 24px Quicksand'].map(f => document.fonts.load(f))).catch(() => {});
   const base = CV[c.rarity] || CV.common, off = k => fxOff(c, k) && !!base.flat;
   const T = {...base};
-  if (off('frame')) Object.assign(T, {frame:[T.flat], holo:0, metal:null, matte:true});
+  if (off('frame')) Object.assign(T, {frame:T.flat, holo:0, metal:null, matte:true});
   if (off('art')) Object.assign(T, {art2:0, matteArt:true});
   if (off('glow')) T.glow = null;
   if (off('edge')) T.edge = null;

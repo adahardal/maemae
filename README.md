@@ -90,7 +90,7 @@ Koddaki `sb_publishable_...` anahtarı gizli değil, tarayıcıda durması norma
 - **Nadirlik şansları:** `ODDS` ve `LUCK_ODDS`.
 - **Kart arka planları:** `BGS`. **Binder sticker'ları:** `STICKERS`.
 - **Gizli sürprizler:** `BADGES` içinde 5. alanı `true` olanlar + `unlockSecret()` çağrıları. (Ne olduklarını README'ye yazmıyoruz, sürpriz kalsın 🤫)
-- **Parlak desenler:** `drawTextures()` içinde çiziliyor (sedef ve fırçalı metal); minik simler `paintFlakes()` içinde, zamana göre değil kartın açısına göre parlıyor. Parlayabilen yerler: `FX` listesi; parlamayanlar kartta `fxOff` olarak saklanıyor. Yeni açılan kartta her efektin çıkma şansı ayrı ayrı %50 (`FX_CHANCE`, `rollFx()`). Common/Uncommon/Rare kartlar gövdelerinde sim ve laminasyon kazanabilir (`PLAIN_FX`, kartta `fx`).
+- **Parlak desenler:** `drawTextures()` içinde çiziliyor (sedef ve fırçalı metal); minik simler `paintFlakes()` içinde, zamana göre değil kartın açısına göre parlıyor. Her kart saten bir **temel** ile başlar, efektler üstüne **katman** olarak eklenir. Kaç katman çıkacağı `LAYER_ODDS`, hangi yerler olacağı rastgele (`rollFx()`). Epic/Mythic/Legendary katmanları `FX` (temelde kalanlar kartta `fxOff`), Common/Uncommon/Rare katmanları `PLAIN_FX` (kartta `fx`).
 - **Nadirlik görünümü:** CSS'te `.card[data-r=epic]` gibi bloklar. Paylaşılan resimdeki karşılığı JS'te `CV` içinde.
 - **Hediye kartı:** `GIFT` ayarını doldurup `enabled: true` yap. Uygulamayı ilk açan kişi hediye kutusunu görür.
 
