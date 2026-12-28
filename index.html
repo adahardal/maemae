@@ -260,7 +260,8 @@ button{font:inherit;color:inherit}
 /* metallic-paint flakes: tiny mirrors drawn on canvas (see "flakes" in JS); each lights up only at its own angle */
 .glitter{opacity:var(--gl);z-index:2;mix-blend-mode:screen}
 .glitter canvas{position:absolute;inset:0;width:100%;height:100%}
-.mini .glitter{background:var(--flakes) 0 0/110px 110px}
+.mini .glitter,.scene.still .glitter{background:var(--flakes) 0 0/110px 110px}
+body.viewing :is(.charm,.mini *){animation-play-state:paused}   /* hidden behind the blur of the open card: don't make the phone redraw that blur */
 .glare{z-index:6;opacity:var(--glare);mix-blend-mode:soft-light;
   background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.95),rgba(255,255,255,0) 55%)}
 
@@ -1773,6 +1774,7 @@ function openBinder(b, opts = {}){
   book.classList.remove('open');
   show('#binderView');
   setTimeout(() => book.classList.add('open'), 260);
+  setTimeout(warm3D, 1300);   // a card is probably opened next
 }
 function closeBinder(){
   $('#bvCover').innerHTML = coverHTML(curBinder, bvSource || DB.cards) + charmsHTML(curBinder);
@@ -1827,8 +1829,15 @@ const vScene = $('#vScene');
 let vCard = null, curCard = null, rx = 0, ry = 0, tx = 0, ty = 0, drag = null, gyroOn = false;
 let flakes = [], litRaf = 0, litX = 0, litY = 0;
 function freeFlakes(keep){ flakes.forEach(f => { if (!keep || !f.cv.isConnected) f.gl?.free(); }); flakes = []; }   // phones allow only a few WebGL canvases
+/* The 3D card takes over in a moment and has its own glitter: until then the still flakes of the small cards are enough,
+   instead of starting three WebGL canvases that live for half a second. If 3D is late or fails, the real ones come. */
+function bridgeFlakes(){
+  if (fails3d > 2 || !location.protocol.startsWith('http')) return mountFlakes();
+  const card = vCard; vScene.classList.add('still');
+  setTimeout(() => { if (vCard === card && !card3d && vScene.classList.contains('still')) mountFlakes(); }, 1800);
+}
 function mountFlakes(){
-  freeFlakes(true);
+  vScene.classList.remove('still'); freeFlakes(true);
   if (!SHINY.includes(curCard.rarity) && !fxOn(curCard, 'glitter')) return;
   const s = Math.min(2, devicePixelRatio || 1);
   vScene.querySelectorAll('.glitter').forEach(el => {
@@ -1868,13 +1877,14 @@ function apply(){
 /* ---------- real 3D card (card3d.js, Three.js) ----------
    Takes over from the CSS card once its first frame is ready; when anything fails the CSS card just stays. */
 let card3d = null, fails3d = 0;
-const load3D = () => import('./card3d.js?v=4');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
+const load3D = () => import('./card3d.js?v=5');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
+const warm3D = () => { if (fails3d < 3 && location.protocol.startsWith('http')) load3D().then(m => m.warm()).catch(() => {}); };
 async function start3D(delay = 0){
   const card = vCard, c = curCard;
   if (fails3d > 2 || !card || !location.protocol.startsWith('http')) return;
   const here = () => vCard === card && !vScene.querySelector('.mystery');
   try {
-    const mod = await load3D(); await wait(delay); if (!here()) return;
+    const [mod] = await Promise.all([load3D().then(m => (m.preload(), m)), wait(delay)]); if (!here()) return;
     const kit = {CV, BGS, FLAKE, WX, SEASON_EMOJI, grad, sticker, loadImg, svgURL, artSrc, fxOff, fxOn, LOGO_SVG, MOON_SVG, HEART_SVG, TEX:() => (drawTextures(), TEX)};
     const ctl = await mod.mount({scene:vScene, card:c, html:cardHTML(c), kit, current:here, pose:() => ({rx:rx + ty, ry:ry + tx}),
       onReady(){ if (gyroOn) setGyro(false); vScene.classList.add('in3d'); freeFlakes(); },
@@ -1882,7 +1892,7 @@ async function start3D(delay = 0){
       onLost(){ if (vCard === card) { stop3D(); vScene.querySelectorAll('.glitter').forEach(el => { el._f = null; el.replaceChildren(); }); mountFlakes(); apply(); } }});
     if (!ctl) return;
     if (here()) card3d = ctl; else ctl.unmount();
-  } catch (e) { fails3d++; console.warn('3D card not available, using the CSS card', e); }
+  } catch (e) { fails3d++; console.warn('3D card not available, using the CSS card', e); if (here() && vScene.classList.contains('still')) mountFlakes(); }
 }
 function stop3D(){
   const ctl = card3d; card3d = null; ctl?.unmount();
@@ -1908,7 +1918,8 @@ function openViewer(c, opts = {}){
   apply(); syncViewerButtons();
   $('#toast').className = '';
   show('#viewer');
-  litX = litY = 0; mountFlakes();
+  document.body.classList.add('viewing');
+  litX = litY = 0; if (opts.reveal) mountFlakes(); else bridgeFlakes();
   vScene.classList.remove('zoomin'); void vScene.offsetWidth; vScene.classList.add('zoomin');
   $('#viewer').classList.remove('unpack');
   if (opts.reveal) setupReveal(c, opts.onDone, opts.pack || opts.build);
@@ -1920,7 +1931,7 @@ function rerenderViewer(){
   stop3D();
   vScene.innerHTML = cardHTML(curCard);
   vCard = vScene.querySelector('.card');
-  mountFlakes();
+  bridgeFlakes();
   vCard.classList.add('dragging'); apply();
   requestAnimationFrame(() => vCard?.classList.remove('dragging'));
   syncViewerButtons();
@@ -1980,7 +1991,7 @@ function celebrate(r, text){
 }
 let revealQueue = [];   // cards from a surprise pack, opened one after another
 function closeViewer(){
-  closePack(); stop3D(); hide('#viewer'); vCard = null; freeFlakes();
+  closePack(); stop3D(); hide('#viewer'); vCard = null; freeFlakes(); document.body.classList.remove('viewing');
   if (revealQueue.length) { const n = revealQueue.shift(); setTimeout(() => openViewer(n, {reveal:true, build:true, onDone:packHint}), 350); }
 }
 const packHint = () => { if (revealQueue.length) setTimeout(() => notify(`🎁 Sıradaki kart için Kapat'a bas · ${revealQueue.length} kart daha`), 1600); };
@@ -2852,18 +2863,16 @@ function pack3D(c, done){
   const cv = document.createElement('canvas'); cv.className = 'pack3d';
   const gl = cv.getContext('webgl', {alpha:true, antialias:true, premultipliedAlpha:true});
   if (!gl) return false;
-  const prog = (vs, fs) => {
-    const p = gl.createProgram();
+  const prog = (vs, fs) => {   // asks nothing yet, so the four programs can be built at the same time; check() waits for them
+    const p = gl.createProgram(), parts = [];
     for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-      const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
-      gl.attachShader(p, s);
+      const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); parts.push(s);
     }
-    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
-    const loc = {}; return {p, u:n => loc[n] ??= gl.getUniformLocation(p, n), a:n => gl.getAttribLocation(p, n)};
+    gl.linkProgram(p);
+    const loc = {}; return {p, check(){ if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error([...parts.map(s => gl.getShaderInfoLog(s)), gl.getProgramInfoLog(p)].join('\n')); }, u:n => loc[n] ??= gl.getUniformLocation(p, n), a:n => gl.getAttribLocation(p, n)};
   };
   let P;
-  try { P = {bag:prog(PACK_VS, PACK_FS), card:prog(QUAD_VS, CARD_FS), rays:prog(QUAD_VS, RAYS_FS), dot:prog(DOT_VS, DOT_FS)}; }
+  try { P = {bag:prog(PACK_VS, PACK_FS), card:prog(QUAD_VS, CARD_FS), rays:prog(QUAD_VS, RAYS_FS), dot:prog(DOT_VS, DOT_FS)}; Object.values(P).forEach(x => x.check()); }
   catch (e) { console.warn('pack', e); return false; }
 
   const mesh = (x0, x1, y0, y1, nx, ny) => {

@@ -148,9 +148,19 @@ export function surfaceUniforms(shared, zone, areas, e, r){
     fxRay:{value:new THREE.Vector3(...RAY[r] || [1, 1, 1])}, fxRimC:{value:new THREE.Vector3(...RIM[r] || [1, 1, 1])}
   };
 }
+/* Three reads the same picture once per property and works out a diffuse light that is replaced below anyway. Same result, less work per pixel:
+   colour picture 2 → 1 reads, mask 3 → 1, one light lookup less */
+const cut = (chunk, a, b) => { const s = THREE.ShaderChunk[chunk]; if (!s.includes(a)) console.warn('3D card: Three.js changed', chunk); return s.replace(a, b); };
+const LEAN = {
+  metalnessmap_fragment: cut('metalnessmap_fragment', 'texture2D( metalnessMap, vMetalnessMapUv )', 'texelRoughness'),
+  emissivemap_fragment: cut('emissivemap_fragment', 'texture2D( emissiveMap, vEmissiveMapUv )', 'sampledDiffuseColor'),
+  lights_physical_fragment: cut('lights_physical_fragment', 'texture2D( iridescenceMap, vIridescenceMapUv )', 'texelRoughness'),
+  lights_fragment_maps: cut('lights_fragment_maps', 'irradiance += getIBLIrradiance( geometryNormal );', '')
+};
 export function surface(shader){   // used as onBeforeCompile: one function for all cards, so they share one program
   Object.assign(shader.uniforms, this.userData.fx);
   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + SURFACE).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + SURFACE_MAIN)
+    .replace(/#include <(\w+)>/g, (all, k) => LEAN[k] || all)
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n
 { // printed parts show exactly the colour of the artwork; the light only adds highlights, never a grey haze
   float matte = 1. - metalnessFactor, haze = .035 * (1. - .6 * metalnessFactor);
@@ -163,32 +173,39 @@ export function surface(shader){   // used as onBeforeCompile: one function for 
 /* ---------- glitter ---------- */
 export const flakeMaterial = shared => new THREE.ShaderMaterial({
   transparent:true, depthWrite:false, premultipliedAlpha:true, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor,
-  uniforms:{fxL:shared.light, uTurn:shared.turn, uPx:shared.px, uGain:{value:1}, uCover:{value:0}, uPal:{value:[]}},
-  vertexShader:`attribute vec4 aF; attribute vec3 aG; uniform vec2 fxL; uniform float uTurn, uPx, uGain; uniform vec3 uPal[6]; varying vec4 vC;
+  uniforms:{fxL:shared.light, uTurn:shared.turn, uPx:shared.px, uGain:{value:1}, uCover:{value:0}, uPal:{value:Array.from({length:6}, () => new THREE.Vector3())}, uZone:{value:null}},
+  vertexShader:`attribute vec4 aF; attribute vec3 aG; uniform vec2 fxL; uniform float uTurn, uPx, uGain; uniform vec3 uPal[6]; uniform sampler2D uZone; varying vec4 vC;
 void main(){
   vec2 d = aF.zw - (aF.xy - fxL) * .8; float q = dot(d, d), glow = aG.y * (exp(-q / .012) + .2 * exp(-q / .1));   // sharp flash + soft sheen
   int n = int(mod(floor(aG.x + uTurn), 6.) + .5); vec3 c = uPal[0]; for (int i = 1; i < 6; i++) if (i == n) c = uPal[i];
   vC = vec4(c, min(1., glow * uGain));
-  gl_PointSize = uPx * aG.z * (1. + .8 * smoothstep(.45, .9, glow));
+  gl_PointSize = uPx * abs(aG.z) * (1. + .8 * smoothstep(.45, .9, glow));
+  if (aG.z < 0.) {   // in the picture: never on the cat. Looked up here, so the picture never has to be read back from the graphics chip
+    ivec2 n = textureSize(uZone, 0), at = ivec2(vec2(position.x + .5, .5 + position.y / 1.4) * vec2(n)); if (texelFetch(uZone, clamp(at, ivec2(0), n - 1), 0).g < .5) glow = 0.;
+  }
   gl_Position = glow < .03 ? vec4(2., 2., 2., 1.) : projectionMatrix * modelViewMatrix * vec4(position, 1.);
 }`,
   fragmentShader:`uniform float uCover; varying vec4 vC; void main(){ gl_FragColor = vec4(vC.rgb * vC.a, vC.a * uCover); }`
 });
-/* zone: {data, w, h} pixels of the zone picture; areas in cqw */
-export function flakeGeometry(cfg, areas, zone, frame, art){
-  const pos = [], F = [], G = [], bell = () => (Math.random() + Math.random() + Math.random() - 1.5) * .75, win = areas.win;
+/* areas in cqw. Points in the picture get a negative size: the shader hides the ones on the cat */
+export function flakeGeometry(cfg, areas, frame, art){
+  const pos = new Float32Array(cfg.count * 3), F = new Float32Array(cfg.count * 4), G = new Float32Array(cfg.count * 3), bell = () => (Math.random() + Math.random() + Math.random() - 1.5) * .75, win = areas.win;
   const inside = (r, x, y) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
+  let n = 0;
   for (let i = 0; i < cfg.count; i++) {
-    const x = .6 + Math.random() * 98.8, y = .6 + Math.random() * 138.8; let u = x / 100, v = y / 140;
+    const x = .6 + Math.random() * 98.8, y = .6 + Math.random() * 138.8; let u = x / 100, v = y / 140, side = 1;
     if (win && inside(win, x, y)) {
-      if (!art || zone.data[((y / 140 * zone.h | 0) * zone.w + (x / 100 * zone.w | 0)) * 4 + 1] < 128) continue;   // never on the cat
-      u = (x - win.x) / win.w; v = (y - win.y) / win.h;
+      if (!art) continue;
+      side = -1; u = (x - win.x) / win.w; v = (y - win.y) / win.h;
     } else if (!frame || areas.boxes.some(r => inside(r, x, y))) continue;
     const cx = Math.max(0, Math.abs(x - 50) - 45), cy = Math.max(0, Math.abs(y - 70) - 65); if (cx * cx + cy * cy > 23) continue;   // rounded corners
-    pos.push(x / 100 - .5, .7 - y / 100, .0006); F.push(u, v, bell(), bell()); G.push(Math.random() * 6, .35 + .65 * Math.random(), Math.random() < cfg.big ? 2 : 1);
+    const a = n * 3, b = n * 4; n++;
+    pos[a] = x / 100 - .5; pos[a + 1] = .7 - y / 100; pos[a + 2] = .0006; F[b] = u; F[b + 1] = v; F[b + 2] = bell(); F[b + 3] = bell();
+    G[a] = Math.random() * 6; G[a + 1] = .35 + .65 * Math.random(); G[a + 2] = Math.random() < cfg.big ? 2 * side : side;
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(F, 4)); g.setAttribute('aG', new THREE.Float32BufferAttribute(G, 3));
+  const g = new THREE.BufferGeometry(), put = (name, d, k) => g.setAttribute(name, new THREE.BufferAttribute(d.slice(0, n * k), k).onUpload(function(){ this.array = null; }));   // the graphics chip keeps the only copy
+  put('position', pos, 3); put('aF', F, 4); put('aG', G, 3);
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, .0006), .9);
   return g;
 }
 

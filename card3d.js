@@ -2,12 +2,12 @@
    a card is opened. If anything here fails, index.html simply keeps showing the CSS card. */
 import * as THREE from 'three';
 import { HDRLoader } from './vendor/three/HDRLoader.js';
-import { layOut, paintFace } from './card3d-paint.js?v=4';
-import { effectsOf, surface, surfaceUniforms, flakeMaterial, flakeGeometry, particleMaterial, particleGeometry, atlasTexture } from './card3d-fx.js?v=4';
+import { layOut, paintFace } from './card3d-paint.js?v=5';
+import { effectsOf, surface, surfaceUniforms, flakeMaterial, flakeGeometry, particleMaterial, particleGeometry, atlasTexture } from './card3d-fx.js?v=5';
 
 /* ---------- everything worth tuning ---------- */
 export const CONFIG = {
-  hdri: './assets/studio_small_09_1k.hdr',
+  hdri: './assets/studio_small_09_512.hdr',
   envIntensity: .8,          // strength of the studio light
   envRotation: [0, 2.75, 0],   // turns the studio photo around the card
   // long softboxes added to the studio photo; each one is a streak that slides over the card.
@@ -45,14 +45,17 @@ export const CONFIG = {
 const RAD = Math.PI / 180, RATIO = 1.4, MARGIN = .13, CSS_PERSPECTIVE = 1100;   // same camera as .scene in the CSS
 let stage = null, stageP = null, current = null;
 
-export const preload = () => { fetch(new URL(CONFIG.hdri, import.meta.url)).catch(() => {}); };
+let light = null;   // the studio photo, on its way or waiting for the stage
+const studioPhoto = () => light ||= new HDRLoader().loadAsync(new URL(CONFIG.hdri, import.meta.url).href).catch(e => { light = null; throw e; });
+export const preload = () => { if (!stage) studioPhoto().catch(() => {}); };
+export const warm = () => { getStage().catch(() => {}); };   // builds the stage before a card is opened
 
 /* renderer, light and card shape are made once and shared by every card: there is only ever one WebGLRenderer */
 function getStage(){
   return stageP ||= makeStage().catch(e => { stageP = null; throw e; });
 }
 async function makeStage(){
-  const hdr = await new HDRLoader().loadAsync(new URL(CONFIG.hdri, import.meta.url).href);
+  const hdr = await studioPhoto(); light = null;
   const canvas = document.createElement('canvas'); canvas.className = 'card3d';
   const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true, powerPreference:'high-performance'});
   renderer.toneMapping = THREE.CustomToneMapping;   // see card3d-fx.js: keeps the colours of the CSS card
@@ -70,13 +73,14 @@ async function makeStage(){
   scene.environment = env.texture; scene.environmentIntensity = CONFIG.envIntensity;
   const camera = new THREE.PerspectiveCamera(20, 1, .5, 20), group = new THREE.Group(); scene.add(group);
   const shared = {t:{value:0}, light:{value:new THREE.Vector2(.5, .5)}, turn:{value:600}, px:{value:1}};   // time and light, read by every effect
-  const s = {shared, renderer, canvas, scene, camera, group, env, face:faceGeometry(), body:bodyGeometry(), film:filmTexture(), dead:false};
+  const s = {shared, renderer, canvas, scene, camera, group, env, face:faceGeometry(), body:bodyGeometry(), film:filmTexture(), glitter:new Map(), dead:false};
   // programs stay compiled while one material uses them: this keeps the second card from stuttering
   s.blank = blankTexture();
   s.warm = faceMaterial(s, {map:s.blank, mask:s.blank}, 'plain', surfaceUniforms(shared, s.blank));
   s.flakes = flakeMaterial(shared); s.bits = particleMaterial(shared); s.warmSide = sideMaterial('common');
-  const w = new THREE.Scene(); w.environment = env.texture; w.add(new THREE.Mesh(s.face, s.warm), new THREE.Mesh(s.body, s.warmSide));
+  const w = new THREE.Scene(), any = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([9, 9, 9, 9, 9, 9, 9, 9, 9], 3)); w.environment = env.texture; w.add(new THREE.Mesh(s.face, s.warm), new THREE.Mesh(s.body, s.warmSide), new THREE.Points(any, s.flakes), new THREE.Mesh(any, s.bits));
   await renderer.compileAsync(w, camera);
+  w.children.forEach(m => { m.frustumCulled = false; }); renderer.setSize(8, 8, false); renderer.render(w, camera); any.dispose();   // the first real use of a program is slow too: do it now, unseen
   canvas.addEventListener('webglcontextlost', () => {   // phones do this in the background: back to the CSS card, new stage next time
     if (s.dead) return; const c = current; dropStage(); c?.lost();
   });
@@ -85,7 +89,7 @@ async function makeStage(){
 function dropStage(){
   const s = stage; if (!s) return; stage = stageP = null; s.dead = true;
   current?.unmount();
-  for (const x of [s.face, s.body, s.film, s.blank, s.warm, s.warmSide, s.flakes, s.bits, s.env]) x.dispose();
+  for (const x of [...s.glitter.values(), s.face, s.body, s.film, s.blank, s.warm, s.warmSide, s.flakes, s.bits, s.env]) x.dispose();
   s.renderer.dispose(); s.renderer.forceContextLoss(); s.canvas.remove();
 }
 
@@ -112,6 +116,7 @@ function bodyGeometry(){
   s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.absarc(w - r, -h + r, r, -Math.PI / 2, 0); s.lineTo(w, h - r); s.absarc(w - r, h - r, r, 0, Math.PI / 2);
   s.lineTo(-w + r, h); s.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI); s.lineTo(-w, -h + r); s.absarc(-w + r, -h + r, r, Math.PI, Math.PI * 1.5);
   const depth = CONFIG.thickness - b * 2, g = new THREE.ExtrudeGeometry(s, {depth, bevelEnabled:true, bevelThickness:b, bevelSize:b, bevelSegments:4, curveSegments:12});
+  const rim = g.groups[1]; g.setDrawRange(rim.start, rim.count); g.clearGroups();   // only the rim: the two flat lids are always hidden behind the faces
   g.translate(0, 0, -depth / 2); return g;
 }
 /* thickness of the rainbow film: slow waves, like oil on water */
@@ -122,6 +127,13 @@ function filmTexture(){
     d[i] = d[i + 1] = d[i + 2] = t * 255; d[i + 3] = 255;
   }
   return dataTexture(d, w, h);
+}
+/* glitter for a card layout; kept, because most cards share the same few layouts */
+function glitter(s, areas, frame, art){
+  const key = JSON.stringify([areas, frame, art]), g = s.glitter.get(key) || flakeGeometry(CONFIG.flakes, areas, frame, art);
+  s.glitter.delete(key); s.glitter.set(key, g);
+  if (s.glitter.size > 4) { const [k, old] = s.glitter.entries().next().value; old.dispose(); s.glitter.delete(k); }
+  return g;
 }
 const blankTexture = () => dataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
 function dataTexture(d, w, h){
@@ -148,14 +160,15 @@ export async function mount(o){
   const {renderer, canvas, scene, camera, group} = s, c = o.card, textures = [], materials = [], shapes = [], extras = [];
   const free = () => { textures.forEach(t => t.dispose()); materials.forEach(m => m.dispose()); shapes.forEach(g => g.dispose()); };
   const shiny = ['epic', 'mythic', 'legendary'].includes(c.rarity), e = effectsOf(c, o.kit), still = matchMedia('(prefers-reduced-motion:reduce)').matches, alive3d = e.alive && !still;
-  const host = await layOut(o.html);
+  const host = await layOut(o.html); let frontZone;
   try {
     const coat = c.fx?.includes('lam') && !shiny ? 'lam' : shiny ? 'shiny' : 'plain';
     for (const side of ['front', 'back']) {
       const f = await paintFace(host, side, c, o.kit, CONFIG.parts); await breathe();
       const map = new THREE.CanvasTexture(f.color), mask = new THREE.CanvasTexture(f.mask), zone = new THREE.CanvasTexture(f.zone), front = side === 'front';
       const flakes = [];
-      if (e.flakesFrame || front && e.flakesArt) { const g = flakeGeometry(CONFIG.flakes, f.areas, {data:f.zone.getContext('2d').getImageData(0, 0, f.zone.width, f.zone.height).data, w:f.zone.width, h:f.zone.height}, e.flakesFrame, e.flakesArt); shapes.push(g); flakes.push(new THREE.Points(g, s.flakes)); }
+      if (e.flakesFrame || front && e.flakesArt) flakes.push(new THREE.Points(glitter(s, f.areas, !!e.flakesFrame, front && !!e.flakesArt), s.flakes));
+      if (front) frontZone = zone;
       map.colorSpace = THREE.SRGBColorSpace;
       for (const t of [map, mask, zone]) { t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); textures.push(t); }
       await breathe(); if (!o.current() || s.dead) { free(); return null; }
@@ -176,12 +189,13 @@ export async function mount(o){
   const z = CONFIG.thickness / 2 + .0004, front = new THREE.Mesh(s.face, materials[0]), back = new THREE.Mesh(s.face, materials[1]);
   front.position.z = z; back.position.z = -z; back.rotation.y = Math.PI;
   extras[0].forEach(m => front.add(m)); extras[1].forEach(m => back.add(m));
-  const fu = s.flakes.uniforms; fu.uPal.value = o.kit.FLAKE[c.rarity].map(p => new THREE.Vector3(...p).divideScalar(255)); fu.uGain.value = shiny ? 1.4 : 2.4; fu.uCover.value = shiny ? 0 : 1;
+  const fu = s.flakes.uniforms; fu.uZone.value = frontZone; fu.uPal.value = o.kit.FLAKE[c.rarity].map(p => new THREE.Vector3(...p).divideScalar(255)); fu.uGain.value = shiny ? 1.4 : 2.4; fu.uCover.value = shiny ? 0 : 1;
   group.clear(); group.add(new THREE.Mesh(s.body, materials[2]), front, back);
 
   /* ---- movement: follows the finger, then a spring with the finger's speed. Draws only while something moves */
   const p = o.pose(), S = {x:p.rx, y:p.ry, tx:p.rx, ty:p.ry, vx:0, vy:0, held:false, at:0};
-  let raf = 0, last = 0, drawn = 0, alive = true, dirty = true;
+  let raf = 0, last = 0, drawn = 0, alive = true, dirty = true, living = alive3d, lastX, lastY;
+  const backLives = e.pearl || e.sweep || e.rim;   // snow, sparkles… are only on the front
   const kick = () => { if (alive && !raf) { last = 0; raf = requestAnimationFrame(frame); } };
   function step(dt){
     if (S.held) { if (performance.now() - S.at > 80) S.vx = S.vy = 0; return false; }
@@ -197,17 +211,22 @@ export async function mount(o){
     const L = s.shared, k = v => Math.max(0, Math.min(1, v));   // the light spot moves with the tilt, like --mx / --my
     L.light.value.set(k(.5 + .7 * Math.sin(S.y * RAD)), k(.5 - .9 * Math.sin(S.x * RAD))); L.turn.value = (S.x + S.y) / 14 % 6 + 6;
     dirty = false; group.rotation.set(-S.x * RAD, S.y * RAD, 0, 'XYZ');   // CSS turns x the other way round
-    renderer.render(scene, camera); o.onPose(S.x, S.y); ctl.frames++;
+    // only the side you can see is drawn
+    const facing = Math.cos(S.x * RAD) * Math.cos(S.y * RAD) * camera.position.z; front.visible = facing > z; back.visible = -facing > z;
+    living = alive3d && !!(front.visible || backLives);
+    renderer.render(scene, camera); if (S.x !== lastX || S.y !== lastY) o.onPose(lastX = S.x, lastY = S.y); ctl.frames++;
   }
   function frame(now){
     raf = 0; if (!alive) return;
     const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60, moving = step(dt); last = now;
     if (alive3d) s.shared.t.value = (s.shared.t.value + dt) % 3600;
-    if (moving || dirty || alive3d && now - drawn > 1000 / CONFIG.restFps - 4) { drawn = now; draw(); }
-    if (moving || alive3d) raf = requestAnimationFrame(frame);
+    if (moving || dirty || living && now - drawn > 1000 / CONFIG.restFps - 4) { drawn = now; draw(); }
+    if (moving || living) raf = requestAnimationFrame(frame);
   }
+  let size = '';
   function resize(){
     const w = o.scene.offsetWidth, h = o.scene.offsetHeight; if (!w || !h) return;
+    const key = [w, h, devicePixelRatio].join(); if (key === size) return; size = key;
     const cw = Math.round(w * (1 + MARGIN * 2)), ch = Math.round(h * (1 + MARGIN * 2)), d = CSS_PERSPECTIVE / w;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(cw, ch, false);
     canvas.style.cssText = `width:${cw}px;height:${ch}px;left:${(w - cw) / 2}px;top:${(h - ch) / 2}px`;

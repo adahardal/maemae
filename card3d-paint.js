@@ -33,9 +33,9 @@ export async function paintFace(host, side, c, kit, parts){
   const on = k => shiny && !fxOff(c, k);
   const make = () => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; return cv; };
   const zone = make(); zone.width = W / 2; zone.height = Math.round(H / 2);
-  const zx = zone.getContext('2d', {willReadFrequently:true}); zx.fillStyle = '#000'; zx.fillRect(0, 0, W, H); zx.scale(.5, .5);
+  const zx = zone.getContext('2d'); zx.fillStyle = '#000'; zx.fillRect(0, 0, W, H); zx.scale(.5, .5);
   const silhouette = (img, w, h, fill) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.drawImage(img, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; g.fillStyle = fill; g.fillRect(0, 0, w, h); return cv; };
-  const color = make(), mask = make(), x = color.getContext('2d'), m = mask.getContext('2d', {willReadFrequently:true});
+  const color = make(), mask = make(), x = color.getContext('2d'), m = mask.getContext('2d');
   const at = el => { const r = el.getBoundingClientRect(); return {x:r.left - base.left, y:r.top - base.top, w:r.width, h:r.height}; };
   const $ = s => face.querySelector(s);
   const both = (fn, fill, part) => { x.fillStyle = fill; fn(x); m.fillStyle = code(part); fn(m); };
