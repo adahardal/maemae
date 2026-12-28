@@ -633,6 +633,8 @@ body.night{color:#f5edff;background:
   radial-gradient(circle at 82% 8%,#fff6c9 0 26px,rgba(255,246,201,.25) 30px,transparent 70px),
   linear-gradient(#141238,#2b2266 60%,#4a3a8f)}
 :is(body.night,body.dark-page) :is(.next-reward,.goal,.anniv,.daily){color:var(--ink)}
+/* the logo cat keeps its dark face lines and gets a soft light halo, so it stands out on dark backgrounds */
+:is(body.night,body.dark-page) .logo-big svg{color:var(--ink);filter:drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 6px rgba(255,210,235,.7))}
 #eBg button{width:34px;height:34px;border-radius:10px}
 .p-names .txt{flex:1}
 
