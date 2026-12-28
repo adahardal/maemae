@@ -9,7 +9,7 @@ Sokakta gördüğümüz kedileri fotoğraflayıp koleksiyon kartına dönüştü
 
 ## Neler var?
 
-- **Kartlar:** Common · Rare · Epic · Mythic · Legendary. Nadirlik arttıkça hologram, parıltı ve süs artıyor. 3D döndürülüyor, arkasında 13 özellik için yıldız puanı, cinsiyet, yaş ve yorum var.
+- **Kartlar:** Common (gri) · Uncommon (soluk yeşil) · Rare (mavi) · Epic (mor, holo) · Mythic (metalik kırmızı, holo + parıltı) · Legendary (metalik altın, sedef + holo + parıltı). Her nadirliğin çerçeve şekli farklı, kartın arka planı da seçilebiliyor. 3D döndürülüyor, arkasında 13 özellik için yıldız puanı, cinsiyet, yaş ve yorum var.
 - **Kart açma:** nadirlik zarla belirleniyor (%60 / %25 / %12 / %3) ya da elle seçiliyor. Kart önce gizemli "?" kartı olarak geliyor.
 - **Kütüphane:** rafta binder'lar, sallanan charm'lar, rozet sticker'ları. İçinde sayfa başına 9 kart.
 - **🐾 Yine gördük:** aynı kediyi 5 farklı günde görünce kart bir üst nadirliğe çıkıyor.
@@ -88,6 +88,8 @@ Koddaki `sb_publishable_...` anahtarı gizli değil, tarayıcıda durması norma
 - **Yeni charm:** `CHARMS` içine emoji ekle. Kilitli olsun istersen `CHARM_LOCK` ve `REWARDS`'a da ekle.
 - **Yeni rozet:** `BADGES`'e ekle, kazanılma koşulunu `earnedBadges()` içine yaz.
 - **Nadirlik şansları:** `ODDS` ve `LUCK_ODDS`.
+- **Kart arka planları:** `BGS`. **Binder sticker'ları:** `STICKERS`.
+- **Gizli sürprizler:** `BADGES` içinde 5. alanı `true` olanlar + `unlockSecret()` çağrıları. (Ne olduklarını README'ye yazmıyoruz, sürpriz kalsın 🤫)
 - **Nadirlik görünümü:** CSS'te `.card[data-r=epic]` gibi bloklar. Paylaşılan resimdeki karşılığı JS'te `CV` içinde.
 - **Hediye kartı:** `GIFT` ayarını doldurup `enabled: true` yap. Uygulamayı ilk açan kişi hediye kutusunu görür.
 

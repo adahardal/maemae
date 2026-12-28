@@ -169,10 +169,11 @@ button{font:inherit;color:inherit}
 .v-scene-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
 #toast{height:44px;display:flex;align-items:center;font-family:Grandstander;font-weight:900;font-size:28px;opacity:0;transform:scale(.6);transition:.35s cubic-bezier(.2,1.6,.4,1);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.25);text-align:center}
 #toast.show{opacity:1;transform:scale(1)}
-#toast.rare{color:#8fd6ff}
-#toast.epic{color:#f0b8ff}
-#toast.mythic,#toast.legendary{background:linear-gradient(90deg,#ff8ac6,#ffd36b,#86f5a4,#6ddcff,#c3a1ff,#ff8ac6);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:slide 2s linear infinite;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
-#toast.legendary{background-image:linear-gradient(90deg,#fff,#ffd6e8,#ffe2a8,#fff)}
+#toast.uncommon{color:#c8f5d2}
+#toast.rare{color:#9fd0ff}
+#toast.epic{color:#e2c6ff}
+#toast.mythic,#toast.legendary{background:linear-gradient(90deg,#ff2d4a,#ffd27a,#fff1c9,#ffd27a,#ff2d4a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:slide 2s linear infinite;filter:drop-shadow(0 2px 8px rgba(255,40,70,.7))}
+#toast.legendary{background-image:linear-gradient(90deg,#b8860b,#fff2b0,#ffd34d,#fffbe0,#b8860b);filter:drop-shadow(0 2px 8px rgba(255,200,60,.8))}
 .v-hint{font-size:13px;font-weight:700;color:#fff;opacity:.8;margin:14px 0 10px;text-align:center}
 .v-btns{max-width:420px}
 .zoomin{animation:zoomin .45s cubic-bezier(.2,1.3,.4,1)}
@@ -217,7 +218,10 @@ button{font:inherit;color:inherit}
   background:var(--frame);padding:4.2cqw;
 }
 .back{transform:rotateY(180deg)}
-.card[data-r=mythic] .face,.card[data-r=legendary] .face{background-size:300% 300%;animation:foil 9s linear infinite}
+.card[data-r=mythic] .face,.card[data-r=legendary] .face{background-size:260% 260%;animation:foil 7s ease-in-out infinite,aura 2.4s ease-in-out infinite alternate}
+.card[data-r=mythic] .face{--aura:255,40,70}
+.card[data-r=legendary] .face{--aura:255,200,60}
+@keyframes aura{from{box-shadow:0 0 0 .5cqw rgba(var(--aura),.5),0 0 4cqw rgba(var(--aura),.4),0 2.5cqw 7cqw rgba(40,10,20,.35)}to{box-shadow:0 0 0 .7cqw rgba(var(--aura),.85),0 0 9cqw rgba(var(--aura),.75),0 2.5cqw 7cqw rgba(40,10,20,.35)}}
 @keyframes foil{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes slide{to{background-position:300% 0}}
 
@@ -227,7 +231,7 @@ button{font:inherit;color:inherit}
   background-size:400% 400%;background-position:var(--mx) var(--my);
   mix-blend-mode:color-dodge;
 }
-.frame-holo{opacity:var(--hf);z-index:1;mix-blend-mode:hard-light}
+.frame-holo{opacity:var(--hf);z-index:1;mix-blend-mode:overlay}
 .art-holo{opacity:var(--ha);z-index:4;mix-blend-mode:overlay}
 .glitter{
   opacity:var(--gl);z-index:4;mix-blend-mode:screen;
@@ -246,11 +250,26 @@ button{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:1.3cqw;font-family:Grandstander;font-weight:800;font-size:4.4cqw;color:var(--brand-ink)}
 .brand svg{width:7.2cqw;height:6.5cqw}
 .badge{font-family:Grandstander;font-weight:900;font-size:3.3cqw;letter-spacing:.1em;padding:1cqw 2.8cqw;border-radius:99px;color:#fff;background:var(--badge);box-shadow:inset 0 -.5cqw 0 rgba(0,0,0,.15),0 .5cqw 1.2cqw rgba(0,0,0,.15)}
+.winwrap{position:relative;flex:1;display:flex;min-height:0}
+.winframe{position:relative;flex:1;display:flex;padding:1.3cqw;background:var(--win-border);
+  border-radius:var(--wrt) var(--wrt) var(--wrb) var(--wrb);clip-path:var(--wclip,none)}
 .window{
-  position:relative;flex:1;overflow:hidden;border-radius:30cqw 30cqw 4cqw 4cqw;
-  background:var(--art);border:1.3cqw solid var(--win-border);
-  box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.5),inset 0 -3cqw 6cqw rgba(0,0,0,.08);
+  position:relative;flex:1;overflow:hidden;background:var(--art);clip-path:var(--wclip,none);
+  border-radius:max(0px,calc(var(--wrt) - 1.3cqw)) max(0px,calc(var(--wrt) - 1.3cqw)) max(0px,calc(var(--wrb) - 1.3cqw)) max(0px,calc(var(--wrb) - 1.3cqw));
+  box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.3),inset 0 -3cqw 6cqw rgba(0,0,0,.08);
 }
+.window::after{content:"";display:none;position:absolute;inset:1.8cqw;border:.5cqw solid rgba(255,255,255,.55);border-radius:inherit;z-index:5;pointer-events:none}
+.orn{position:absolute;z-index:7;display:none;pointer-events:none;font-style:normal;font-size:5cqw;line-height:1;color:var(--orn,#fff);text-shadow:0 0 1.2cqw rgba(255,255,255,.8),0 0 2.5cqw var(--orn,#fff)}
+.orn.tl{left:-1.6cqw;top:-1.6cqw}.orn.tr{right:-1.6cqw;top:-1.6cqw}.orn.bl{left:-1.6cqw;bottom:-1.6cqw}.orn.br{right:-1.6cqw;bottom:-1.6cqw}
+.orn.top{left:50%;top:-2.8cqw;transform:translateX(-50%);font-size:6cqw}
+.shine,.pearl{position:absolute;inset:0;pointer-events:none;display:none}
+.shine{z-index:6;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.85) 50%,transparent 62%);background-size:300% 100%;mix-blend-mode:overlay;animation:sweep 3.4s ease-in-out infinite}
+@keyframes sweep{0%{background-position:130% 0}55%,100%{background-position:-30% 0}}
+.pearl{z-index:1;opacity:.38;mix-blend-mode:soft-light;background:linear-gradient(120deg,#ffc8ec,#c8fff0,#dccbff,#fff3c8,#ffc8ec);background-size:300% 300%;animation:foil 6s ease-in-out infinite}
+.rays{position:absolute;left:50%;top:45%;width:190%;aspect-ratio:1;display:none;pointer-events:none;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg,var(--ray) 0 7deg,transparent 7deg 20deg);
+  -webkit-mask:radial-gradient(closest-side,#000 15%,transparent 72%);mask:radial-gradient(closest-side,#000 15%,transparent 72%);animation:spin 26s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .twinkle{position:absolute;inset:0;display:none;
   background:
     radial-gradient(circle,#fff 0 .4cqw,transparent .6cqw) 0 0/11cqw 13cqw,
@@ -275,58 +294,82 @@ button{font:inherit;color:inherit}
 .meta{display:flex;justify-content:space-between;align-items:center;font-size:3cqw;font-weight:700;color:var(--meta);margin-top:.4cqw}
 .meta .paws{font-size:2.8cqw;letter-spacing:.2cqw}
 
+/* rarity themes: frame shape (--wrt/--wrb/--wclip), colors, holo (--hf/--ha), glitter (--gl), glare */
 .card[data-r=common]{
-  --frame:linear-gradient(160deg,#fffaf2,#fff0e6);
-  --win-border:#f1dfcb;--plate:#fff;--meta:#a08f84;--brand-ink:#8c7266;
-  --art:radial-gradient(circle,#ffdbe7 0 1.6cqw,transparent 1.8cqw) 0 0/9cqw 9cqw,linear-gradient(#fff8ef,#ffeef3);
-  --badge:#b8a79b;--star:#f2b84b;
-  --hf:0;--ha:0;--gl:0;--glare:.15;
+  --frame:#cfd3da;--win-border:#eceef2;--plate:#fff;--meta:#8a9099;--brand-ink:#5f6570;
+  --art:#f1f2f5;--badge:#9aa0a8;--star:#f2b84b;
+  --wrt:3cqw;--wrb:3cqw;--hf:0;--ha:0;--gl:0;--glare:.12;
+}
+.card[data-r=uncommon]{
+  --frame:#cdebd3;--win-border:#f2fbf3;--plate:#fff;--meta:#6a9a77;--brand-ink:#3f7a52;
+  --art:#e7f5ea;--badge:#6fbf86;--star:#4fae6a;
+  --wrt:10cqw;--wrb:10cqw;--hf:0;--ha:0;--gl:0;--glare:.14;
 }
 .card[data-r=rare]{
-  --frame:linear-gradient(155deg,#8fd6ff,#c6f6e2 50%,#9cb9ff);
-  --win-border:#fff;--plate:rgba(255,255,255,.88);--meta:#4d86b5;--brand-ink:#2a5d8a;
-  --art:radial-gradient(circle at 22% 30%,#fff 0 6cqw,transparent 6.2cqw),radial-gradient(circle at 33% 26%,#fff 0 7cqw,transparent 7.2cqw),radial-gradient(circle at 80% 20%,#fff 0 4.5cqw,transparent 4.7cqw),radial-gradient(circle at 88% 23%,#fff 0 5cqw,transparent 5.2cqw),linear-gradient(#9fdcff,#e3f6ff 70%,#d4ffe8);
-  --badge:linear-gradient(90deg,#3aa6f4,#3fcfab);--star:#3aa6f4;
-  --hf:.4;--ha:0;--gl:.35;--glare:.3;
+  --frame:linear-gradient(160deg,#6db7ff,#2f6fe0);--win-border:#e6f3ff;--plate:rgba(255,255,255,.93);--meta:#3f78c8;--brand-ink:#fff;
+  --art:radial-gradient(circle at 22% 30%,#fff 0 6cqw,transparent 6.2cqw),radial-gradient(circle at 33% 26%,#fff 0 7cqw,transparent 7.2cqw),radial-gradient(circle at 80% 20%,#fff 0 4.5cqw,transparent 4.7cqw),linear-gradient(#a8d6ff,#e8f4ff);
+  --badge:linear-gradient(90deg,#1f5fd0,#4fa8ff);--star:#2f80ff;
+  --wrt:30cqw;--wrb:4cqw;--hf:0;--ha:0;--gl:0;--glare:.28;
 }
 .card[data-r=epic]{
-  --frame:linear-gradient(155deg,#c28cff,#ff9bd6 50%,#90a3ff);
-  --win-border:#fff2fb;--plate:rgba(255,255,255,.9);--meta:#9558c9;--brand-ink:#6a2f9e;
-  --art:radial-gradient(circle at 50% 110%,#ffb3dc 0,transparent 60%),linear-gradient(#6a4ad6,#b86ee3 60%,#ff9fcf);
-  --badge:linear-gradient(90deg,#9a4dff,#ff5fb6);--star:#b04dff;
-  --hf:.65;--ha:.3;--gl:.6;--glare:.35;
+  --frame:linear-gradient(155deg,#c79bff,#8a46f0 55%,#5a22c0);--win-border:#f4ebff;--plate:rgba(255,255,255,.93);--meta:#7a45c8;--brand-ink:#fff;
+  --art:radial-gradient(circle at 50% 110%,#e3c7ff 0,transparent 60%),linear-gradient(#6a3fd6,#a77cff);
+  --badge:linear-gradient(90deg,#6a22e0,#b06bff);--star:#8a3dff;--orn:#f1e2ff;
+  --wrt:30cqw;--wrb:4cqw;--hf:.75;--ha:.28;--gl:0;--glare:.35;
 }
 .card[data-r=mythic]{
-  --frame:linear-gradient(135deg,#ffe38a,#ffb3a7,#d6b4ff,#9ff0ff,#b8ffc4,#ffe38a);
-  --win-border:#fff4c9;--plate:linear-gradient(#2b2264,#40308c);--meta:#ffe7a8;--brand-ink:#5c3796;
-  --art:radial-gradient(circle at 25% 30%,rgba(255,120,200,.5),transparent 40%),radial-gradient(circle at 78% 62%,rgba(90,220,255,.45),transparent 45%),linear-gradient(#1c1947,#382c78 60%,#6c4bb3);
-  --badge:linear-gradient(90deg,#ff6fb5,#ffb84d,#4fc6ff,#a98bff);--star:#ffb400;
-  --hf:.9;--ha:.45;--gl:1;--glare:.45;
+  --frame:linear-gradient(125deg,#4a0010 0%,#a3001f 14%,#ff3d55 24%,#c4002a 34%,#6e0016 46%,#e0203f 58%,#ff8a96 66%,#a8001f 78%,#5a0013 100%);
+  --win-border:#ffd27a;--plate:linear-gradient(#3a000c,#6e0b1d);--meta:#ffd9a8;--brand-ink:#fff3e0;
+  --art:radial-gradient(circle at 50% 35%,rgba(255,90,110,.55),transparent 55%),linear-gradient(#26000a,#5c0718 60%,#8e0f28);
+  --badge:linear-gradient(90deg,#8a0018,#ff2d4a,#ffb36b,#ff2d4a,#8a0018);--star:#e0203f;--orn:#ffd27a;--ray:rgba(255,190,120,.28);
+  --wrt:3cqw;--wrb:3cqw;--wclip:polygon(10% 0,90% 0,100% 7%,100% 93%,90% 100%,10% 100%,0 93%,0 7%);
+  --hf:.45;--ha:.25;--gl:.9;--glare:.45;
 }
 .card[data-r=legendary]{
-  --frame:linear-gradient(135deg,#ffb6d5,#ff7aa8,#ffd1a8,#ff9ecf,#ffe0ef,#ffb6d5);
-  --win-border:#fff0f6;--plate:linear-gradient(#7a1f4a,#b02e6b);--meta:#ffd6e8;--brand-ink:#9c2a5c;
-  --art:radial-gradient(circle at 50% 45%,rgba(255,255,255,.55),transparent 55%),linear-gradient(#ff8fb8,#ffc2d6 60%,#ffe7ef);
-  --badge:linear-gradient(90deg,#ff4f8b,#ffb347,#ff4f8b);--star:#ff4f8b;
-  --hf:1;--ha:.5;--gl:1;--glare:.5;
+  --frame:linear-gradient(125deg,#6b4300 0%,#b8860b 12%,#ffd34d 22%,#fff0a8 28%,#d4a017 38%,#8a5d00 48%,#e8b828 60%,#fff3b0 66%,#c8901a 78%,#7a5000 100%);
+  --win-border:#ffe48a;--plate:linear-gradient(#4a3000,#7a5200);--meta:#ffeab0;--brand-ink:#4a2f00;
+  --art:radial-gradient(circle at 50% 42%,#fffdf0,transparent 60%),linear-gradient(#fff3c4,#f7d77a 60%,#e8b64a);
+  --badge:linear-gradient(90deg,#8a5d00,#ffe48a,#fffbe0,#ffe48a,#8a5d00);--star:#d19a1c;--orn:#fff1b8;--ray:rgba(255,255,255,.6);
+  --wrt:30cqw;--wrb:6cqw;--hf:.22;--ha:.2;--gl:.9;--glare:.45;
 }
-.card[data-r=epic] .twinkle,.card[data-r=mythic] .twinkle,.card[data-r=legendary] .twinkle{display:block}
-.card[data-r=mythic] .moon,.card[data-r=legendary] .bigheart{display:block}
-.card[data-r=epic] .floaters,.card[data-r=mythic] .floaters,.card[data-r=legendary] .floaters{display:block}
-.card[data-r=epic] .floaters span:nth-child(n+5){display:none}
-.card[data-r=legendary] .floaters span{text-shadow:0 0 1.5cqw #fff,0 0 3cqw #ff8fb8}
-.card[data-r=legendary] .floaters span::before{content:"♥"}
+.card[data-r=mythic] .twinkle,.card[data-r=legendary] .twinkle{display:block}
+.card[data-r=mythic] .moon,.card[data-gift] .bigheart{display:block}
+.card[data-r=mythic] .floaters,.card[data-r=legendary] .floaters,.card[data-magic] .floaters{display:block}
+.card[data-r=mythic] .floaters span{color:#ffd27a;text-shadow:0 0 1.5cqw #ff3d55,0 0 3cqw #ff3d55}
+.card[data-r=legendary] .floaters span{color:#fff6c9;text-shadow:0 0 1.5cqw #fff,0 0 3cqw #ffc83d}
+.card[data-gift] .floaters span{color:#fff;text-shadow:0 0 1.5cqw #fff,0 0 3cqw #ff8fb8}
+.card[data-gift] .floaters span::before{content:"♥"}
+.card[data-r=mythic] .shine,.card[data-r=legendary] .shine,.card[data-r=mythic] .rays,.card[data-r=legendary] .rays{display:block}
+.card[data-r=legendary] .pearl{display:block}
+.card[data-r=epic] .window::after,.card[data-r=legendary] .window::after{display:block}
+.card[data-r=legendary] .window::after{border-color:rgba(255,246,200,.9)}
+.card[data-r=epic] .orn.bl,.card[data-r=epic] .orn.br,.card[data-r=epic] .orn.top{display:block}
+.card[data-r=epic] .orn::before{content:"◆"}
+.card[data-r=mythic] .orn{display:block}
+.card[data-r=mythic] .orn::before{content:"✦"}
+.card[data-r=mythic] .orn.top::before{content:"❖"}
+.card[data-r=legendary] .orn.bl,.card[data-r=legendary] .orn.br,.card[data-r=legendary] .orn.top{display:block}
+.card[data-r=legendary] .orn::before{content:"❖"}
+.card[data-r=legendary] .orn.top::before{content:"👑";font-size:7cqw}
 .card[data-r=mythic] .badge,.card[data-r=legendary] .badge{background-size:300% 100%;animation:slide 3s linear infinite}
-.card[data-r=common] .name{color:#5a4343}
-.card[data-r=rare] .name{background:linear-gradient(90deg,#2489dc,#22bf9f);-webkit-background-clip:text;background-clip:text;color:transparent}
-.card[data-r=epic] .name{background:linear-gradient(90deg,#8a4dff,#ff4fae,#8a4dff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 5s linear infinite}
-.card[data-r=mythic] .name{background:linear-gradient(90deg,#ff7cbf,#ffd36b,#86f5a4,#6ddcff,#c3a1ff,#ff7cbf);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 3s linear infinite;filter:drop-shadow(0 0 .9cqw rgba(255,255,255,.55))}
-.card[data-r=legendary] .name{background:linear-gradient(90deg,#ffd6e8,#fff,#ffe2a8,#ffd6e8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 3s linear infinite;filter:drop-shadow(0 0 .9cqw rgba(255,180,210,.8))}
+.card[data-r=legendary] .badge{color:#4a2f00}
+.card[data-r=common] .name{color:#4a4f57}
+.card[data-r=uncommon] .name{color:#3d7a4f}
+.card[data-r=rare] .name{background:linear-gradient(90deg,#1f5fd0,#3aa6f4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card[data-r=epic] .name{background:linear-gradient(90deg,#6a22e0,#c05bff,#6a22e0);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 5s linear infinite}
+.card[data-r=mythic] .name{background:linear-gradient(90deg,#ffd27a,#fff1c9,#ff8a8a,#ffd27a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 2.5s linear infinite;filter:drop-shadow(0 0 1cqw rgba(255,60,80,.9))}
+.card[data-r=legendary] .name{background:linear-gradient(90deg,#c8961e,#fff2b0,#ffd34d,#fffbe0,#c8961e);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 2.5s linear infinite;filter:drop-shadow(0 0 1cqw rgba(255,200,60,.9))}
+.card[data-magic] .name{background:linear-gradient(90deg,#ff7cbf,#ffd36b,#86f5a4,#6ddcff,#c3a1ff,#ff7cbf);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 2.5s linear infinite}
 .card[data-r=mythic] .plate::before,.card[data-r=mythic] .plate::after,
-.card[data-r=legendary] .plate::before,.card[data-r=legendary] .plate::after{content:"✦";position:absolute;top:2cqw;color:#ffe7a8;font-size:4cqw}
-.card[data-r=legendary] .plate::before,.card[data-r=legendary] .plate::after{content:"♥";color:#ffd6e8}
+.card[data-r=legendary] .plate::before,.card[data-r=legendary] .plate::after{content:"✦";position:absolute;top:2cqw;color:#ffd27a;font-size:4cqw}
+.card[data-r=legendary] .plate::before,.card[data-r=legendary] .plate::after{color:#fff1b8}
+.card[data-gift] .plate::before,.card[data-gift] .plate::after{content:"♥";color:#ffd6e8}
 .card[data-r=mythic] .plate::before,.card[data-r=legendary] .plate::before{left:3cqw}
 .card[data-r=mythic] .plate::after,.card[data-r=legendary] .plate::after{right:3cqw}
+/* pockets show the look without the heavy animations */
+.mini .shine,.mini .pearl,.mini .rays,.mini .face,.mini .twinkle,.mini .floaters span,.mini .name,.mini .badge{animation:none!important}
+.mini .card[data-r=mythic] .face{box-shadow:0 0 0 .6cqw rgba(255,210,120,.8),0 0 5cqw rgba(255,40,70,.6)}
+.mini .card[data-r=legendary] .face{box-shadow:0 0 0 .6cqw rgba(255,240,180,.9),0 0 5cqw rgba(255,200,60,.7)}
 
 /* back */
 .back-inner{
@@ -513,6 +556,15 @@ label.btn input{display:none}
 .q-opts button.right{background:#bff0d8;color:#1f7a52}
 .q-opts button.wrong{background:#ffd0dc;color:#b0304f;animation:jiggle .12s linear 3}
 .p-names{display:flex;gap:8px}
+.logo-big svg{cursor:pointer}
+.wink{animation:wink .35s}
+@keyframes wink{50%{transform:scale(1.18,.82) rotate(-8deg)}}
+body.night{color:#f5edff;background:
+  radial-gradient(circle,rgba(255,255,255,.55) 0 1.2px,transparent 1.6px) 0 0/46px 52px,
+  radial-gradient(circle at 82% 8%,#fff6c9 0 26px,rgba(255,246,201,.25) 30px,transparent 70px),
+  linear-gradient(#141238,#2b2266 60%,#4a3a8f)}
+body.night .next-reward,body.night .goal,body.night .anniv{color:var(--ink)}
+#eBg button{width:34px;height:34px;border-radius:10px}
 .p-names .txt{flex:1}
 
 /* trading */
@@ -683,6 +735,10 @@ label.btn input{display:none}
 <div class="overlay" id="editor">
   <div class="sheet">
     <h2 id="eTitle">Yeni kedi</h2>
+    <div class="field" id="eKnownWrap">
+      <button class="btn soft small" id="eKnown">♻️ Bu kediyi daha önce ekledik, bilgilerini doldur</button>
+      <div class="tok-note hidden" id="eKnownNote"></div>
+    </div>
     <div class="field" id="eRarWrap">
       <div class="lbl">Nadirlik</div>
       <div class="seg" id="eRar"></div>
@@ -706,6 +762,7 @@ label.btn input{display:none}
         <div class="dots" id="eDemo" style="margin-top:6px"></div>
       </div>
     </div>
+    <div class="field"><div class="lbl">Kart arka planı</div><div class="swatches" id="eBg"></div></div>
     <div class="field"><label for="eName">İsmi</label><input class="txt" id="eName" maxlength="14" placeholder="Pamuk, Duman, Zeytin…"></div>
     <div class="field"><label for="ePlace">Nerede bulduk?</label><input class="txt" id="ePlace" maxlength="24" placeholder="Alsancak, Kordon…"></div>
     <div class="field">
@@ -751,7 +808,7 @@ label.btn input{display:none}
     <div class="field"><label for="bName">İsmi</label><input class="txt" id="bName" maxlength="22" placeholder="İzmir'deki kediler"></div>
     <div class="field"><div class="lbl">Rengi</div><div class="swatches" id="bColors"></div></div>
     <div class="field"><div class="lbl">Charm'lar <small>(en fazla 4)</small></div><div class="charm-pick" id="bCharms"></div></div>
-    <div class="field"><div class="lbl">Rozet sticker'ları <small>(en fazla 3)</small></div><div class="charm-pick" id="bStickers"></div></div>
+    <div class="field"><div class="lbl">Sticker'lar <small>(en fazla 5 · rozet kazandıkça yenileri gelir)</small></div><div class="charm-pick" id="bStickers"></div></div>
     <div class="sheet-foot">
       <button class="btn danger hidden" id="bDelete">🗑</button>
       <button class="btn soft" id="bCancel">Vazgeç</button>
@@ -800,12 +857,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- constants ---------- */
-const RAR = ['common','rare','epic','mythic'];
-const LABEL = {common:'COMMON', rare:'RARE', epic:'EPIC', mythic:'MYTHIC', legendary:'LEGENDARY'};
-const RCOLOR = {common:'#b8a79b', rare:'#3aa6f4', epic:'#b04dff', mythic:'#ffb400', legendary:'#ff4f8b'};
-const GLOW = {common:['#ffffff',.5], rare:['#8fd6ff',.8], epic:['#d08bff',.9], mythic:['#ffd36b',1], legendary:['#ff5f9e',1]};
-const ODDS = [['common',60],['rare',25],['epic',12],['mythic',3]];
-const LUCK_ODDS = [['rare',50],['epic',35],['mythic',15]];
+const RAR = ['common','uncommon','rare','epic','mythic','legendary'];
+const LABEL = {common:'COMMON', uncommon:'UNCOMMON', rare:'RARE', epic:'EPIC', mythic:'MYTHIC', legendary:'LEGENDARY'};
+const RCOLOR = {common:'#9aa0a8', uncommon:'#6fbf86', rare:'#2f80ff', epic:'#8a3dff', mythic:'#e0203f', legendary:'#d19a1c'};
+const GLOW = {common:['#ffffff',.4], uncommon:['#c8f5d2',.6], rare:['#8fc4ff',.8], epic:['#c79bff',.9], mythic:['#ff3b55',1], legendary:['#ffd34d',1]};
+const ODDS = [['common',36],['uncommon',27],['rare',18],['epic',11],['mythic',6],['legendary',2]];
+const LUCK_ODDS = [['rare',45],['epic',30],['mythic',18],['legendary',7]];
 const STATS = [
   ['sev','Sevimlilik'],['tuy','Tüylülük'],['bak','Bakım'],
   ['kon','Konuşkanlık'],['ile','İletişim'],['sevgi','Sevgi'],
@@ -832,9 +889,9 @@ const COLORS = {
 const CHARMS = Object.assign(
   Object.fromEntries(['🍓','😭','🪩','✨','😼','🧚🏻‍♀️','🪼','🌷','🌸','🌻','🍁','🍄','🍤','🍭','🧋','🎸','🗽','🗿','🎠','💒','🪆','🎏','💌'].map(e => [e, e])),
   {bow:'🎀', clover:'🍀', star:'⭐️', cherry:'🍒', bear:'🧸', heart:'💖', fish:'🐟', moon:'🌙', paw:'🐾', key:'🗝️', ball:'🎱', ghost:'👻'},
-  Object.fromEntries(['🐈','🌈','👑','🪐','🦄','💎'].map(e => [e, e]))
+  Object.fromEntries(['🐈','🌈','👑','🪐','🦄','💎','🪄'].map(e => [e, e]))
 );
-const CHARM_LOCK = {'🐈':1, '🌈':5, '👑':10, '🪐':20, '🦄':30, '💎':50};
+const CHARM_LOCK = {'🐈':1, '🌈':5, '👑':10, '🪐':20, '🦄':30, '💎':50, '🪄':'secret'};
 const REWARDS = [
   {n:1,   icon:'🐈', text:'Minik kedi charm\'ı',               give:{charm:'🐈'}},
   {n:3,   icon:'🍀', text:'1 Şans patisi',                    give:{luck:1}},
@@ -856,7 +913,8 @@ const BADGES = [
   ['c100','👑','100 kedi','100 kedi topla'],
   ['rare','💎','İlk Rare','Rare kart çıkar'],
   ['epic','🔮','İlk Epic','Epic kart çıkar'],
-  ['mythic','🌙','İlk Mythic','Mythic kart çıkar'],
+  ['mythic','🔥','İlk Mythic','Mythic kart çıkar'],
+  ['legendary','👑','İlk Legendary','Legendary kart çıkar'],
   ['night','🌃','Gece kedisi','22:00–05:00 arası kedi ekle'],
   ['day3','☀️','Kedi günü','Aynı gün 3 kedi ekle'],
   ['loyal','💞','Sadık dost','Bir kediyi 5 kez gör'],
@@ -871,7 +929,14 @@ const BADGES = [
   ['streak7','🔥','Kedi serisi','7 gün üst üste kedi gör'],
   ['quiz','🕵️','Kedi dedektifi','Bilmecede 10 doğru bil'],
   ['team','🤝','Takım çalışması','Birlikte 100 kedi'],
-  ['trade','🔄','Takasçı','İlk takasını yap']
+  ['trade','🔄','Takasçı','İlk takasını yap'],
+  // secret ones: shown as "❓ Gizli rozet" until found
+  ['sLogo','🕵️','Meraklı kedi','Logoya 7 kez dokun', true],
+  ['sPet','💗','Mırmır','Kartın üstüne basılı tutup kediyi sev', true],
+  ['sNight','🦉','Gece kuşu','Gece yarısından sonra uygulamaya gir', true],
+  ['sMagic','✨','Sihirli kelime','Bir kediye "maemae" adını ver', true],
+  ['sDizzy','😵‍💫','Başı dönen kedi','Kartı çok hızlı çevir', true],
+  ['sQuiz','🧠','Kedi profesörü','Bilmecede üst üste 5 doğru', true]
 ];
 const BADGE = Object.fromEntries(BADGES.map(b => [b[0], b]));
 const CATS = {
@@ -881,6 +946,28 @@ const CATS = {
   white: {fur:'#ffffff', stripe:'#efe3da', belly:'#fff6f0', eye:'#3d2c3e'},
   calico:{fur:'#fff4e8', stripe:'#f0964a', belly:'#ffffff', eye:'#3d2c3e'}
 };
+const BGS = {
+  '':     {name:'Nadirliğe göre', sw:'conic-gradient(#cfd3da,#cdebd3,#6db7ff,#8a46f0,#e0203f,#f5d36a,#cfd3da)'},
+  white:  {name:'Beyaz', stops:['#ffffff','#f4f4f7']},
+  pink:   {name:'Pembe', stops:['#ffd3e4','#fff1f6'], dots:'rgba(255,255,255,.85)'},
+  peach:  {name:'Şeftali', stops:['#ffd5bd','#fff0e4']},
+  butter: {name:'Limon', stops:['#fff1a8','#fffbe2']},
+  mint:   {name:'Nane', stops:['#c5f0d6','#effcf4']},
+  sky:    {name:'Gökyüzü', stops:['#a8d6ff','#e8f4ff'], clouds:true},
+  lilac:  {name:'Lila', stops:['#dccbff','#f5efff'], dots:'rgba(255,255,255,.75)'},
+  sunset: {name:'Gün batımı', stops:['#ff8f8f','#ffc27a','#ffe9a8']},
+  ocean:  {name:'Deniz', stops:['#2f8fd0','#8fe0ff']},
+  grass:  {name:'Çimen', stops:['#bfe9a3','#f2ffe6']},
+  night:  {name:'Gece', stops:['#141238','#3d2f86'], stars:true},
+  galaxy: {name:'Galaksi', stops:['#2a0f4f','#7a2f9e','#e0609a'], stars:true}
+};
+const bgCSS = b => [
+  b.dots && `radial-gradient(circle,${b.dots} 0 1.4cqw,transparent 1.6cqw) 0 0/9cqw 9cqw`,
+  b.clouds && 'radial-gradient(circle at 22% 30%,#fff 0 6cqw,transparent 6.2cqw),radial-gradient(circle at 33% 26%,#fff 0 7cqw,transparent 7.2cqw),radial-gradient(circle at 80% 20%,#fff 0 4.5cqw,transparent 4.7cqw)',
+  b.stars && 'radial-gradient(circle,#fff 0 .35cqw,transparent .55cqw) 0 0/10cqw 12cqw,radial-gradient(circle,#fff 0 .25cqw,transparent .45cqw) 5cqw 6cqw/8cqw 9cqw',
+  `linear-gradient(${b.stops.join(',')})`
+].filter(Boolean).join(',');
+const STICKERS = ['🍑','❤️‍🔥','💤','🍞','🥐','🎠','🎏','🗽','🍓','🍀','🪩','🧸','🏎️','🎨','☀️','🫧','🌙','🎄','🐡','🪲','🐝','🐹','🍁','🪐','🌷','🌸','💖','🪆','😼'];
 const SAMPLE_LOC = {'Alsancak':{lat:38.4378,lng:27.1427}, 'Karşıyaka':{lat:38.4594,lng:27.1105}, 'Bornova':{lat:38.4663,lng:27.2187}, 'Göztepe':{lat:38.3961,lng:27.0857}, 'Fırın önü':{lat:38.4189,lng:27.1287}};
 
 function catSVG(k){
@@ -1017,6 +1104,7 @@ function migrate(){
   DB.streak ??= {count:0, best:0, last:null}; DB.players ??= ['Ben', 'O'];
   DB.sound ??= true; DB.quizRight ??= 0; DB.quizBest ??= 0;
   DB.sync ??= {cards:{}, binders:{}}; DB.seenTrades ??= []; DB.tradesDone ??= 0;
+  DB.secrets ??= {}; DB.pets ??= 0;
   DB.cards.forEach(c => {
     c.seen ??= 0; c.seenTotal ??= 0;
     if (c.sample && !c.loc && SAMPLE_LOC[c.place]) c.loc = SAMPLE_LOC[c.place];
@@ -1027,22 +1115,23 @@ function migrate(){
 
 /* ---------- card markup ---------- */
 function pawsHTML(c){
-  if (c.rarity === 'legendary') return '💖';
-  if (c.rarity === 'mythic') return c.seenTotal ? `🐾×${c.seenTotal}` : '';
+  if (c.gift) return '💖';
+  if (c.rarity === 'legendary') return c.seenTotal ? `🐾×${c.seenTotal}` : '👑';
   const s = c.seen || 0;
   return '🐾'.repeat(s) + '◦'.repeat(5 - s);
 }
 function frontHTML(c){
   return `<div class="face front">
-    <div class="holo frame-holo"></div>
+    <div class="holo frame-holo"></div><div class="pearl"></div>
     <div class="inner">
       <div class="top"><div class="brand"><svg><use href="#logo"/></svg>maemae</div><div class="badge">${LABEL[c.rarity]}</div></div>
-      <div class="window"><div class="twinkle"></div>${MOON_SVG}${HEART_SVG}
+      <div class="winwrap"><div class="winframe"><div class="window"${BGS[c.bg]?.stops ? ` style="--art:${bgCSS(BGS[c.bg])}"` : ''}><div class="rays"></div><div class="twinkle"></div>${MOON_SVG}${HEART_SVG}
         <img class="cat ${imgCls(c)}" src="${artSrc(c)}" alt="" draggable="false">
-        <div class="holo art-holo"></div><div class="glitter"></div><div class="floaters">${FLOATERS}</div>${seasonHTML(c)}</div>
+        <div class="holo art-holo"></div><div class="glitter"></div><div class="floaters">${FLOATERS}</div>${seasonHTML(c)}</div></div>
+        <i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i><i class="orn top"></i></div>
       <div class="plate"><span class="name">${esc(c.name || 'İsimsiz')}</span><div class="meta"><span>${c.serial}</span><span class="paws">${pawsHTML(c)}</span><span>${c.date}</span></div></div>
     </div>
-    <div class="glitter" style="z-index:1"></div><div class="glare"></div></div>`;
+    <div class="glitter" style="z-index:1"></div><div class="shine"></div><div class="glare"></div></div>`;
 }
 function ageText(c){
   const p = [];
@@ -1064,15 +1153,17 @@ function backHTML(c){
   return `<div class="face back"><div class="holo frame-holo"></div>
     <div class="back-inner">
       <div class="back-head"><svg><use href="#logo"/></svg>
-        <div><div class="back-title">${esc(c.name || 'İsimsiz')} ${sex}</div><div class="back-sub">${esc(ageText(c))} · ${c.serial}${c.seenTotal ? ` · 🐾 ${c.seenTotal} buluşma` : ''}</div></div></div>
+        <div><div class="back-title">${esc(c.name || 'İsimsiz')} ${sex}</div><div class="back-sub">${esc(ageText(c))} · ${c.serial}${c.seenTotal ? ` · 🐾 ${c.seenTotal} buluşma` : ''}${sameCat(c) > 1 ? ` · 🃏 ${sameCat(c)} kartı var` : ''}</div></div></div>
       <div class="stats">${STATS.map(([k, lab]) => `<div class="stat"><span><b class="bul">●</b>${lab}</span><span class="stars">${
         [1,2,3,4,5].map(n => `<i class="${n <= (c.stats[k]||0) ? 'on' : ''}">★</i>`).join('')}</span></div>`).join('')}</div>
       ${c.comment ? `<div class="comment">“${esc(c.comment)}”</div>` : ''}
       <div class="back-foot"><div>📍 ${esc(c.place || 'Bilinmeyen sokak')}</div><div class="total">${total(c)}/${MAX} ★</div></div>
     </div><div class="glare"></div></div>`;
 }
-const cardHTML = c => `<div class="card" data-r="${c.rarity}">${frontHTML(c)}${backHTML(c)}</div>`;
-const miniHTML = c => `<div class="mini"><div class="card" data-r="${c.rarity}">${frontHTML(c)}</div></div>`;
+const cardAttrs = c => `data-r="${c.rarity}"${c.gift ? ' data-gift' : ''}${c.magic ? ' data-magic' : ''}`;
+const cardHTML = c => `<div class="card" ${cardAttrs(c)}>${frontHTML(c)}${backHTML(c)}</div>`;
+const miniHTML = c => `<div class="mini"><div class="card" ${cardAttrs(c)}>${frontHTML(c)}</div></div>`;
+const sameCat = c => c.catId ? DB.cards.filter(x => (x.catId || x.id) === c.catId).length : 1;
 const thumbHTML = c => `<span class="thumb"><img class="${c.photo ? 'photo' : ''}" src="${artSrc(c)}" alt=""></span>`;
 
 /* ---------- binder markup ---------- */
@@ -1081,12 +1172,12 @@ function charmsHTML(b){
   return `<div class="charms">${(b.charms||[]).map((id, i) =>
     `<div class="charm" style="--t:${(1.6 + i*.37).toFixed(2)}s;--len:${10 + (i%2)*6 + i*2}cqw;animation-delay:${(-i*.4).toFixed(1)}s"><div class="chain"></div><span class="gem">${CHARMS[id]||''}</span></div>`).join('')}</div>`;
 }
-const STICKER_SPOTS = ['right:6cqw;top:6cqw;--r:12deg', 'left:14cqw;bottom:33cqw;--r:-10deg', 'right:6cqw;bottom:33cqw;--r:8deg'];
+const STICKER_SPOTS = ['right:6cqw;top:6cqw;--r:12deg', 'left:14cqw;bottom:33cqw;--r:-10deg', 'right:6cqw;bottom:33cqw;--r:8deg', 'left:15cqw;top:6cqw;--r:-14deg', 'right:34cqw;bottom:31cqw;--r:5deg'];
 function coverHTML(b, pool = DB.cards){
   const cards = pool.filter(c => c.binderId === b.id);
   const first = cards[0];
   const img = first ? `<img class="${first.photo ? 'photo' : ''}" src="${artSrc(first)}" alt="">` : `<img src="${catURL('white')}" alt="" style="opacity:.35">`;
-  const stk = (b.stickers||[]).slice(0, 3).map((id, i) => `<span class="stk" style="${STICKER_SPOTS[i]}">${BADGE[id]?.[1] || ''}</span>`).join('');
+  const stk = (b.stickers||[]).slice(0, 5).map((id, i) => `<span class="stk" style="${STICKER_SPOTS[i]}">${BADGE[id]?.[1] || esc(id)}</span>`).join('');
   return `<div class="binder ${COLORS[b.color]?.cls || ''}" style="${colorVars(b)}">
       <div class="spine"></div>
       <div class="heart"><div class="heart-out"></div><div class="heart-in">${img}</div></div>
@@ -1291,7 +1382,7 @@ function setupReveal(c, onDone){
   m.onclick = async () => {
     if (m.dataset.busy) return; m.dataset.busy = 1;
     m.classList.add('charging');
-    const rank = ['common','rare','epic','mythic','legendary'].indexOf(c.rarity);
+    const rank = RAR.indexOf(c.rarity);
     sfx.rumble(rank);
     await wait(700 + rank * 260);
     m.classList.add('away');
@@ -1306,10 +1397,10 @@ function setupReveal(c, onDone){
 function celebrate(r, text){
   vScene.classList.remove('pop'); void vScene.offsetWidth; vScene.classList.add('pop');
   const t = $('#toast');
-  t.textContent = text || ({mythic:'✨ MYTHIC!! ✨', legendary:'💖 LEGENDARY 💖', epic:'EPIC!'}[r] || LABEL[r]);
+  t.textContent = text || ({mythic:'🔥 MYTHIC!! 🔥', legendary:curCard?.gift ? '💖 LEGENDARY 💖' : '👑 LEGENDARY!! 👑', epic:'EPIC!'}[r] || LABEL[r]);
   t.className = 'show ' + r;
-  burst({common:0, rare:8, epic:16, mythic:32, legendary:40}[r]);
-  sfx.sparkle(['common','rare','epic','mythic','legendary'].indexOf(r) + 1);
+  burst({common:0, uncommon:4, rare:8, epic:16, mythic:32, legendary:48}[r]);
+  sfx.sparkle(RAR.indexOf(r) + 1);
   if (r === 'mythic' || r === 'legendary') setTimeout(sfx.meow, 380);
 }
 function closeViewer(){ hide('#viewer'); vCard = null; }
@@ -1317,18 +1408,38 @@ $('#vClose').onclick = closeViewer;
 $('#vEdit').onclick = () => openEditor(curCard);
 $('#vShare').onclick = () => shareCard(curCard);
 $('#vSeen').onclick = () => seenAgain(curCard);
-function flip(){ if (!vCard) return; settle(); vCard.classList.remove('hovering','dragging'); ry += 180; apply(); }
+let flipTimes = [], tapAt = 0, petT = null;
+function flip(){
+  if (!vCard) return;
+  settle(); vCard.classList.remove('hovering','dragging'); ry += 180; apply();
+  const now = Date.now();
+  flipTimes = flipTimes.filter(t => now - t < 4000); flipTimes.push(now);
+  if (flipTimes.length >= 8) { flipTimes = []; setTimeout(dizzy, 300); }
+}
+function dizzy(){
+  vScene.animate([{transform:'rotate(0)'}, {transform:'rotate(720deg) scale(.9)'}, {transform:'rotate(720deg)'}], {duration:1200, easing:'ease-in-out'});
+  const t = $('#toast'); t.textContent = '😵‍💫 Başım döndü!'; t.className = 'show';
+  unlockSecret('sDizzy', '😵‍💫 Gizli bir şey buldun: Başı dönen kedi!');
+}
+function pet(){
+  if (!vCard || vScene.querySelector('.mystery')) return;
+  sfx.purr(); burst(12, '♥');
+  DB.pets++; saveLocal();
+  unlockSecret('sPet', '💗 Mırrr… Kediyi sevdin, çok mutlu oldu!');
+}
 $('#vFlip').onclick = flip;
 const isUI = t => t.closest('button,input,textarea,.mystery');
 vScene.addEventListener('pointerdown', e => {
   if (isUI(e.target) || !vCard) return;
-  drag = {x:e.clientX, y:e.clientY, rx, ry};
+  drag = {x:e.clientX, y:e.clientY, rx, ry, t:Date.now(), moved:false};
   vCard.classList.remove('hovering'); vCard.classList.add('dragging');
   vScene.setPointerCapture(e.pointerId);
+  clearTimeout(petT); petT = setTimeout(() => { if (drag && !drag.moved) pet(); }, 900);
 });
 vScene.addEventListener('pointermove', e => {
   if (!vCard) return;
   if (drag) {
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) { drag.moved = true; clearTimeout(petT); }
     ry = drag.ry + (e.clientX - drag.x) * .6;
     rx = clamp(drag.rx - (e.clientY - drag.y) * .4, -40, 40);
     apply();
@@ -1339,12 +1450,16 @@ vScene.addEventListener('pointermove', e => {
     vCard.classList.add('hovering'); apply();
   }
 });
-function endDrag(){
+function endDrag(e){
   if (!drag) return;
+  clearTimeout(petT);
+  const tap = e?.type === 'pointerup' && !drag.moved && Date.now() - drag.t < 350;
   drag = null;
   vCard?.classList.remove('dragging');
   settle();
   ry = Math.round(ry / 180) * 180; rx = 0; apply();
+  // double tap → flip (dblclick is unreliable on iPhone)
+  if (tap) { if (Date.now() - tapAt < 400) { tapAt = 0; flip(); } else tapAt = Date.now(); }
 }
 vScene.addEventListener('pointerup', endDrag);
 vScene.addEventListener('pointercancel', endDrag);
@@ -1352,7 +1467,6 @@ vScene.addEventListener('pointerleave', () => {
   if (drag || gyroOn || !vCard) return;
   tx = ty = 0; vCard.classList.remove('hovering'); apply();
 });
-vScene.addEventListener('dblclick', e => { if (!isUI(e.target)) flip(); });
 
 if ('DeviceOrientationEvent' in window && matchMedia('(pointer:coarse)').matches) $('#vGyro').classList.remove('hidden');
 let gyroListening = false, settleUntil = 0;
@@ -1380,10 +1494,10 @@ $('#vGyro').onclick = async () => {
   setGyro(true);
 };
 $('#vGyro').textContent = '📱 Hareket: kapalı';
-function burst(n){
+function burst(n, sym){
   for (let i = 0; i < n; i++) {
     const s = document.createElement('span');
-    s.className = 'burst'; s.textContent = curCard?.rarity === 'legendary' ? '♥' : '✦';
+    s.className = 'burst'; s.textContent = sym || (curCard?.gift ? '♥' : '✦');
     const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 120;
     s.style.setProperty('--bx', Math.cos(a)*d + 'px');
     s.style.setProperty('--by', Math.sin(a)*d + 'px');
@@ -1398,7 +1512,7 @@ async function seenAgain(c){
   c.lastSeen = today(); c.seenTotal = (c.seenTotal || 0) + 1;
   sfx.meow(); bumpStreak();
   const idx = RAR.indexOf(c.rarity);
-  if (idx >= 0 && idx < 3) {
+  if (idx >= 0 && idx < RAR.length - 1) {
     c.seen = (c.seen || 0) + 1;
     if (c.seen >= 5) {
       const from = c.rarity;
@@ -1425,7 +1539,7 @@ function earnedBadges(){
   const cs = real(), n = DB.added, out = [];
   const add = (id, ok) => ok && out.push(id);
   add('first', n >= 1); add('c5', n >= 5); add('c10', n >= 10); add('c25', n >= 25); add('c50', n >= 50); add('c100', n >= 100);
-  add('rare', DB.rarities.includes('rare')); add('epic', DB.rarities.includes('epic')); add('mythic', DB.rarities.includes('mythic'));
+  add('rare', DB.rarities.includes('rare')); add('epic', DB.rarities.includes('epic')); add('mythic', DB.rarities.includes('mythic')); add('legendary', DB.rarities.includes('legendary'));
   add('night', cs.some(c => { if (!c.createdAt) return false; const h = new Date(c.createdAt).getHours(); return h >= 22 || h < 5; }));
   const perDay = {};
   cs.forEach(c => { if (c.createdAt) { const d = new Date(c.createdAt).toDateString(); perDay[d] = (perDay[d] || 0) + 1; } });
@@ -1443,8 +1557,30 @@ function earnedBadges(){
   add('quiz', DB.quizRight >= 10);
   add('team', cs.length + friendLite.length >= GOAL);
   add('trade', DB.tradesDone > 0);
+  for (const [id,,,, secret] of BADGES) if (secret) add(id, !!DB.secrets[id]);
   return out;
 }
+function unlockSecret(id, msg){
+  if (DB.secrets[id]) return;
+  DB.secrets[id] = Date.now();
+  notify(msg, true); sfx.chime(); persist(); checkAwards();
+}
+function checkNight(){
+  const night = new Date().getHours() < 5;
+  document.body.classList.toggle('night', night);
+  if (night) unlockSecret('sNight', '🦉 Gece kedileri uyanık… Kütüphane gece moduna geçti 🌙');
+}
+let logoTaps = [];
+$('.logo-big svg').addEventListener('click', e => {
+  const now = Date.now(), el = e.currentTarget;
+  logoTaps = logoTaps.filter(t => now - t < 3000); logoTaps.push(now);
+  el.classList.remove('wink'); void el.getBoundingClientRect(); el.classList.add('wink');
+  if (logoTaps.length >= 7) {
+    logoTaps = []; sfx.meow();
+    if (!DB.unlocked.charms.includes('🪄')) DB.unlocked.charms.push('🪄');
+    unlockSecret('sLogo', '🕵️ Gizli bir şey buldun! Yeni charm açıldı: 🪄');
+  }
+});
 function checkAwards(){
   let changed = false;
   for (const id of earnedBadges()) {
@@ -1473,7 +1609,9 @@ function renderAwards(){
       <span class="rw-t"><b>${r.n} kedi</b><span>${r.text}</span></span>
       <span class="rw-s">${done ? '✓ alındı' : `${r.n - DB.added} kedi kaldı`}</span></div>`;
   }).join('');
-  const badges = BADGES.map(([id, e, name, desc]) =>
+  const secrets = BADGES.filter(b => b[4]), found = secrets.filter(b => DB.badges[b[0]]).length;
+  const badges = BADGES.map(([id, e, name, desc, secret]) => secret && !DB.badges[id]
+    ? `<div class="bdg off"><i>❓</i><b>Gizli rozet</b><span>Uygulamada bir yerde saklı…</span></div>` :
     `<div class="bdg ${DB.badges[id] ? 'on' : 'off'}"><i>${e}</i><b>${name}</b><span>${DB.badges[id] ? DB.badges[id] : desc}</span></div>`).join('');
   const samples = DB.cards.some(c => c.sample) || DB.binders.some(b => b.sample);
   $('#awardsBody').innerHTML = `
@@ -1481,7 +1619,7 @@ function renderAwards(){
     <div class="panel"><h3>🎟️ Hakların</h3>
       <div class="tokens"><span>🍀 Şans patisi ×${t.luck}</span><span>🌙 Mythic garantisi ×${t.mythic}</span><span>👑 Legendary ×${t.legend}</span></div>
       <p style="margin-top:10px" class="hint-txt">Yeni kedi eklerken kullanabilirsin. Şans patisi ile Common çıkmaz!</p></div>
-    <div class="panel"><h3>🏅 Rozetler · ${Object.keys(DB.badges).length}/${BADGES.length}</h3><div class="badges">${badges}</div>
+    <div class="panel"><h3>🏅 Rozetler · ${Object.keys(DB.badges).length}/${BADGES.length}</h3><p class="hint-txt">🔍 Uygulamada ${secrets.length} gizli sürpriz saklı, ${found} tanesini buldunuz. Kurcalamaya devam!</p><div class="badges">${badges}</div>
       <p style="margin-top:10px" class="hint-txt">Kazandığın rozetleri binder kapaklarına sticker olarak yapıştırabilirsin (binder ⚙️ ayarları).</p></div>
     <div class="panel"><h3>👫 İsimlerimiz</h3><p class="hint-txt">"Birlikte ${GOAL} kedi" hedefinde ve "Kim buldu?" kısmında görünür.</p>
       <div class="p-names"><input class="txt" id="pName0" maxlength="12" value="${esc(DB.players[0])}"><input class="txt" id="pName1" maxlength="12" value="${esc(DB.players[1])}" ${friends.length ? 'disabled title="Arkadaşının kendi seçtiği isim"' : ''}></div></div>
@@ -1520,6 +1658,9 @@ function renderEditor(){
   $('#eDemoWrap').classList.toggle('hidden', !!draft.photo);
   $('#eDemo').innerHTML = Object.entries(CATS).map(([k, v]) =>
     `<button type="button" data-v="${k}" class="${k === draft.demo ? 'on' : ''}" style="background:${v.fur}" aria-label="${k}"></button>`).join('');
+  $('#eBg').innerHTML = Object.entries(BGS).map(([k, b]) =>
+    `<button type="button" data-v="${k}" class="${k === (draft.bg || '') ? 'on' : ''}" title="${b.name}" aria-label="${b.name}" style="background:${b.sw || `linear-gradient(${b.stops.join(',')})`}"></button>`).join('');
+  $('#eKnownWrap').classList.toggle('hidden', !isNew);
   $('#eBy').innerHTML = segHTML([['0', DB.players[0]], ['1', DB.players[1]], ['2', '💞 İkimiz']], String(draft.by ?? 2));
   $('#eGender').innerHTML = segHTML(GENDERS, draft.gender);
   $('#eAgeCat').innerHTML = segHTML(AGES, draft.ageCat);
@@ -1533,7 +1674,6 @@ function renderEditor(){
   if (t.mythic) toks.push(['mythic', `🌙 Mythic garantisi ×${t.mythic}`]);
   if (t.legend) toks.push(['legend', `👑 Legendary ×${t.legend}`]);
   const rars = RAR.map(r => [r, LABEL[r][0] + LABEL[r].slice(1).toLowerCase()]);
-  if (draft.rarity === 'legendary') rars.push(['legendary', 'Legendary']);
   $('#eRarWrap').classList.toggle('hidden', draft.note != null);
   $('#eRar').innerHTML = segHTML(isNew ? [['', '🎲 Zar atsın'], ...rars] : rars, isNew ? draft._pick : draft.rarity);
   $('#eSave').textContent = isNew ? (draft._pick ? '✨ Kaydet ve kartı aç' : '🎲 Kaydet ve kartı aç') : 'Kaydet';
@@ -1553,6 +1693,7 @@ function openEditor(c){
   $('#eName').value = draft.name; $('#ePlace').value = draft.place;
   $('#eAge').value = draft.age; $('#eComment').value = draft.comment;
   $('#eNote').value = draft.note || ''; $('#eFrom').value = draft.from || '';
+  $('#eKnownNote').classList.add('hidden');
   renderEditor();
   show('#editor'); $('#editor').scrollTop = 0;
 }
@@ -1589,6 +1730,7 @@ segClick('#eBy', b => draft.by = b.dataset.v);
 segClick('#eGender', b => draft.gender = b.dataset.v);
 segClick('#eAgeCat', b => draft.ageCat = b.dataset.v);
 segClick('#eTok', b => draft._tok = b.dataset.v);
+segClick('#eBg', b => draft.bg = b.dataset.v);
 segClick('#eRar', b => { if (isNew) draft._pick = b.dataset.v; else draft.rarity = b.dataset.v; });
 segClick('#eStats', b => { const k = b.dataset.k, n = +b.dataset.n; draft.stats[k] = draft.stats[k] === n ? 0 : n; });
 $('#eLocHere').onclick = () => {
@@ -1607,8 +1749,30 @@ $('#eDelete').onclick = () => {
   DB.cards = DB.cards.filter(c => c.id !== draft.id);
   persist(); hide('#editor'); closeViewer(); renderPage(); renderShelf();
 };
+$('#eKnown').onclick = () => {
+  const byCat = new Map();
+  DB.cards.filter(c => !c.gift && c.id !== draft.id).forEach(c => byCat.set(c.catId || c.id, c));
+  const list = [...byCat.values()].reverse();
+  if (!list.length) return notify('Henüz kayıtlı kedi yok 🐾');
+  $('#pickView').style.zIndex = 36;
+  openPicker('Hangi kedi?', list, false, src => {
+    const key = src.catId || src.id;
+    src.catId = key;
+    for (const k of ['name','place','loc','gender','ageCat','age','comment','by','demo','photo','pixel','pixelSrc','bg'])
+      if (src[k] !== undefined) draft[k] = structuredClone(src[k]);
+    draft.stats = structuredClone(src.stats || {}); draft.catId = key;
+    $('#eName').value = draft.name || ''; $('#ePlace').value = draft.place || '';
+    $('#eAge').value = draft.age || ''; $('#eComment').value = draft.comment || '';
+    $('#eKnownNote').textContent = `♻️ Yeni kart: ${draft.name || 'İsimsiz'} · bilgiler dolduruldu. İstersen yeni fotoğraf çek!`;
+    $('#eKnownNote').classList.remove('hidden');
+    hide('#pickView'); $('#pickView').style.zIndex = '';
+    renderEditor(); persist();
+  });
+};
 $('#eSave').onclick = () => {
   draft.name = $('#eName').value.trim();
+  draft.magic = draft.name.toLocaleLowerCase('tr') === 'maemae' || undefined;
+  if (draft.magic) setTimeout(() => unlockSecret('sMagic', '✨ Sihirli kelimeyi buldun! Bu kart artık büyülü'), 1800);
   draft.place = $('#ePlace').value.trim();
   draft.age = $('#eAge').value.trim();
   draft.comment = $('#eComment').value.trim();
@@ -1650,10 +1814,9 @@ function renderBEditor(){
     `<button type="button" data-v="${k}" class="${k === bDraft.color ? 'on' : ''} ${colorOpen(k) ? '' : 'locked'}" style="background:${v.sw || `linear-gradient(160deg,${v.a},${v.b})`}" aria-label="${k}"></button>`).join('');
   $('#bCharms').innerHTML = Object.entries(CHARMS).map(([k, e]) =>
     `<button type="button" data-v="${k}" class="${bDraft.charms.includes(k) ? 'on' : ''} ${charmOpen(k) ? '' : 'locked'}">${e}</button>`).join('');
-  const got = BADGES.filter(([id]) => DB.badges[id]);
-  $('#bStickers').innerHTML = got.length ? got.map(([id, e]) =>
-    `<button type="button" data-v="${id}" class="${bDraft.stickers.includes(id) ? 'on' : ''}">${e}</button>`).join('')
-    : '<span class="hint-txt" style="grid-column:1/-1">Rozet kazandıkça burada açılacak 🏅</span>';
+  const got = BADGES.filter(([id]) => DB.badges[id]).map(([id, e]) => [id, e]);
+  $('#bStickers').innerHTML = [...STICKERS.map(e => [e, e]), ...got].map(([id, e]) =>
+    `<button type="button" data-v="${esc(id)}" class="${bDraft.stickers.includes(id) ? 'on' : ''}">${e}</button>`).join('');
 }
 function openBinderEditor(b){
   bIsNew = !b;
@@ -1672,10 +1835,10 @@ $('#bColors').onclick = e => {
 function toggleIn(arr, k, max){ const i = arr.indexOf(k); if (i >= 0) arr.splice(i, 1); else if (arr.length < max) arr.push(k); else notify(`En fazla ${max} tane seçebilirsin`); }
 $('#bCharms').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (!charmOpen(b.dataset.v)) return notify(`🔒 ${CHARM_LOCK[b.dataset.v]} kedide açılır`);
+  if (!charmOpen(b.dataset.v)) return notify(CHARM_LOCK[b.dataset.v] === 'secret' ? '🔒 Bu charm gizli bir sırla açılır…' : `🔒 ${CHARM_LOCK[b.dataset.v]} kedide açılır`);
   toggleIn(bDraft.charms, b.dataset.v, 4); renderBEditor();
 };
-$('#bStickers').onclick = e => { const b = e.target.closest('button'); if (!b) return; toggleIn(bDraft.stickers, b.dataset.v, 3); renderBEditor(); };
+$('#bStickers').onclick = e => { const b = e.target.closest('button'); if (!b) return; toggleIn(bDraft.stickers, b.dataset.v, 5); renderBEditor(); };
 $('#bCancel').onclick = () => hide('#bEditor');
 $('#bDelete').onclick = () => {
   const n = DB.cards.filter(c => c.binderId === bDraft.id).length;
@@ -1794,11 +1957,12 @@ $('#mapPickOk').onclick = () => {
 
 /* ---------- share card as image ---------- */
 const CV = {
-  common:   {frame:['#fffaf2','#fff0e6'], win:'#f1dfcb', art:['#fff8ef','#ffeef3'], plate:['#ffffff'], name:['#5a4343'], meta:'#a08f84', brand:'#8c7266', badge:['#b8a79b'], holo:0},
-  rare:     {frame:['#8fd6ff','#c6f6e2','#9cb9ff'], win:'#ffffff', art:['#9fdcff','#e3f6ff','#d4ffe8'], plate:['#ffffff'], name:['#2489dc','#22bf9f'], meta:'#4d86b5', brand:'#2a5d8a', badge:['#3aa6f4','#3fcfab'], holo:.25, clouds:true},
-  epic:     {frame:['#c28cff','#ff9bd6','#90a3ff'], win:'#fff2fb', art:['#6a4ad6','#b86ee3','#ff9fcf'], plate:['#ffffff'], name:['#8a4dff','#ff4fae'], meta:'#9558c9', brand:'#6a2f9e', badge:['#9a4dff','#ff5fb6'], holo:.35, stars:true},
-  mythic:   {frame:['#ffe38a','#ffb3a7','#d6b4ff','#9ff0ff','#b8ffc4'], win:'#fff4c9', art:['#1c1947','#382c78','#6c4bb3'], plate:['#2b2264','#40308c'], name:['#ff7cbf','#ffd36b','#86f5a4','#6ddcff','#c3a1ff'], meta:'#ffe7a8', brand:'#5c3796', badge:['#ff6fb5','#ffb84d','#4fc6ff','#a98bff'], holo:.45, stars:true, moon:true},
-  legendary:{frame:['#ffb6d5','#ff7aa8','#ffd1a8','#ff9ecf'], win:'#fff0f6', art:['#ff8fb8','#ffc2d6','#ffe7ef'], plate:['#7a1f4a','#b02e6b'], name:['#ffd6e8','#ffffff','#ffe2a8'], meta:'#ffd6e8', brand:'#9c2a5c', badge:['#ff4f8b','#ffb347'], holo:.45, stars:true, heart:true}
+  common:   {frame:['#cfd3da'], win:'#eceef2', art:['#f1f2f5'], plate:['#ffffff'], name:['#4a4f57'], meta:'#8a9099', brand:'#5f6570', badge:['#9aa0a8'], holo:0, r:[22,22,22,22]},
+  uncommon: {frame:['#cdebd3'], win:'#f2fbf3', art:['#e7f5ea'], plate:['#ffffff'], name:['#3d7a4f'], meta:'#6a9a77', brand:'#3f7a52', badge:['#6fbf86'], holo:0, r:[70,70,70,70]},
+  rare:     {frame:['#6db7ff','#2f6fe0'], win:'#e6f3ff', art:['#a8d6ff','#e8f4ff'], plate:['#ffffff'], name:['#1f5fd0','#3aa6f4'], meta:'#3f78c8', brand:'#ffffff', badge:['#1f5fd0','#4fa8ff'], holo:0, clouds:true},
+  epic:     {frame:['#c79bff','#8a46f0','#5a22c0'], win:'#f4ebff', art:['#6a3fd6','#a77cff'], plate:['#ffffff'], name:['#6a22e0','#c05bff'], meta:'#7a45c8', brand:'#ffffff', badge:['#6a22e0','#b06bff'], holo:.3},
+  mythic:   {frame:['#4a0010','#a3001f','#ff3d55','#c4002a','#6e0016','#e0203f','#ff8a96','#a8001f','#5a0013'], win:'#ffd27a', art:['#26000a','#5c0718','#8e0f28'], plate:['#3a000c','#6e0b1d'], name:['#ffd27a','#fff1c9','#ff8a8a'], meta:'#ffd9a8', brand:'#fff3e0', badge:['#8a0018','#ff2d4a','#ffb36b'], holo:.25, stars:true, moon:true, oct:true, glow:'rgba(255,40,70,.9)'},
+  legendary:{frame:['#7a5200','#c8961e','#fff1b8','#e0ad2e','#9a6b00','#f5d36a','#fffbe0','#d19a1c','#8a5d00'], win:'#fff3c4', art:['#fff3c4','#f7d77a','#e8b64a'], plate:['#4a3000','#7a5200'], name:['#c8961e','#fff2b0','#ffd34d','#fffbe0'], meta:'#ffeab0', brand:'#4a2f00', badge:['#8a5d00','#ffe48a','#fffbe0','#8a5d00'], holo:.3, stars:true, rays:true, glow:'rgba(255,200,60,.9)', badgeInk:'#4a2f00'}
 };
 function grad(x, x0, y0, x1, y1, stops){
   if (stops.length === 1) return stops[0];
@@ -1818,7 +1982,7 @@ function sticker(img, w, h, o){
 }
 async function cardPNG(c){
   await Promise.all(['900 66px Grandstander','800 34px Grandstander','700 24px Quicksand'].map(f => document.fonts.load(f))).catch(() => {});
-  const T = CV[c.rarity], W = 750, H = 1050;
+  const T = CV[c.rarity] || CV.common, W = 750, H = 1050, B = BGS[c.bg]?.stops ? BGS[c.bg] : null;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const x = cv.getContext('2d');
   x.beginPath(); x.roundRect(0, 0, W, H, 44); x.clip();
@@ -1835,14 +1999,26 @@ async function cardPNG(c){
   const bt = LABEL[c.rarity]; x.font = '900 24px Grandstander';
   const bw = x.measureText(bt).width + 44;
   x.fillStyle = grad(x, W-42-bw, 0, W-42, 0, T.badge); x.beginPath(); x.roundRect(W-42-bw, 38, bw, 46, 23); x.fill();
-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(bt, W-42-bw/2, 62); x.textAlign = 'left';
+  x.fillStyle = T.badgeInk || '#fff'; x.textAlign = 'center'; x.fillText(bt, W-42-bw/2, 62); x.textAlign = 'left';
   // window
-  const wx = 40, wy = 108, ww = W - 80, wh = 738, arch = [ww/2, ww/2, 30, 30];
-  x.save(); x.beginPath(); x.roundRect(wx, wy, ww, wh, arch); x.clip();
-  x.fillStyle = grad(x, 0, wy, 0, wy + wh, T.art); x.fillRect(wx, wy, ww, wh);
-  if (c.rarity === 'common') { x.fillStyle = '#ffdbe7'; for (let yy = wy + 30; yy < wy + wh; yy += 60) for (let xx = wx + 30; xx < wx + ww; xx += 60) { x.beginPath(); x.arc(xx, yy, 11, 0, 7); x.fill(); } }
-  if (T.clouds) { x.fillStyle = '#fff'; [[.22,.22,44],[.33,.2,52],[.8,.14,34],[.88,.17,38]].forEach(([a, b, r]) => { x.beginPath(); x.arc(wx + ww*a, wy + wh*b, r, 0, 7); x.fill(); }); }
-  if (T.stars) { x.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 80; i++) { x.beginPath(); x.arc(wx + Math.random()*ww, wy + Math.random()*wh, Math.random()*2.6 + .6, 0, 7); x.fill(); } }
+  const wx = 40, wy = 108, ww = W - 80, wh = 738;
+  const shape = () => {
+    x.beginPath();
+    if (!T.oct) return x.roundRect(wx, wy, ww, wh, T.r || [ww/2, ww/2, 30, 30]);
+    const cx = ww * .1, cy = wh * .07;
+    x.moveTo(wx + cx, wy); x.lineTo(wx + ww - cx, wy); x.lineTo(wx + ww, wy + cy); x.lineTo(wx + ww, wy + wh - cy);
+    x.lineTo(wx + ww - cx, wy + wh); x.lineTo(wx + cx, wy + wh); x.lineTo(wx, wy + wh - cy); x.lineTo(wx, wy + cy); x.closePath();
+  };
+  x.save(); shape(); x.clip();
+  x.fillStyle = grad(x, 0, wy, 0, wy + wh, B ? B.stops : T.art); x.fillRect(wx, wy, ww, wh);
+  if (B?.dots) { x.fillStyle = B.dots; for (let yy = wy + 30; yy < wy + wh; yy += 60) for (let xx = wx + 30; xx < wx + ww; xx += 60) { x.beginPath(); x.arc(xx, yy, 10, 0, 7); x.fill(); } }
+  if (!B && T.rays) {
+    x.save(); x.translate(wx + ww/2, wy + wh*.45); x.fillStyle = 'rgba(255,255,255,.45)';
+    for (let i = 0; i < 18; i++) { x.rotate(Math.PI * 2 / 18); x.beginPath(); x.moveTo(0, 0); x.lineTo(-40, -wh); x.lineTo(40, -wh); x.closePath(); x.fill(); }
+    x.restore();
+  }
+  if (B ? B.clouds : T.clouds) { x.fillStyle = '#fff'; [[.22,.22,44],[.33,.2,52],[.8,.14,34],[.88,.17,38]].forEach(([a, b, r]) => { x.beginPath(); x.arc(wx + ww*a, wy + wh*b, r, 0, 7); x.fill(); }); }
+  if (B ? B.stars : T.stars) { x.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 80; i++) { x.beginPath(); x.arc(wx + Math.random()*ww, wy + Math.random()*wh, Math.random()*2.6 + .6, 0, 7); x.fill(); } }
   if (c.season && SEASON_EMOJI[c.season]) {
     x.font = '30px serif'; x.textAlign = 'center';
     x.fillStyle = c.season === 'winter' ? '#ffffff' : c.season === 'valentine' ? '#ff6fa8' : '#000';
@@ -1875,7 +2051,8 @@ async function cardPNG(c){
     x.shadowColor = 'transparent';
   }
   x.restore();
-  x.lineWidth = 12; x.strokeStyle = T.win; x.beginPath(); x.roundRect(wx, wy, ww, wh, arch); x.stroke();
+  x.lineWidth = 12; x.strokeStyle = T.win; shape(); x.stroke();
+  if (T.glow) { x.save(); x.shadowColor = T.glow; x.shadowBlur = 40; x.lineWidth = 4; shape(); x.stroke(); x.restore(); }
   // name plate
   const py = 866, ph = 146;
   x.fillStyle = grad(x, 0, py, 0, py + ph, T.plate); x.beginPath(); x.roundRect(wx, py, ww, ph, 30); x.fill();
@@ -1942,6 +2119,15 @@ const sfx = (() => {
     chime(){ [880, 1109, 1319, 1760].forEach((f, i) => tone(f, i * .09, .5, 'triangle', .12)); },
     boop(){ tone(260, 0, .2, 'square', .05); tone(190, .12, .3, 'square', .05); },
     rumble(rank = 0){ for (let i = 0; i < 6 + rank * 3; i++) tone(320 + i * 35, i * .07, .09, 'triangle', .04); },
+    purr(){
+      const a = ctx(); if (!a) return;
+      const t = a.currentTime, o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(), env = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+      o.type = 'sawtooth'; o.frequency.value = 52; f.type = 'lowpass'; f.frequency.value = 300;
+      lfo.frequency.value = 23; lg.gain.value = .5; g.gain.value = .5; lfo.connect(lg).connect(g.gain);
+      env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(.55, t + .25); env.gain.setValueAtTime(.55, t + 1.3); env.gain.linearRampToValueAtTime(0, t + 1.8);
+      o.connect(f).connect(g).connect(env).connect(a.destination);
+      o.start(t); lfo.start(t); o.stop(t + 1.9); lfo.stop(t + 1.9);
+    },
     meow(){
       const a = ctx(); if (!a) return;
       const t = a.currentTime, o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
@@ -1983,6 +2169,7 @@ $('#qOpts').onclick = e => {
   $(`#qOpts [data-cid="${quiz.cur.id}"]`).classList.add('right');
   if (ok) {
     quiz.streak++; DB.quizRight++; DB.quizBest = Math.max(DB.quizBest, quiz.streak);
+    if (quiz.streak >= 5) unlockSecret('sQuiz', '🧠 Üst üste 5 doğru! Kedi profesörü oldun');
     $('#qAsk').textContent = `Doğru! Bu ${quiz.cur.name} 🎉`; sfx.sparkle(3);
   } else {
     b.classList.add('wrong'); quiz.streak = 0;
@@ -2249,7 +2436,7 @@ function openPicker(title, cards, withGift, cb){
     || '<p class="hint-txt" style="grid-column:1/-1;text-align:center">Burada kart yok 🐾</p>';
   show('#pickView');
 }
-$('#pkClose').onclick = () => hide('#pickView');
+$('#pkClose').onclick = () => { hide('#pickView'); $('#pickView').style.zIndex = ''; };
 $('#pkGrid').addEventListener('click', e => {
   const p = e.target.closest('.pocket'); if (!p || !pickCbFn) return;
   if (p.dataset.gift) return pickCbFn(null);
@@ -2303,6 +2490,8 @@ addEventListener('keydown', e => {
   lastPer = innerWidth < 560 ? 2 : 3;
   renderShelf();
   if (GIFT.enabled && !DB.giftOpened) setTimeout(showGiftIntro, 400);
+  checkNight();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNight(); });
   cloudInit();
 })();
 </script>
