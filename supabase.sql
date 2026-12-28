@@ -48,10 +48,47 @@ create table if not exists public.trades (
   updated_at timestamptz not null default now()
 );
 
+-- ---------- v2: kartla not, sürpriz paket, kedi avı ----------
+alter table public.trades add column if not exists note text;
+
+create table if not exists public.packs (
+  id uuid primary key default gen_random_uuid(),
+  from_user uuid not null references public.profiles on delete cascade,
+  to_user uuid not null references public.profiles on delete cascade,
+  cards text[] not null,
+  note text,
+  status text not null default 'pending' check (status in ('pending', 'opened', 'cancelled', 'failed')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.hunts (
+  id uuid primary key default gen_random_uuid(),
+  from_user uuid not null references public.profiles on delete cascade,
+  to_user uuid not null references public.profiles on delete cascade,
+  card_id text not null,
+  lat double precision not null,
+  lng double precision not null,
+  radius int not null default 100 check (radius between 30 and 1000),
+  clues text[] not null default '{}',
+  status text not null default 'active' check (status in ('active', 'found', 'cancelled', 'failed')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- adds {from, text, at} to the card's notes list (used when a card changes hands)
+create or replace function public.with_note(d jsonb, sender uuid, msg text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when coalesce(trim(msg), '') = '' then d
+    else jsonb_set(d, '{notes}', coalesce(d->'notes', '[]'::jsonb) || jsonb_build_array(jsonb_build_object(
+      'from', (select name from public.profiles where id = sender), 'text', left(msg, 200), 'at', now())))
+  end;
+$$;
+
 -- ---------- uygulamanın (giriş yapmış kullanıcıların) tablolara erişimi ----------
 grant usage on schema public to authenticated;
 grant select, insert, update, delete
-  on public.profiles, public.friends, public.binders, public.cards, public.trades
+  on public.profiles, public.friends, public.binders, public.cards, public.trades, public.packs, public.hunts
   to authenticated;
 
 -- ---------- yeni kullanıcıya otomatik profil ----------
@@ -154,7 +191,7 @@ begin
   end if;
 
   update public.cards
-    set owner = t.to_user, data = jsonb_set(data, '{binderId}', '"inbox"'), updated_at = now()
+    set owner = t.to_user, data = public.with_note(jsonb_set(data, '{binderId}', '"inbox"'), t.from_user, t.note), updated_at = now()
     where id = t.offer_card;
   if t.want_card is not null then
     update public.cards
@@ -183,3 +220,108 @@ grant execute on function public.is_friend(uuid, uuid) to authenticated;
 grant execute on function public.add_friend(text) to authenticated;
 grant execute on function public.respond_trade(uuid, boolean) to authenticated;
 grant execute on function public.cancel_trade(uuid) to authenticated;
+
+-- ---------- v2 güvenlik ----------
+alter table public.packs enable row level security;
+alter table public.hunts enable row level security;
+
+drop policy if exists "packs read"   on public.packs;
+drop policy if exists "packs create" on public.packs;
+create policy "packs read" on public.packs for select to authenticated
+  using (from_user = auth.uid() or to_user = auth.uid());
+create policy "packs create" on public.packs for insert to authenticated
+  with check (
+    from_user = auth.uid() and status = 'pending' and public.is_friend(auth.uid(), to_user)
+    and cardinality(cards) between 1 and 5
+    and (select count(*) from public.cards where id = any(cards) and owner = auth.uid()) = cardinality(cards)
+  );
+
+-- the hider sees the hunt; the seeker only gets clues and distances through the functions below
+drop policy if exists "hunts read"   on public.hunts;
+drop policy if exists "hunts create" on public.hunts;
+create policy "hunts read" on public.hunts for select to authenticated
+  using (from_user = auth.uid());
+create policy "hunts create" on public.hunts for insert to authenticated
+  with check (
+    from_user = auth.uid() and status = 'active' and public.is_friend(auth.uid(), to_user)
+    and exists (select 1 from public.cards where id = card_id and owner = auth.uid())
+  );
+
+-- ---------- sürpriz paket ----------
+create or replace function public.open_pack(pack_id uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare p public.packs;
+begin
+  select * into p from public.packs where id = pack_id for update;
+  if not found or p.status <> 'pending' then raise exception 'Bu paket artık yok'; end if;
+  if p.to_user <> auth.uid() then raise exception 'Bu paket sana gelmemiş'; end if;
+  if (select count(*) from public.cards where id = any(p.cards) and owner = p.from_user) <> cardinality(p.cards) then
+    update public.packs set status = 'failed', updated_at = now() where id = pack_id;
+    return 'failed';
+  end if;
+  update public.cards
+    set owner = p.to_user, data = public.with_note(jsonb_set(data, '{binderId}', '"inbox"'), p.from_user, p.note), updated_at = now()
+    where id = any(p.cards);
+  update public.packs set status = 'opened', updated_at = now() where id = pack_id;
+  update public.trades set status = 'failed', updated_at = now()
+    where status = 'pending' and (offer_card = any(p.cards) or want_card = any(p.cards));
+  return 'opened';
+end $$;
+
+create or replace function public.cancel_pack(pack_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.packs set status = 'cancelled', updated_at = now()
+    where id = pack_id and from_user = auth.uid() and status = 'pending';
+end $$;
+
+-- ---------- kedi avı ----------
+create or replace function public.my_hunts()
+returns table (id uuid, from_user uuid, from_name text, rarity text, clues text[], radius int, status text, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select h.id, h.from_user, p.name, c.data->>'rarity', h.clues, h.radius, h.status, h.created_at
+  from public.hunts h
+  join public.profiles p on p.id = h.from_user
+  left join public.cards c on c.id = h.card_id
+  where h.to_user = auth.uid()
+  order by h.created_at desc
+  limit 20;
+$$;
+
+-- tells the seeker how far away they are; inside the circle the prize card is theirs
+create or replace function public.hunt_ping(hunt_id uuid, plat double precision, plng double precision) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare h public.hunts; d double precision;
+begin
+  select * into h from public.hunts where id = hunt_id for update;
+  if not found or h.to_user <> auth.uid() then raise exception 'Böyle bir av yok'; end if;
+  if h.status <> 'active' then return jsonb_build_object('status', h.status); end if;
+  d := 2 * 6371000 * asin(sqrt(
+    power(sin(radians(plat - h.lat) / 2), 2) +
+    cos(radians(h.lat)) * cos(radians(plat)) * power(sin(radians(plng - h.lng) / 2), 2)));
+  if d > h.radius then return jsonb_build_object('status', 'active', 'distance', round(d)); end if;
+  if not exists (select 1 from public.cards where id = h.card_id and owner = h.from_user) then
+    update public.hunts set status = 'failed', updated_at = now() where id = hunt_id;
+    return jsonb_build_object('status', 'failed');
+  end if;
+  update public.cards
+    set owner = h.to_user, data = public.with_note(jsonb_set(data, '{binderId}', '"inbox"'), h.from_user, '🔎 Kedi avında buldun!'), updated_at = now()
+    where id = h.card_id;
+  update public.hunts set status = 'found', updated_at = now() where id = hunt_id;
+  update public.trades set status = 'failed', updated_at = now()
+    where status = 'pending' and (offer_card = h.card_id or want_card = h.card_id);
+  return jsonb_build_object('status', 'found', 'distance', round(d));
+end $$;
+
+create or replace function public.cancel_hunt(hunt_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.hunts set status = 'cancelled', updated_at = now()
+    where id = hunt_id and from_user = auth.uid() and status = 'active';
+end $$;
+
+grant execute on function public.open_pack(uuid) to authenticated;
+grant execute on function public.cancel_pack(uuid) to authenticated;
+grant execute on function public.my_hunts() to authenticated;
+grant execute on function public.hunt_ping(uuid, double precision, double precision) to authenticated;
+grant execute on function public.cancel_hunt(uuid) to authenticated;

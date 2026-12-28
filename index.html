@@ -698,6 +698,105 @@ body.night .next-reward,body.night .goal,body.night .anniv{color:var(--ink)}
 .mini :is(.x-pearl,.x-sweep,.x-rays,.x-stars,.x-sparkle){animation:none!important}
 .mini .x-sweep{display:none!important}
 .mini .card:is([data-r=mythic],[data-r=legendary]) .face{animation:none!important}
+/* ---------- every rarity gets a soft holo, a little more with each step; cards feel deep as they tilt ---------- */
+.card[data-r=common]{--hx:.1}.card[data-r=uncommon]{--hx:.12}.card[data-r=rare]{--hx:.16}.card[data-r=epic]{--hx:.2}
+.card:is([data-r=common],[data-r=uncommon],[data-r=rare]) .x-rainbow:not(.art),
+.card[data-r=epic]:not([data-off~=frame]) .x-rainbow:not(.art){display:block;opacity:var(--hx)}
+.card:is([data-r=common],[data-r=uncommon],[data-r=rare]) .x-rainbow.art,
+.card[data-r=epic]:not([data-off~=art]) .x-rainbow.art{display:block;opacity:calc(var(--hx) * .8)}
+.card:is([data-r=rare],[data-r=epic]) .x-sparkle{display:block;opacity:.5}
+/* depth: the cat floats in front, the sky sits far behind, the frame and plate stay in the middle */
+.cat{translate:calc(var(--dx,0) * 2.6cqw) calc(var(--dy,0) * 1.8cqw)}
+.window .moon,.window .bigheart,.x-stars{translate:calc(var(--dx,0) * -1.6cqw) calc(var(--dy,0) * -1.2cqw)}
+.x-rays{translate:calc(var(--dx,0) * -2.4cqw) calc(var(--dy,0) * -1.6cqw)}
+.plate,.top{translate:calc(var(--dx,0) * .8cqw) calc(var(--dy,0) * .5cqw)}
+.window{box-shadow:inset 0 1.4cqw 3cqw rgba(0,0,0,.18),inset 0 -.6cqw 2cqw rgba(255,255,255,.25)}
+.card:is([data-r=mythic],[data-r=legendary]) .cat{translate:calc(var(--dx,0) * 4cqw) calc(var(--dy,0) * 2.8cqw);scale:1.04}
+/* top tiers: a rainbow light runs around the rim */
+.x-rim{position:absolute;inset:0;z-index:8;pointer-events:none;display:none;border-radius:inherit;padding:.9cqw;overflow:hidden;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.x-rim::before{content:"";position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;translate:-50% -50%;
+  background:conic-gradient(transparent 0 52%,rgba(255,255,255,.95) 62%,var(--rim) 68%,#7fe3ff 73%,#ff9ad8 78%,transparent 88%);animation:xRim 3.2s linear infinite}
+@keyframes xRim{to{rotate:360deg}}
+.card[data-r=mythic]{--rim:#ff3d55}.card[data-r=legendary]{--rim:#ffd34d}
+.card:is([data-r=mythic],[data-r=legendary]):not([data-off~=glow]) .x-rim{display:block}
+.mini .x-rim::before{animation:none}
+/* the rarest thing: a shiny cat changes colour all the time */
+.card[data-shinycat] .cat{animation:xHue 5s linear infinite}
+@keyframes xHue{from{filter:drop-shadow(1.1cqw 0 0 #fff) drop-shadow(-1.1cqw 0 0 #fff) drop-shadow(0 1.1cqw 0 #fff) drop-shadow(0 -1.1cqw 0 #fff) drop-shadow(0 1.6cqw 1.6cqw rgba(40,20,60,.3)) hue-rotate(0deg) saturate(1.4)}
+  to{filter:drop-shadow(1.1cqw 0 0 #fff) drop-shadow(-1.1cqw 0 0 #fff) drop-shadow(0 1.1cqw 0 #fff) drop-shadow(0 -1.1cqw 0 #fff) drop-shadow(0 1.6cqw 1.6cqw rgba(40,20,60,.3)) hue-rotate(360deg) saturate(1.4)}}
+.card[data-shinycat] .floaters{display:block!important}
+.card[data-shinycat] .floaters span{animation-duration:1.8s}
+.card[data-shinycat] .floaters span:nth-child(3n){color:#ff9ad8}.card[data-shinycat] .floaters span:nth-child(3n+1){color:#7fe3ff}.card[data-shinycat] .floaters span:nth-child(3n+2){color:#ffe066}
+.mini .card[data-shinycat] .cat{animation:none;filter:drop-shadow(.9cqw 0 0 #fff) drop-shadow(-.9cqw 0 0 #fff) drop-shadow(0 .9cqw 0 #fff) drop-shadow(0 -.9cqw 0 #fff) hue-rotate(140deg) saturate(1.4)}
+/* weather the day the cat was met */
+.wx{position:absolute;inset:0;z-index:4;pointer-events:none}
+.wx-rain,.wx-storm{background:repeating-linear-gradient(105deg,transparent 0 2.2cqw,rgba(210,230,255,.6) 2.2cqw 2.45cqw,transparent 2.45cqw 5cqw) 0 0/100% 40cqw;animation:xRain .6s linear infinite;opacity:.75}
+@keyframes xRain{to{background-position:-8cqw 40cqw}}
+.wx-storm::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:xFlash 5s infinite}
+@keyframes xFlash{0%,88%,93%,100%{opacity:0}89%,92%{opacity:.6}}
+.wx-snow{background:radial-gradient(circle,#fff 0 .5cqw,transparent .7cqw) 0 0/9cqw 11cqw,radial-gradient(circle,#fff 0 .35cqw,transparent .55cqw) 4cqw 5cqw/7cqw 9cqw;animation:xSnow 7s linear infinite}
+@keyframes xSnow{to{background-position:3cqw 110cqw,-2cqw 90cqw}}
+.wx-sun,.wx-partly{background:radial-gradient(circle at 86% 8%,rgba(255,240,160,.9),rgba(255,210,90,.35) 24%,transparent 55%);animation:xSun 3s ease-in-out infinite alternate}
+@keyframes xSun{from{opacity:.65}to{opacity:1}}
+.wx-cloud::before,.wx-partly::before,.wx-fog::before{content:"";position:absolute;inset:0;animation:xDrift 14s ease-in-out infinite alternate;
+  background:radial-gradient(ellipse 16cqw 6cqw at 22% 14%,rgba(255,255,255,.92),transparent 70%),radial-gradient(ellipse 20cqw 7cqw at 72% 9%,rgba(255,255,255,.85),transparent 70%)}
+.wx-cloud{background:linear-gradient(rgba(120,130,150,.18),transparent 60%)}
+.wx-fog::before{background:linear-gradient(transparent 35%,rgba(255,255,255,.55) 70%,rgba(255,255,255,.75))}
+@keyframes xDrift{to{translate:7cqw 0}}
+.wx-night{background:radial-gradient(circle at 82% 10%,rgba(220,230,255,.55),transparent 28%),linear-gradient(rgba(20,20,60,.25),transparent 70%)}
+.wx-tag{position:absolute;right:3cqw;bottom:3cqw;z-index:6;font-family:Grandstander;font-weight:800;font-size:2.9cqw;color:var(--ink);background:rgba(255,255,255,.88);border-radius:99px;padding:.7cqw 1.8cqw;box-shadow:0 .5cqw 1cqw rgba(0,0,0,.12)}
+.mini .wx,.mini .wx::before,.mini .wx::after{animation:none!important}
+/* back: unknown stats and notes */
+.unk{font-style:normal;font-size:2.8cqw;font-weight:700;color:#c9bcc4}
+.total .known{display:block;font-family:Quicksand;font-size:2.4cqw;font-weight:700;color:#9a8592;text-align:right}
+.comment.note{background:rgba(255,214,234,.7);font-style:normal;-webkit-line-clamp:2}
+/* app background colour */
+body[data-theme]:not(.night){background:var(--page-bg)}
+body.dark-page:not(.night){color:#f5edff}
+body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark-page .daily{color:var(--ink)}
+#thSw button{width:44px;height:44px;border-radius:14px}
+.th-custom{width:100%;height:52px;border:2px solid #f0e2ea;border-radius:14px;background:#fff;padding:4px;cursor:pointer}
+/* ---------- daily quests, hunts, packs, recap ---------- */
+.daily{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:min(100%,420px);margin:12px auto 0;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 3px 0 rgba(61,44,62,.1);font-weight:700;font-size:14px}
+.daily b{font-family:Grandstander;font-weight:800}
+.daily small{display:block;opacity:.6;margin-top:3px;font-weight:600}
+.recap-banner{background:linear-gradient(135deg,#ffe0ef,#e6dcff)}
+.quest{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #f0e2ea}
+.quest:last-of-type{border-bottom:0}
+.quest .qi{font-size:22px;width:30px;text-align:center;flex:none}
+.quest .qt{flex:1;min-width:0;font-weight:700;font-size:14px}
+.quest .qt small{opacity:.6}
+.quest .qbar{display:block;height:7px;border-radius:7px;background:var(--soft);margin-top:6px;overflow:hidden}
+.quest .qbar i{display:block;height:100%;background:linear-gradient(90deg,#ff8fc0,#b58cff)}
+.quest.done .qt{opacity:.55;text-decoration:line-through}
+.quest .icon-btn{width:36px;height:36px;font-size:16px}
+.t-note{font-size:13px!important;background:#fff0f6;border-radius:12px;padding:6px 10px;margin:0 0 10px}
+.hunt-clues{margin:4px 0 10px;padding-left:22px;font-size:14px;font-weight:600}
+.hunt-hint{font-family:Grandstander;font-weight:800;font-size:17px;text-align:center;margin:4px 0 10px}
+.h-prize{width:96px;margin-bottom:8px}
+#huntEditor{z-index:30}
+#huntEditor .txt+.txt{margin-top:8px}
+.friend-row .row{flex-wrap:nowrap}
+#recap{z-index:45;background:linear-gradient(160deg,#ff9ed2,#b58cff 55%,#7fc8ff);justify-content:center;padding:0}
+.recap-wrap{position:relative;width:min(100%,460px);min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:60px 24px 50px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.rc-bars{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:4px}
+.rc-bars i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden}
+.rc-bars i b{display:block;height:100%;width:0;background:#fff}
+.rc-bars i.done b{width:100%}
+.rc-bars i.now b{animation:rcBar var(--d) linear forwards}
+@keyframes rcBar{to{width:100%}}
+.rc-close{position:absolute;top:30px;right:16px}
+.rc-slide{animation:rcIn .6s cubic-bezier(.2,1.3,.4,1)}
+@keyframes rcIn{from{opacity:0;transform:scale(.85) translateY(20px)}}
+.rc-e{font-size:64px;line-height:1}
+.rc-big{font-family:Grandstander;font-weight:900;font-size:clamp(34px,11vw,56px);line-height:1.05;margin:14px 0 8px;text-shadow:0 4px 18px rgba(80,20,90,.35)}
+.rc-t{font-weight:700;font-size:18px;opacity:.95}
+.rc-card{width:130px;margin:18px auto 0}
+.rc-chart{display:flex;align-items:flex-end;gap:5px;height:120px;margin:22px auto 18px;width:min(100%,320px)}
+.rc-chart span{flex:1;background:rgba(255,255,255,.85);border-radius:6px 6px 2px 2px;position:relative;min-height:3px}
+.rc-chart span em{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:700}
+.rc-tap{position:absolute;bottom:18px;font-size:12px;font-weight:700;opacity:.7}
 </style>
 </head>
 <body>
@@ -730,12 +829,15 @@ body.night .next-reward,body.night .goal,body.night .anniv{color:var(--ink)}
     <button class="btn soft small" id="mapBtn">🗺️ Harita</button>
     <button class="btn soft small" id="tradeBtn">🔄 Takas<span class="cnt hidden" id="tradeCnt"></span></button>
     <button class="btn soft small" id="fuseBtn">🧬 Birleştir</button>
-    <button class="btn soft small" id="quizBtn">❓ Bilmece</button>
+    <button class="btn soft small" id="questBtn">📅 Görevler<span class="cnt hidden" id="questCnt"></span></button>
+    <button class="btn soft small" id="recapBtn">📊 Özet</button>
+    <button class="btn soft small" id="themeBtn" aria-label="Arka plan rengi">🎨</button>
     <button class="btn soft small" id="soundBtn">🔊</button>
   </div>
   <div class="lib-stats" id="libStats"></div>
   <div id="annivWrap"></div>
   <div id="nextRewardWrap"></div>
+  <div id="dailyWrap"></div>
   <div id="goalWrap"></div>
   <div id="shelf"></div>
 </main>
@@ -825,17 +927,51 @@ body.night .next-reward,body.night .goal,body.night .anniv{color:var(--ink)}
 </div>
 <div id="fuseFx"></div>
 
-<!-- ===== QUIZ ===== -->
-<div class="overlay" id="quiz">
+<!-- ===== DAILY QUESTS ===== -->
+<div class="overlay" id="questView">
   <div class="wide">
-    <div class="ov-head"><h2 class="ov-title">❓ Kedi bilmecesi</h2><button class="icon-btn" id="quizClose" aria-label="Kapat">✕</button></div>
-    <div class="quiz-card">
-      <div class="q-score" id="qScore"></div>
-      <div class="q-pic" id="qPic"></div>
-      <div class="q-ask" id="qAsk">Bu hangi kedi?</div>
-      <div class="q-opts" id="qOpts"></div>
-      <div class="row"><button class="btn hidden" id="qNext">Sonraki →</button></div>
+    <div class="ov-head"><h2 class="ov-title">📅 Bugünün görevleri</h2><button class="icon-btn" id="qvClose" aria-label="Kapat">✕</button></div>
+    <div id="questBody"></div>
+  </div>
+</div>
+
+<!-- ===== CAT HUNT EDITOR ===== -->
+<div class="overlay" id="huntEditor">
+  <div class="sheet">
+    <h2>🔎 Kedi avı hazırla</h2>
+    <p class="hint-txt" style="text-align:center;margin:-6px 0 14px">Bir kartını gerçek bir yere "saklıyorsun". Arkadaşın ipuçlarıyla oraya gidince kart onun olur!</p>
+    <div class="field"><div class="lbl">Ödül kart</div><div class="h-prize" id="hPrize"></div><button class="btn soft small" id="hPickCard">🃏 Kart seç</button></div>
+    <div class="field">
+      <div class="lbl">Saklanacak yer</div>
+      <div class="loc-row"><span class="loc-state" id="hLocState">Henüz seçilmedi</span>
+        <button class="btn soft small" id="hHere">📍 Buradayım</button><button class="btn soft small" id="hMap">🗺️ Haritadan seç</button></div>
     </div>
+    <div class="field"><div class="lbl">Ne kadar yaklaşınca bulunsun?</div><div class="seg" id="hRadius"></div></div>
+    <div class="field"><div class="lbl">İpuçları <small>(en fazla 3)</small></div>
+      <input class="txt" id="hC1" maxlength="90" placeholder="1. ipucu: Simitçinin hemen yanında…">
+      <input class="txt" id="hC2" maxlength="90" placeholder="2. ipucu (isteğe bağlı)">
+      <input class="txt" id="hC3" maxlength="90" placeholder="3. ipucu (isteğe bağlı)"></div>
+    <div class="sheet-foot"><button class="btn soft" id="hCancel">Vazgeç</button><button class="btn grow" id="hSave">🔎 Avı başlat</button></div>
+  </div>
+</div>
+
+<!-- ===== YEARLY RECAP ===== -->
+<div class="overlay" id="recap">
+  <div class="recap-wrap" id="rcWrap">
+    <div class="rc-bars" id="rcBars"></div>
+    <button class="icon-btn rc-close" id="rcClose" aria-label="Kapat">✕</button>
+    <div class="rc-slide" id="rcSlide"></div>
+    <div class="rc-tap">dokun → devam</div>
+  </div>
+</div>
+
+<!-- ===== THEME ===== -->
+<div class="overlay" id="themeView">
+  <div class="sheet">
+    <h2>🎨 Arka plan rengi</h2>
+    <div class="field"><div class="lbl">Hazır renkler</div><div class="swatches" id="thSw"></div></div>
+    <div class="field"><label for="thCustom">Kendi rengin</label><input type="color" id="thCustom" class="th-custom"></div>
+    <div class="sheet-foot"><span class="hint-txt">Gece yarısından sonra gece modu yine açılır 🌙</span><button class="btn" id="thClose">Tamam</button></div>
   </div>
 </div>
 
@@ -1048,22 +1184,27 @@ const BADGES = [
   ['upgrade','⬆️','Terfi!','Bir kartın seviyesini yükselt'],
   ['map5','🗺️','Gezgin','Haritaya 5 kedi işaretle'],
   ['binders3','📚','Kütüphaneci','3 binder oluştur'],
-  ['star55','⭐','Yıldız kedi','Bir kediye 55+ yıldız ver'],
+  ['star55','⭐','Yıldız kedi','En az 8 özelliği bilinen bir kedinin ortalaması 4.5+ olsun'],
   ['story','📝','Hikâyeci','5 kediye yorum yaz'],
   ['photo','📸','Fotoğrafçı','10 kedi fotoğrafı yükle'],
   ['gift','💌','Hediye','Hediyeni aç'],
   ['season','❄️','Mevsim kedisi','Özel mevsim kartı topla'],
   ['streak7','🔥','Kedi serisi','7 gün üst üste kedi gör'],
-  ['quiz','🕵️','Kedi dedektifi','Bilmecede 10 doğru bil'],
   ['team','🤝','Takım çalışması','Birlikte 100 kedi'],
   ['trade','🔄','Takasçı','İlk takasını yap'],
+  ['shiny','🌈','Shiny kedi','Çok nadir bir shiny kedi bul'],
+  ['explore5','🧭','Kaşif','Haritada 5 bölge keşfet'],
+  ['explore20','🏔️','Büyük kaşif','Haritada 20 bölge keşfet'],
+  ['q10','📅','Görev avcısı','10 günlük görev tamamla'],
+  ['q50','🎯','Görev ustası','50 günlük görev tamamla'],
+  ['hunter','🔎','Kedi avcısı','Bir kedi avını kazan'],
   // secret ones: shown as "❓ Gizli rozet" until found
   ['sLogo','🕵️','Meraklı kedi','Logoya 7 kez dokun', true],
   ['sPet','💗','Mırmır','Kartın üstüne basılı tutup kediyi sev', true],
   ['sNight','🦉','Gece kuşu','Gece yarısından sonra uygulamaya gir', true],
   ['sMagic','✨','Sihirli kelime','Bir kediye "maemae" adını ver', true],
   ['sDizzy','😵‍💫','Başı dönen kedi','Kartı çok hızlı çevir', true],
-  ['sQuiz','🧠','Kedi profesörü','Bilmecede üst üste 5 doğru', true]
+  ['sRain','🌧️','Yağmur kedisi','Yağmurlu bir günde kedi ekle', true]
 ];
 const BADGE = Object.fromEntries(BADGES.map(b => [b[0], b]));
 const CATS = {
@@ -1116,6 +1257,22 @@ function rollFx(c, from){   // from: rarity before an upgrade; layers it already
   if (shiny) c.fxOff = parts.filter(k => !on.includes(k)); else c.fx = on;
 }
 const STICKERS = ['🍑','❤️‍🔥','💤','🍞','🥐','🎠','🎏','🗽','🍓','🍀','🪩','🧸','🏎️','🎨','☀️','🫧','🌙','🎄','🐡','🪲','🐝','🐹','🍁','🪐','🌷','🌸','💖','🪆','😼'];
+const WX = {
+  sun:['☀️','Güneşli'], night:['🌙','Açık gece'], partly:['⛅','Parçalı bulutlu'], cloud:['☁️','Bulutlu'],
+  fog:['🌫️','Sisli'], rain:['🌧️','Yağmurlu'], snow:['❄️','Karlı'], storm:['⛈️','Fırtınalı']
+};
+const weatherHTML = c => c.weather && WX[c.weather.k]
+  ? `<div class="wx wx-${c.weather.k}"></div><div class="wx-tag">${WX[c.weather.k][0]} ${c.weather.t}°</div>` : '';
+// Open-Meteo (free, no key); the spot is rounded to ~1 km before it is sent
+async function fetchWeather(loc){
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(2)}&longitude=${loc.lng.toFixed(2)}&current=temperature_2m,weather_code,is_day`;
+  const r = await fetch(u); if (!r.ok) throw new Error('weather');
+  const cur = (await r.json()).current, w = cur.weather_code;
+  const k = w === 0 ? (cur.is_day ? 'sun' : 'night') : w <= 2 ? 'partly' : w === 3 ? 'cloud' : w <= 48 ? 'fog'
+    : (w >= 71 && w <= 77) || w === 85 || w === 86 ? 'snow' : w >= 95 ? 'storm' : 'rain';
+  return {k, t:Math.round(cur.temperature_2m)};
+}
+const SHINY_ODDS = 1 / 250;
 const SAMPLE_LOC = {'Alsancak':{lat:38.4378,lng:27.1427}, 'Karşıyaka':{lat:38.4594,lng:27.1105}, 'Bornova':{lat:38.4663,lng:27.2187}, 'Göztepe':{lat:38.3961,lng:27.0857}, 'Fırın önü':{lat:38.4189,lng:27.1287}};
 
 function catSVG(k){
@@ -1178,6 +1335,10 @@ const GOAL = 100;
 const newSerial = () => '#' + String(Math.floor(Math.random()*999)+1).padStart(3,'0');
 const today = () => new Date().toLocaleDateString('tr-TR');
 const total = c => STATS.reduce((s, [k]) => s + (c.stats[k] || 0), 0);
+// empty stars mean "we don't know yet": they don't pull the score down, the score is the average of the known ones
+const known = c => STATS.filter(([k]) => (c.stats[k] || 0) > 0).length;
+const score = c => known(c) ? total(c) / known(c) : 0;
+const scoreTxt = c => known(c) ? `${score(c).toFixed(1)} ★` : '— ★';
 const artSrc = c => (c.pixel && c.pixelSrc) || c.photo || catURL(c.demo);
 const imgCls = c => (c.photo ? 'photo ' : '') + (c.pixel && c.pixelSrc ? 'pixel' : '');
 const real = () => DB.cards.filter(c => !c.sample && !c.gift);
@@ -1253,6 +1414,9 @@ function migrate(){
   DB.sound ??= true; DB.quizRight ??= 0; DB.quizBest ??= 0;
   DB.sync ??= {cards:{}, binders:{}}; DB.seenTrades ??= []; DB.tradesDone ??= 0;
   DB.secrets ??= {}; DB.pets ??= 0;
+  DB.questsDone ??= 0; DB.huntsWon ??= 0; DB.theme ??= '';
+  for (const k of ['quiz', 'sQuiz']) delete DB.badges[k];
+  delete DB.secrets.sQuiz;
   DB.cards.forEach(c => {
     c.seen ??= 0; c.seenTotal ??= 0;
     if (c.sample && !c.loc && SAMPLE_LOC[c.place]) c.loc = SAMPLE_LOC[c.place];
@@ -1387,12 +1551,12 @@ function pawsHTML(c){
 }
 function frontHTML(c){
   return `<div class="face front">
-    <div class="holo frame-holo"></div><div class="metal"></div><div class="metal edge"></div><div class="lam"></div><div class="x-rainbow"></div><div class="x-pearl"></div>
+    <div class="holo frame-holo"></div><div class="metal"></div><div class="metal edge"></div><div class="lam"></div><div class="x-rainbow"></div><div class="x-pearl"></div><div class="x-rim"></div>
     <div class="inner">
-      <div class="top"><div class="brand"><svg><use href="#logo"/></svg>maemae</div><div class="badge">${LABEL[c.rarity]}</div></div>
+      <div class="top"><div class="brand"><svg><use href="#logo"/></svg>maemae</div><div class="badge">${c.shinyCat ? '🌈 ' : ''}${LABEL[c.rarity]}</div></div>
       <div class="winwrap"><div class="winframe"><div class="window"${BGS[c.bg]?.stops ? ` style="--art:${bgCSS(BGS[c.bg])}"` : ''}><div class="x-rays"></div><div class="x-stars"></div>${MOON_SVG}${HEART_SVG}<div class="x-rainbow art"></div><div class="x-sparkle"></div>
         <img class="cat ${imgCls(c)}" src="${artSrc(c)}" alt="" draggable="false">
-        <div class="holo art-holo"></div><div class="glitter"></div><div class="floaters">${FLOATERS}</div>${seasonHTML(c)}</div></div>
+        <div class="holo art-holo"></div><div class="glitter"></div><div class="floaters">${FLOATERS}</div>${seasonHTML(c)}${weatherHTML(c)}</div></div>
         <i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i><i class="orn top"></i></div>
       <div class="plate"><span class="name">${esc(c.name || 'İsimsiz')}</span><div class="meta"><span>${c.serial}</span><span class="paws">${pawsHTML(c)}</span><span>${c.date}</span></div></div>
     </div>
@@ -1418,14 +1582,15 @@ function backHTML(c){
   return `<div class="face back"><div class="holo frame-holo"></div><div class="glitter" style="z-index:1"></div><div class="metal"></div><div class="metal edge"></div><div class="lam"></div>
     <div class="back-inner">
       <div class="back-head"><svg><use href="#logo"/></svg>
-        <div><div class="back-title">${esc(c.name || 'İsimsiz')} ${sex}</div><div class="back-sub">${esc(ageText(c))} · ${c.serial}${c.seenTotal ? ` · 🐾 ${c.seenTotal} buluşma` : ''}${layersOf(c).length ? ` · ✨ ${layersOf(c).length}/${fxParts(c.rarity).length}` : ''}${sameCat(c) > 1 ? ` · 🃏 ${sameCat(c)} kartı var` : ''}</div></div></div>
+        <div><div class="back-title">${esc(c.name || 'İsimsiz')} ${sex}</div><div class="back-sub">${esc(ageText(c))} · ${c.serial}${c.seenTotal ? ` · 🐾 ${c.seenTotal} buluşma` : ''}${layersOf(c).length ? ` · ✨ ${layersOf(c).length}/${fxParts(c.rarity).length}` : ''}${sameCat(c) > 1 ? ` · 🃏 ${sameCat(c)} kartı var` : ''}${c.weather ? ` · ${WX[c.weather.k]?.[0] || ''} ${c.weather.t}°` : ''}${c.shinyCat ? ' · 🌈 SHINY' : ''}</div></div></div>
       <div class="stats">${STATS.map(([k, lab]) => `<div class="stat"><span><b class="bul">●</b>${lab}</span><span class="stars">${
-        [1,2,3,4,5].map(n => `<i class="${n <= (c.stats[k]||0) ? 'on' : ''}">★</i>`).join('')}</span></div>`).join('')}</div>
+        c.stats[k] ? [1,2,3,4,5].map(n => `<i class="${n <= c.stats[k] ? 'on' : ''}">★</i>`).join('') : '<em class="unk">bilinmiyor</em>'}</span></div>`).join('')}</div>
       ${c.comment ? `<div class="comment">“${esc(c.comment)}”</div>` : ''}
-      <div class="back-foot"><div>📍 ${esc(c.place || 'Bilinmeyen sokak')}</div><div class="total">${total(c)}/${MAX} ★</div></div>
+      ${c.notes?.length ? `<div class="comment note">💌 <b>${esc(c.notes.at(-1).from || 'Arkadaşın')}:</b> ${esc(c.notes.at(-1).text)}</div>` : ''}
+      <div class="back-foot"><div>📍 ${esc(c.place || 'Bilinmeyen sokak')}</div><div class="total">${scoreTxt(c)} <small class="known">${known(c)}/${STATS.length} biliniyor</small></div></div>
     </div><div class="glare"></div></div>`;
 }
-const cardAttrs = c => `data-r="${c.rarity}"${c.gift ? ' data-gift' : ''}${c.magic ? ' data-magic' : ''} data-off="${FX.filter(k => fxOff(c, k)).join(' ')}" data-fx="${PLAIN_FX.filter(k => fxOn(c, k)).join(' ')}"`;
+const cardAttrs = c => `data-r="${c.rarity}"${c.gift ? ' data-gift' : ''}${c.magic ? ' data-magic' : ''}${c.shinyCat ? ' data-shinycat' : ''} data-off="${FX.filter(k => fxOff(c, k)).join(' ')}" data-fx="${PLAIN_FX.filter(k => fxOn(c, k)).join(' ')}"`;
 const cardHTML = c => `<div class="card" ${cardAttrs(c)}>${frontHTML(c)}${backHTML(c)}</div>`;
 const miniHTML = c => `<div class="mini"><div class="card" ${cardAttrs(c)}>${frontHTML(c)}</div></div>`;
 const sameCat = c => c.catId ? DB.cards.filter(x => (x.catId || x.id) === c.catId).length : 1;
@@ -1469,6 +1634,7 @@ function nextNote(){
 function renderShelf(){
   const per = innerWidth < 560 ? 2 : 3;
   const tiles = DB.binders.map(b => `<button class="binder-tile" data-bid="${b.id}">${charmsHTML(b)}${coverHTML(b)}</button>`);
+  if (togetherCount()) tiles.push(`<button class="binder-tile" data-bid="${TOGETHER.id}">${charmsHTML(TOGETHER)}${coverHTML(TOGETHER, togetherPool())}</button>`);
   tiles.push(`<button class="binder-tile" id="newBinder"><div class="add-tile"><div><b>+</b>Yeni binder</div></div></button>`);
   let html = '';
   for (let i = 0; i < tiles.length; i += per) {
@@ -1490,6 +1656,11 @@ function renderShelf(){
       <span class="glegend"><i class="dot g0"></i>${esc(DB.players[0])} ${by[0]} · <i class="dot g1"></i>${esc(DB.players[1])} ${by[1]} · <i class="dot g2"></i>İkimiz ${by[2]}</span>
     </div>`;
   $('#soundBtn').textContent = DB.sound ? '🔊' : '🔇';
+  const Q = dayQuests(), nd = Q.ids.find(id => !Q.done.includes(id)), now = new Date();
+  $('#dailyWrap').innerHTML = `<button class="daily" id="dailyBtn">📅 Bugünün görevleri <b>${Q.done.length}/${Q.ids.length}</b>${Q.all ? ' · 🎉 hepsi tamam!' : ''}
+      <small>${nd ? 'Sıradaki: ' + esc(qText(QUEST[nd], Q)) : 'Yarın yeni görevler gelecek 🐾'}</small></button>`
+    + (now.getMonth() === 11 && now.getDate() >= 20 ? `<button class="daily recap-banner" id="recapBanner">📊 ${now.getFullYear()} özetiniz hazır! <small>Bu yıl neler yaptınız, birlikte bakın 💕</small></button>` : '');
+  renderQuestBadge();
   const next = REWARDS.find(r => !DB.claimed.includes(r.n));
   $('#nextRewardWrap').innerHTML = next ? `<button class="next-reward" id="nextReward">
       🎁 Sonraki ödül: <b>${next.icon} ${next.text}</b>
@@ -1499,6 +1670,7 @@ function renderShelf(){
 $('#shelf').addEventListener('click', e => {
   const t = e.target.closest('.binder-tile'); if (!t) return;
   if (t.id === 'newBinder') return openBinderEditor(null);
+  if (t.dataset.bid === TOGETHER.id) { t.classList.add('shake'); return setTimeout(() => { t.classList.remove('shake'); openTogether(); }, 420); }
   const b = DB.binders.find(x => x.id === t.dataset.bid);
   t.classList.add('shake');
   setTimeout(() => { t.classList.remove('shake'); openBinder(b); }, 420);
@@ -1640,7 +1812,8 @@ function apply(){
   vCard.style.setProperty('--ry', ey + 'deg');
   vCard.style.setProperty('--mx', clamp(50 + 70*Math.sin(ey*r), 0, 100) + '%');
   vCard.style.setProperty('--my', clamp(50 - 90*Math.sin(ex*r), 0, 100) + '%');
-  vCard.style.setProperty('--spin', (ex + ey) * 2 + 'deg');   // reflections run around the inner borders
+  vCard.style.setProperty('--spin', (ex + ey) * 2 + 'deg');
+  vCard.style.setProperty('--dx', Math.sin(ey*r).toFixed(3)); vCard.style.setProperty('--dy', (-Math.sin(ex*r)).toFixed(3));   // -1…1, for the depth layers   // reflections run around the inner borders
   const c = Math.cos(ey * r); vCard.dataset.side = c > .3 ? 'front' : c < -.3 ? 'back' : '';   // the face turned away is not painted while dragging
   if (!litRaf && flakes.length) litRaf = requestAnimationFrame(lightStep);
 }
@@ -1730,7 +1903,12 @@ function celebrate(r, text){
   sfx.sparkle(RAR.indexOf(r) + 1);
   if (r === 'mythic' || r === 'legendary') setTimeout(sfx.meow, 380);
 }
-function closeViewer(){ closePack(); hide('#viewer'); vCard = null; freeFlakes(); }
+let revealQueue = [];   // cards from a surprise pack, opened one after another
+function closeViewer(){
+  closePack(); hide('#viewer'); vCard = null; freeFlakes();
+  if (revealQueue.length) { const n = revealQueue.shift(); setTimeout(() => openViewer(n, {reveal:true, build:true, onDone:packHint}), 350); }
+}
+const packHint = () => { if (revealQueue.length) setTimeout(() => notify(`🎁 Sıradaki kart için Kapat'a bas · ${revealQueue.length} kart daha`), 1600); };
 $('#vClose').onclick = closeViewer;
 $('#vEdit').onclick = () => openEditor(curCard);
 $('#vShare').onclick = () => shareCard(curCard);
@@ -1738,6 +1916,7 @@ $('#vSeen').onclick = () => seenAgain(curCard);
 let flipTimes = [], tapAt = 0, petT = null;
 function flip(){
   if (!vCard) return;
+  questEvent('flip');
   settle(); vCard.classList.remove('hovering','dragging'); ry += 180; apply();
   const now = Date.now();
   flipTimes = flipTimes.filter(t => now - t < 4000); flipTimes.push(now);
@@ -1751,7 +1930,7 @@ function dizzy(){
 function pet(){
   if (!vCard || vScene.querySelector('.mystery')) return;
   sfx.purr(); burst(12, '♥');
-  DB.pets++; saveLocal();
+  DB.pets++; saveLocal(); questEvent('pet');
   unlockSecret('sPet', '💗 Mırrr… Kediyi sevdin, çok mutlu oldu!');
 }
 $('#vFlip').onclick = flip;
@@ -1837,7 +2016,7 @@ function burst(n, sym){
 async function seenAgain(c){
   if (c.lastSeen === today()) return notify('Bugün zaten gördünüz 💕 Yarın tekrar!');
   c.lastSeen = today(); c.seenTotal = (c.seenTotal || 0) + 1;
-  sfx.meow(); bumpStreak();
+  sfx.meow(); bumpStreak(); questEvent('seen', c);
   const idx = RAR.indexOf(c.rarity);
   if (idx >= 0 && idx < RAR.length - 1) {
     c.seen = (c.seen || 0) + 1;
@@ -1915,7 +2094,7 @@ $('#fuseGo').onclick = async () => {
   DB.cards = DB.cards.filter(x => !five.includes(x)); DB.cards.push(c);
   DB.upgrades++;
   if (!DB.rarities.includes(c.rarity)) DB.rarities.push(c.rarity);
-  fuseSel = []; persist();
+  fuseSel = []; persist(); questEvent('fuse');
   await fuseAnim(five, c.rarity);
   hide('#fuseView'); renderPage(); renderShelf();
   openViewer(c, {reveal:true, build:true, onDone:checkAwards});
@@ -1955,15 +2134,19 @@ function earnedBadges(){
   add('upgrade', DB.upgrades > 0);
   add('map5', cs.filter(c => c.loc).length >= 5);
   add('binders3', DB.binders.filter(b => !b.sample && !b.special).length >= 3);
-  add('star55', cs.some(c => total(c) >= 55));
+  add('star55', cs.some(c => known(c) >= 8 && score(c) >= 4.5));
   add('story', cs.filter(c => c.comment).length >= 5);
   add('photo', cs.filter(c => c.photo).length >= 10);
   add('gift', !!DB.giftOpened);
   add('season', cs.some(c => c.season));
   add('streak7', (DB.streak.best || 0) >= 7);
-  add('quiz', DB.quizRight >= 10);
   add('team', cs.length + friendLite.length >= GOAL);
   add('trade', DB.tradesDone > 0);
+  add('shiny', DB.cards.some(c => c.shinyCat && !c.sample));
+  const cells = exploredCells().size;
+  add('explore5', cells >= 5); add('explore20', cells >= 20);
+  add('q10', DB.questsDone >= 10); add('q50', DB.questsDone >= 50);
+  add('hunter', DB.huntsWon > 0);
   for (const [id,,,, secret] of BADGES) if (secret) add(id, !!DB.secrets[id]);
   return out;
 }
@@ -1972,6 +2155,37 @@ function unlockSecret(id, msg){
   DB.secrets[id] = Date.now();
   notify(msg, true); sfx.chime(); persist(); checkAwards();
 }
+const THEMES = {
+  '':     {name:'Pembe', c:'#fff7fb'},
+  lilac:  {name:'Lila', c:'#f3ecff'},
+  mint:   {name:'Nane', c:'#e9f9f0'},
+  sky:    {name:'Gökyüzü', c:'#e8f3ff'},
+  peach:  {name:'Şeftali', c:'#fff0e6'},
+  butter: {name:'Limon', c:'#fffadf'},
+  cream:  {name:'Krem', c:'#f8f3ea'},
+  night:  {name:'Gece', c:'#1d1840'},
+  berry:  {name:'Böğürtlen', c:'#3a1030'}
+};
+const isDark = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return .299*r + .587*g + .114*b < 140; };
+function applyTheme(){
+  const t = DB.theme || '', c = THEMES[t]?.c || (/^#[0-9a-f]{6}$/i.test(t) ? t : THEMES[''].c), dark = isDark(c);
+  const b = document.body;
+  if (!t) { b.removeAttribute('data-theme'); b.style.removeProperty('--page-bg'); }
+  else { b.dataset.theme = ''; b.style.setProperty('--page-bg', `radial-gradient(circle,rgba(255,255,255,${dark ? .12 : .6}) 0 3px,transparent 3.5px) 0 0/34px 34px,${c}`); }
+  b.classList.toggle('dark-page', dark && !!t);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', c);
+}
+function renderTheme(){
+  const t = DB.theme || '';
+  $('#thSw').innerHTML = Object.entries(THEMES).map(([k, v]) =>
+    `<button type="button" data-v="${k}" class="${k === t ? 'on' : ''}" title="${v.name}" aria-label="${v.name}" style="background:${v.c}"></button>`).join('');
+  $('#thCustom').value = /^#/.test(t) ? t : (THEMES[t]?.c || '#fff7fb');
+}
+$('#themeBtn').onclick = () => { renderTheme(); show('#themeView'); };
+$('#thClose').onclick = () => hide('#themeView');
+$('#thSw').onclick = e => { const b = e.target.closest('button'); if (!b) return; DB.theme = b.dataset.v; persist(); applyTheme(); renderTheme(); questEvent('theme'); };
+$('#thCustom').oninput = e => { DB.theme = e.target.value; persist(); applyTheme(); renderTheme(); };
+$('#thCustom').onchange = () => questEvent('theme');
 function checkNight(){
   const night = new Date().getHours() < 5;
   document.body.classList.toggle('night', night);
@@ -2073,7 +2287,7 @@ function renderEditor(){
   $('#eAgeCat').innerHTML = segHTML(AGES, draft.ageCat);
   $('#eStats').innerHTML = STATS.map(([k, lab]) => `<div class="estat"><span><b class="bul">●</b>${lab}</span><span class="st">${
     [1,2,3,4,5].map(n => `<button type="button" data-k="${k}" data-n="${n}" class="${n <= (draft.stats[k]||0) ? 'on' : ''}" aria-label="${lab} ${n}">★</button>`).join('')}</span></div>`).join('');
-  $('#eLocState').textContent = draft.loc ? '📍 Haritada işaretli ✓' : 'Henüz haritada yok';
+  $('#eLocState').textContent = draft.loc ? '📍 Haritada işaretli ✓ · o günün hava durumu da karta işlenir 🌦️' : 'Henüz haritada yok · konum eklersen hava durumu da karta işlenir 🌦️';
   $('#eLocDel').classList.toggle('hidden', !draft.loc);
   const t = DB.tokens;
   const toks = [['', '🎲 Normal zar']];
@@ -2144,11 +2358,11 @@ $('#eLocHere').onclick = () => {
   if (!navigator.geolocation) return notify('Bu cihaz konum vermiyor, haritadan seçebilirsin');
   notify('📍 Konum alınıyor…');
   navigator.geolocation.getCurrentPosition(
-    p => { draft.loc = {lat:p.coords.latitude, lng:p.coords.longitude}; renderEditor(); notify('📍 Konum eklendi'); },
+    p => { draft.loc = {lat:p.coords.latitude, lng:p.coords.longitude}; DB.lastLoc = {...draft.loc, at:Date.now()}; renderEditor(); notify('📍 Konum eklendi'); },
     () => notify('Konum alınamadı 😿 Haritadan seçebilirsin'),
     {enableHighAccuracy:true, timeout:10000});
 };
-$('#eLocMap').onclick = () => openMap('pick', draft.loc, ll => { draft.loc = ll; renderEditor(); });
+$('#eLocMap').onclick = () => openMap('pick', draft.loc, ll => { draft.loc = ll; DB.lastLoc = {...ll, at:Date.now()}; renderEditor(); });
 $('#eLocDel').onclick = () => { draft.loc = null; renderEditor(); };
 $('#eCancel').onclick = () => hide('#editor');
 $('#eDelete').onclick = () => {
@@ -2184,6 +2398,7 @@ $('#eSave').onclick = () => {
   draft.age = $('#eAge').value.trim();
   draft.comment = $('#eComment').value.trim();
   if (draft.note != null) { draft.note = $('#eNote').value; draft.from = $('#eFrom').value.trim(); }
+  let newCell = false;
   const pick = draft._pick, tok = pick ? '' : draft._tok;
   delete draft._tok; delete draft._pick;
   if (isNew) {
@@ -2194,6 +2409,8 @@ $('#eSave').onclick = () => {
     else r = pickRarity(tok === 'luck' ? LUCK_ODDS : ODDS);
     if (tok) DB.tokens[tok]--;
     Object.assign(draft, {rarity:r, serial:newSerial(), date:today(), createdAt:Date.now(), season:seasonOf()});
+    if (Math.random() < SHINY_ODDS) draft.shinyCat = true;
+    newCell = !!draft.loc && !exploredCells().has(cellKey(draft.loc));
     rollFx(draft);
     bumpStreak();
     if (RAR.includes(r) && !DB.rarities.includes(r)) DB.rarities.push(r);
@@ -2208,9 +2425,27 @@ $('#eSave').onclick = () => {
   }
   renderShelf();
   if (isOpen('#fame')) renderFame();
-  if (isNew) openViewer(draft, {reveal:true, pack:true, onDone:checkAwards});
-  else { openViewer(draft); checkAwards(); }
+  const c = draft;
+  if (isNew) {
+    openViewer(c, {reveal:true, pack:true, onDone:() => {
+      checkAwards();
+      if (c.shinyCat) setTimeout(() => { notify('🌈 SHINY KEDİ!! 250 kediden birinde çıkar ✨', true); burst(40, '✦'); sfx.sparkle(6); }, 900);
+    }});
+    addWeather(c);
+    questEvent('add', c);
+    if (newCell) { questEvent('explore', c); setTimeout(() => notify('🧭 Yeni bir bölge keşfettin!', true), 2500); }
+  } else { openViewer(c); checkAwards(); }
+  questEvent('save', c);
 };
+async function addWeather(c){
+  const loc = c.loc || (DB.lastLoc && Date.now() - DB.lastLoc.at < 3 * 3600e3 ? DB.lastLoc : null);
+  if (!loc) return;
+  try { c.weather = await fetchWeather(loc); } catch { return; }
+  if (!DB.cards.includes(c)) return;
+  persist(); renderPage();
+  if (curCard === c && !vScene.querySelector('.mystery') && !pack) rerenderViewer();
+  if (c.weather.k === 'rain' || c.weather.k === 'storm') unlockSecret('sRain', '🌧️ Yağmurda kedi buldun! Gizli rozet: Yağmur kedisi');
+}
 
 /* ---------- binder editor ---------- */
 let bDraft = null, bIsNew = false;
@@ -2260,6 +2495,7 @@ $('#bSave').onclick = () => {
   if (bIsNew) DB.binders.push(bDraft);
   else DB.binders[DB.binders.findIndex(b => b.id === bDraft.id)] = bDraft;
   persist(); hide('#bEditor'); renderShelf(); checkAwards();
+  if (bDraft.stickers.length || bDraft.charms.length) questEvent('binder');
   if (!bIsNew && curBinder?.id === bDraft.id) {
     curBinder = bDraft;
     $('#bvTitle').textContent = bDraft.name;
@@ -2271,10 +2507,10 @@ $('#bSave').onclick = () => {
 /* ---------- hall of fame ---------- */
 function renderFame(){
   const pool = DB.cards.filter(c => !c.gift);
-  const all = pool.map(c => ({c, t:total(c)})).sort((a, b) => b.t - a.t);
+  const all = pool.map(c => ({c, t:score(c)})).sort((a, b) => b.t - a.t || known(b.c) - known(a.c));
   if (!all.length) { $('#fameBody').innerHTML = '<p class="empty-note">Henüz kedi yok 🐾</p>'; return; }
   const bName = id => DB.binders.find(b => b.id === id)?.name || '';
-  const pod = (x, medal) => x ? `<button class="pod" data-cid="${x.c.id}"><span class="medal">${medal}</span><span class="pocket">${miniHTML(x.c)}</span><span class="pts">${x.t} ★</span></button>` : '<div></div>';
+  const pod = (x, medal) => x ? `<button class="pod" data-cid="${x.c.id}"><span class="medal">${medal}</span><span class="pocket">${miniHTML(x.c)}</span><span class="pts">${scoreTxt(x.c)}</span></button>` : '<div></div>';
   const champs = STATS.map(([k, lab]) => {
     const best = Math.max(...pool.map(c => c.stats[k] || 0));
     if (!best) return '';
@@ -2286,7 +2522,7 @@ function renderFame(){
     <div class="panel"><h3>Sıralama</h3>${all.map((x, i) => `<button class="rank" data-cid="${x.c.id}">
       <span class="n">${i + 1}</span>${thumbHTML(x.c)}
       <span class="who"><b>${esc(x.c.name || 'İsimsiz')}</b><span><i class="dot" style="background:${RCOLOR[x.c.rarity]}"></i>${LABEL[x.c.rarity]} · ${esc(bName(x.c.binderId))}</span></span>
-      <span class="pts">${x.t}/${MAX} ★</span></button>`).join('')}</div>
+      <span class="pts">${scoreTxt(x.c)}</span></button>`).join('')}</div>
     <div class="panel"><h3>Kategori şampiyonları</h3>${champs}</div>`;
 }
 $('#fameBtn').onclick = () => { renderFame(); show('#fame'); };
@@ -2332,7 +2568,9 @@ async function openMap(mode = 'browse', start = null, cb = null){
   setTimeout(() => map.invalidateSize(), 60);
   markerLayer.clearLayers();
   if (pickMarker) { pickMarker.remove(); pickMarker = null; }
+  fogLayer?.remove(); fogLayer = null;
   if (mode === 'browse') {
+    questEvent('map'); drawFog();
     const pts = [];
     DB.cards.filter(c => c.loc).forEach(c => {
       markerLayer.addLayer(L.marker([c.loc.lat, c.loc.lng], {icon:L.divIcon({className:'', html:pinHTML(c), iconSize:[54,54], iconAnchor:[27,27]})})
@@ -2340,7 +2578,10 @@ async function openMap(mode = 'browse', start = null, cb = null){
       pts.push([c.loc.lat, c.loc.lng]);
     });
     if (pts.length) setTimeout(() => map.fitBounds(pts, {padding:[50,50], maxZoom:15}), 80);
-    $('#mapHint').textContent = pts.length ? `${pts.length} kedi haritada · kediye dokun, kartı açılsın` : 'Henüz haritada kedi yok. Kedi eklerken "Haritada yeri"ni işaretle 📍';
+    const cells = exploredCells();
+    $('#mapHint').textContent = pts.length
+      ? `${pts.length} kedi haritada · 🧭 ${cells.size} bölge keşfedildi · İzmir keşfi: %${izmirPct(cells).toFixed(1)} · kediye dokun, kartı açılsın`
+      : 'Henüz haritada kedi yok. Kedi eklerken "Haritada yeri"ni işaretle, sis açılsın 📍';
   } else if (start) {
     map.setView([start.lat, start.lng], 16); setPick(start);
   }
@@ -2845,7 +3086,7 @@ async function cardPNG(c){
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
 async function shareCard(c){
-  notify('📸 Kart resmi hazırlanıyor…');
+  notify('📸 Kart resmi hazırlanıyor…'); questEvent('share', c);
   try {
     const blob = await cardPNG(c);
     const file = new File([blob], `maemae-${(c.name || 'kedi').toLocaleLowerCase('tr')}.png`, {type:'image/png'});
@@ -2923,50 +3164,11 @@ const sfx = (() => {
 })();
 $('#soundBtn').onclick = () => { DB.sound = !DB.sound; persist(); renderShelf(); if (DB.sound) sfx.meow(); };
 
-/* ---------- quiz ---------- */
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const quiz = {streak:0, cur:null, done:false};
-function quizPool(){ const seen = new Set(); return DB.cards.filter(c => !c.gift && c.name && !seen.has(c.name) && seen.add(c.name)); }
-function nextQuestion(){
-  const pool = quizPool();
-  $('#qScore').textContent = `🔥 Seri: ${quiz.streak} · En iyi: ${DB.quizBest} · Toplam doğru: ${DB.quizRight}`;
-  $('#qNext').classList.add('hidden');
-  if (pool.length < 4) {
-    $('#qPic').innerHTML = ''; $('#qOpts').innerHTML = '';
-    $('#qAsk').textContent = 'Bilmece için en az 4 isimli kedi lazım 🐾';
-    return;
-  }
-  let ans; do { ans = pool[Math.floor(Math.random() * pool.length)]; } while (ans === quiz.cur);
-  quiz.cur = ans; quiz.done = false;
-  $('#qPic').innerHTML = `<img class="hidden-cat ${ans.photo ? 'photo' : ''}" src="${artSrc(ans)}" alt="">`;
-  $('#qAsk').textContent = 'Bu hangi kedi?';
-  $('#qOpts').innerHTML = shuffle([ans, ...shuffle(pool.filter(c => c !== ans)).slice(0, 3)])
-    .map(c => `<button type="button" data-cid="${c.id}">${esc(c.name)}</button>`).join('');
-}
-$('#qOpts').onclick = e => {
-  const b = e.target.closest('button'); if (!b || quiz.done) return;
-  quiz.done = true;
-  $('#qPic img').classList.remove('hidden-cat');
-  const ok = b.dataset.cid === quiz.cur.id;
-  $(`#qOpts [data-cid="${quiz.cur.id}"]`).classList.add('right');
-  if (ok) {
-    quiz.streak++; DB.quizRight++; DB.quizBest = Math.max(DB.quizBest, quiz.streak);
-    if (quiz.streak >= 5) unlockSecret('sQuiz', '🧠 Üst üste 5 doğru! Kedi profesörü oldun');
-    $('#qAsk').textContent = `Doğru! Bu ${quiz.cur.name} 🎉`; sfx.sparkle(3);
-  } else {
-    b.classList.add('wrong'); quiz.streak = 0;
-    $('#qAsk').textContent = `Bu ${quiz.cur.name} 🙈`; sfx.boop();
-  }
-  $('#qScore').textContent = `🔥 Seri: ${quiz.streak} · En iyi: ${DB.quizBest} · Toplam doğru: ${DB.quizRight}`;
-  $('#qNext').classList.remove('hidden');
-  persist(); checkAwards();
-};
-$('#qNext').onclick = nextQuestion;
-$('#quizBtn').onclick = () => { quiz.streak = 0; quiz.cur = null; show('#quiz'); nextQuestion(); };
-$('#quizClose').onclick = () => hide('#quiz');
 
 /* ---------- cloud: shared collection & trading (Supabase) ---------- */
 let sb = null, me = null, myProfile = null, friends = [], friendLite = [], trades = [];
+let packs = [], huntsIn = [], huntsOut = [], v2 = false, surprisePending = false, huntHint = {};
 let syncing = false, syncAgain = false, pushT = null, nameT = null, friendData = null, tradeCache = {};
 const INBOX = 'inbox';
 const stable = v => v && typeof v === 'object'
@@ -3092,6 +3294,33 @@ async function loadSocial(){
   const tr = await sb.from('trades').select('*').order('created_at', {ascending:false}).limit(40);
   if (tr.error) throw tr.error;
   trades = tr.data;
+  // packs and hunts need the v2 database setup; until it is run they are simply empty
+  const [pk, hi, ho] = await Promise.all([
+    sb.from('packs').select('*').order('created_at', {ascending:false}).limit(20),
+    sb.rpc('my_hunts'),
+    sb.from('hunts').select('id,to_user,card_id,clues,radius,status,created_at').eq('from_user', me).order('created_at', {ascending:false}).limit(20)
+  ]);
+  v2 = !pk.error && !hi.error;
+  packs = pk.error ? [] : pk.data; huntsIn = hi.error ? [] : hi.data; huntsOut = ho.error ? [] : ho.data;
+  for (const x of packs) {
+    const key = 'p' + x.id + ':' + x.status;
+    if (DB.seenTrades.includes(key)) continue;
+    DB.seenTrades.push(key);
+    if (x.status === 'pending' && x.to_user === me) { notify(`🎁 ${esc(friendName(x.from_user))} sana sürpriz paket gönderdi!`, true); sfx.chime(); }
+    else if (x.status === 'opened' && x.from_user === me) notify(`🎁 ${esc(friendName(x.to_user))} paketini açtı!`, true);
+  }
+  for (const h of huntsIn) {
+    const key = 'h' + h.id + ':' + h.status;
+    if (DB.seenTrades.includes(key)) continue;
+    DB.seenTrades.push(key);
+    if (h.status === 'active') { notify(`🔎 ${esc(h.from_name)} senin için bir kedi sakladı! Takas sayfasına bak`, true); sfx.chime(); }
+  }
+  for (const h of huntsOut) {
+    const key = 'H' + h.id + ':' + h.status;
+    if (DB.seenTrades.includes(key)) continue;
+    DB.seenTrades.push(key);
+    if (h.status === 'found') notify(`🔎 ${esc(friendName(h.to_user))} sakladığın kediyi buldu! 🎉`, true);
+  }
   for (const t of trades) {
     const key = t.id + ':' + t.status;
     if (DB.seenTrades.includes(key)) continue;
@@ -3105,11 +3334,22 @@ async function loadSocial(){
 }
 function onArrived(list){
   DB.tradesDone += list.length; saveLocal(); checkAwards();
-  notify(`📬 Takastan ${list.length} yeni kart geldi!`, true);
-  if (!isOpen('#editor')) openViewer(list[0], {reveal:true});
+  if (surprisePending) {
+    surprisePending = false;
+    notify(`🎁 Paketten ${list.length} kart çıktı!`, true);
+    revealQueue = list.slice(1);
+    openViewer(list[0], {reveal:true, pack:true, build:true, onDone:packHint});
+  } else {
+    notify(`📬 Takastan ${list.length} yeni kart geldi!`, true);
+    if (!isOpen('#editor')) openViewer(list[0], {reveal:true, onDone:() => {
+      const n = list[0].notes?.at(-1);
+      if (n) setTimeout(() => notify(`💌 ${esc(n.from || 'Arkadaşın')}: “${esc(n.text)}”`, true), 1200);
+    }});
+  }
 }
 function renderTradeBadge(){
-  const n = trades.filter(t => t.status === 'pending' && t.to_user === me).length;
+  const n = trades.filter(t => t.status === 'pending' && t.to_user === me).length
+    + packs.filter(x => x.status === 'pending' && x.to_user === me).length + huntsIn.filter(h => h.status === 'active').length;
   $('#tradeCnt').textContent = n; $('#tradeCnt').classList.toggle('hidden', !n);
 }
 async function openTrades(){
@@ -3130,6 +3370,7 @@ async function renderTrades(){
                        : `${nm(friendName(t.from_user))} sana ${nm(t.offer_name)} kartını hediye ediyor`)
         : (t.want_card ? `Sen: ${nm(t.offer_name)} → ${nm(friendName(t.to_user))}: ${nm(t.want_name)} · cevap bekleniyor`
                        : `${nm(t.offer_name)} hediyen ${nm(friendName(t.to_user))} için bekliyor`)}</p>
+      ${t.note ? `<p class="t-note">💌 “${esc(t.note)}”</p>` : ''}
       <div class="row">${inc
         ? `<button class="btn" data-acc="${t.id}">${t.want_card ? '✓ Kabul et' : '💕 Teşekkürler, al!'}</button><button class="btn soft" data-dec="${t.id}">✕ Reddet</button>`
         : `<button class="btn soft small" data-cancel="${t.id}">↩️ Geri al</button>`}</div></div>`;
@@ -3140,10 +3381,11 @@ async function renderTrades(){
     <div class="panel"><h3>👫 Arkadaşlar</h3>
       <div class="my-code">Senin kodun: <b>${esc(myProfile?.code || '…')}</b><button class="btn soft small" id="shareCode">📤 Gönder</button></div>
       <div class="field" style="margin:12px 0 4px"><label for="myName">Adın <small>(arkadaşın böyle görecek)</small></label><input class="txt" id="myName" maxlength="12" value="${esc(myProfile?.name === 'Kedi sever' ? '' : DB.players[0])}" placeholder="Adını yaz"></div>
-      ${friends.map(f => `<div class="friend-row"><b>${esc(f.name)}</b><button class="btn small" data-friend="${f.id}">📚 Kütüphanesi</button></div>`).join('')
+      ${friends.map(f => `<div class="friend-row"><b>${esc(f.name)}</b><span class="row"><button class="btn small" data-friend="${f.id}">📚 Kütüphanesi</button><button class="btn soft small" data-pack="${f.id}">🎁 Sürpriz paket</button></span></div>`).join('')
         || '<p class="hint-txt" style="margin-top:8px">Henüz arkadaş yok. Kodunu arkadaşına gönder ya da onun kodunu yaz 👇</p>'}
       <div class="p-names" style="margin-top:10px"><input class="txt" id="friendCode" maxlength="6" placeholder="Arkadaşının kodu" autocapitalize="characters" autocomplete="off"><button class="btn" id="addFriend">Ekle</button></div>
     </div>
+    ${surpriseHTML()}${huntHTML()}
     <div class="panel"><h3>📥 Gelen teklifler</h3>${incoming.map(t => row(t, true)).join('') || '<p class="hint-txt">Şu an gelen teklif yok</p>'}</div>
     <div class="panel"><h3>📤 Gönderdiklerin</h3>${outgoing.map(t => row(t, false)).join('') || '<p class="hint-txt">Bekleyen teklifin yok. Bir kartını açıp "🔄 Takas et" de, ya da arkadaşının kütüphanesinden "🔄 Bunu iste" de!</p>'}</div>
     ${done.length ? `<div class="panel"><h3>🕘 Geçmiş</h3>${done.map(t => `<div class="hist">${ICON[t.status]} ${esc(t.from_user === me ? 'Sen' : friendName(t.from_user))}: ${esc(t.offer_name || '?')}${t.want_card ? ` ⇄ ${esc(t.want_name || '?')}` : ' 🎁'}</div>`).join('')}</div>` : ''}`;
@@ -3158,6 +3400,12 @@ $('#tradeBody').addEventListener('click', async e => {
     try { if (navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); notify('📋 Kod kopyalandı'); } } catch {}
     return;
   }
+  const pk = t.closest('[data-pack]'); if (pk) return sendPack(pk.dataset.pack);
+  const op = t.closest('[data-openpack]'); if (op) return openSurprise(op.dataset.openpack);
+  const cp = t.closest('[data-cancelpack]'); if (cp) { await sb.rpc('cancel_pack', {pack_id:cp.dataset.cancelpack}); notify('↩️ Paket geri alındı'); return refreshCloud(); }
+  if (t.closest('#newHunt')) return openHuntEditor();
+  const pg = t.closest('[data-ping]'); if (pg) return pingHunt(pg.dataset.ping);
+  const ch = t.closest('[data-cancelhunt]'); if (ch) { await sb.rpc('cancel_hunt', {hunt_id:ch.dataset.cancelhunt}); notify('↩️ Av iptal edildi'); return refreshCloud(); }
   if (t.closest('#addFriend')) {
     const code = $('#friendCode').value.trim(); if (!code) return;
     const {error} = await sb.rpc('add_friend', {friend_code:code});
@@ -3228,10 +3476,14 @@ $('#pkGrid').addEventListener('click', e => {
 const inPendingTrade = id => trades.some(t => t.status === 'pending' && (t.offer_card === id || t.want_card === id));
 async function sendTrade(to, offer, want){
   await refreshCloud();
-  const {error} = await sb.from('trades').insert({from_user:me, to_user:to, offer_card:offer.id, want_card:want?.id || null,
-    offer_name:offer.name || 'İsimsiz', want_name:want ? (want.name || 'İsimsiz') : null});
+  const note = prompt(want ? 'Teklifine küçük bir not eklemek ister misin? 💌 (boş bırakabilirsin)' : 'Hediyene bir not yaz 💌 (boş bırakabilirsin)');
+  if (note === null) return;
+  const row = {from_user:me, to_user:to, offer_card:offer.id, want_card:want?.id || null,
+    offer_name:offer.name || 'İsimsiz', want_name:want ? (want.name || 'İsimsiz') : null};
+  let {error} = await sb.from('trades').insert(note.trim() ? {...row, note:note.trim().slice(0, 200)} : row);
+  if (error && /note/.test(error.message)) ({error} = await sb.from('trades').insert(row));   // database not updated yet: send without the note
   if (error) return notify('😿 Teklif gönderilemedi: ' + esc(error.message));
-  notify(want ? '🔄 Takas teklifi gönderildi!' : '🎁 Hediye teklifi gönderildi!', true); sfx.sparkle(2);
+  notify(want ? '🔄 Takas teklifi gönderildi!' : '🎁 Hediye teklifi gönderildi!', true); sfx.sparkle(2); questEvent('trade');
   hide('#pickView'); closeViewer();
   await refreshCloud();
 }
@@ -3254,11 +3506,297 @@ $('#vAsk').onclick = () => {
   });
 };
 
+/* ---------- daily quests: three a day, the same for everyone on that day ---------- */
+const QUESTS = [
+  {id:'add1', t:'Bugün bir kedi ekle', n:1, on:e => e.type === 'add'},
+  {id:'add2', t:'Bugün 2 kedi ekle', n:2, on:e => e.type === 'add'},
+  {id:'add3', t:'Bugün 3 kedi ekle', n:3, on:e => e.type === 'add', hard:true},
+  {id:'photo', t:'Fotoğraflı bir kedi ekle 📷', n:1, on:e => e.type === 'add' && !!e.c.photo},
+  {id:'loc', t:'Haritada yeri işaretli bir kedi ekle 📍', n:1, on:e => e.type === 'add' && !!e.c.loc},
+  {id:'explore', t:'Yeni bir bölgede kedi bul 🧭', n:1, on:e => e.type === 'explore', hard:true},
+  {id:'comment', t:'Bir kediye yorum yaz ✍️', n:1, on:e => e.type === 'save' && !!e.c.comment},
+  {id:'stars8', t:'Bir kedinin en az 8 özelliğine yıldız ver ⭐', n:1, on:e => e.type === 'save' && known(e.c) >= 8},
+  {id:'cute5', t:'Sevimliliği 5 yıldız bir kedi ekle 💗', n:1, on:e => e.type === 'add' && e.c.stats.sev === 5},
+  {id:'naughty', t:'Yaramazlığı 4+ bir kedi bul 😼', n:1, on:e => e.type === 'add' && (e.c.stats.yar || 0) >= 4},
+  {id:'fluffy', t:'Tüylülüğü 4+ bir kedi bul ☁️', n:1, on:e => e.type === 'add' && (e.c.stats.tuy || 0) >= 4},
+  {id:'talky', t:'Konuşkan bir kedi bul (Konuşkanlık 4+) 💬', n:1, on:e => e.type === 'add' && (e.c.stats.kon || 0) >= 4},
+  {id:'boss', t:'Bir sokak patronu bul (Sokak patronluğu 4+) 👑', n:1, on:e => e.type === 'add' && (e.c.stats.pat || 0) >= 4, hard:true},
+  {id:'baby', t:'Bir yavru kedi ekle 🍼', n:1, on:e => e.type === 'add' && e.c.ageCat === 'baby', hard:true},
+  {id:'old', t:'Yaşlı bir kedi ekle 👵', n:1, on:e => e.type === 'add' && e.c.ageCat === 'old', hard:true},
+  {id:'female', t:'Bir dişi kedi ekle ♀', n:1, on:e => e.type === 'add' && e.c.gender === 'f'},
+  {id:'male', t:'Bir erkek kedi ekle ♂', n:1, on:e => e.type === 'add' && e.c.gender === 'm'},
+  {id:'seen', t:'Tanıdık bir kediyi tekrar gör (🐾 Yine gördük)', n:1, on:e => e.type === 'seen'},
+  {id:'seen2', t:'2 tanıdık kediyi tekrar gör 🐾', n:2, on:e => e.type === 'seen', hard:true},
+  {id:'known', t:'Tanıdık bir kedinin yeni kartını yap ♻️', n:1, on:e => e.type === 'add' && !!e.c.catId},
+  {id:'morning', t:"Sabah 10'dan önce kedi ekle ☀️", n:1, on:e => e.type === 'add' && new Date().getHours() < 10, hard:true},
+  {id:'evening', t:"Akşam 7'den sonra kedi ekle 🌙", n:1, on:e => e.type === 'add' && new Date().getHours() >= 19},
+  {id:'together', t:'Birlikte bir kedi bulun (Kim buldu: İkimiz) 💞', n:1, on:e => e.type === 'add' && String(e.c.by ?? 2) === '2'},
+  {id:'letter', t:L => `Adı "${L}" ile başlayan bir kedi ekle 🔤`, n:1, on:(e, L) => e.type === 'add' && (e.c.name || '').toLocaleUpperCase('tr').startsWith(L), hard:true},
+  {id:'bg', t:'Bir karta özel arka plan seç 🎨', n:1, on:e => e.type === 'save' && !!e.c.bg},
+  {id:'share', t:'Bir kartı paylaş 📤', n:1, on:e => e.type === 'share'},
+  {id:'pet', t:'Bir kediyi sev (karta basılı tut) 💗', n:1, on:e => e.type === 'pet'},
+  {id:'flip', t:'Kartları 10 kez çevir 🔄', n:10, on:e => e.type === 'flip'},
+  {id:'trade', t:'Arkadaşına takas, hediye ya da paket gönder 🎁', n:1, on:e => e.type === 'trade', hard:true},
+  {id:'sticker', t:"Bir binder'ı süsle (sticker ya da charm) ✨", n:1, on:e => e.type === 'binder'},
+  {id:'map', t:'Kedi haritasına bak 🗺️', n:1, on:e => e.type === 'map'},
+  {id:'rare', t:'Rare ya da daha iyi bir kart çıkar 💎', n:1, on:e => e.type === 'add' && RAR.indexOf(e.c.rarity) >= 2},
+  {id:'epic', t:'Epic ya da daha iyi bir kart çıkar 🔮', n:1, on:e => e.type === 'add' && RAR.indexOf(e.c.rarity) >= 3, hard:true},
+  {id:'fuse', t:'Kart birleştir 🧬', n:1, on:e => e.type === 'fuse', hard:true},
+  {id:'theme', t:'Uygulamanın arka plan rengini değiştir 🎨', n:1, on:e => e.type === 'theme'}
+];
+const QUEST = Object.fromEntries(QUESTS.map(q => [q.id, q]));
+const qText = (q, Q) => typeof q.t === 'function' ? q.t(Q.letter) : q.t;
+function dayQuests(){
+  const d = dayKey();
+  if (DB.quests?.day !== d) {
+    let h = 7; for (const ch of d) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
+    const take = arr => arr.splice(Math.floor(rnd() * arr.length), 1)[0].id;
+    const easy = QUESTS.filter(q => !q.hard), ids = [take(easy), take(easy)];
+    const rest = QUESTS.filter(q => !ids.includes(q.id) && q.hard);
+    ids.push(take(rest));
+    DB.quests = {day:d, ids, prog:{}, done:[], all:false, letter:'ABCDEFGHİKLMNOPRSTYZ'[Math.floor(rnd() * 20)], rerolled:false};
+  }
+  return DB.quests;
+}
+function questEvent(type, c){
+  if (!DB) return;
+  const Q = dayQuests(); let changed = false;
+  for (const id of Q.ids) {
+    const q = QUEST[id];
+    if (Q.done.includes(id) || !q?.on({type, c}, Q.letter)) continue;
+    Q.prog[id] = (Q.prog[id] || 0) + 1; changed = true;
+    if (Q.prog[id] >= q.n) { Q.done.push(id); DB.questsDone++; notify(`✅ Görev tamam: ${esc(qText(q, Q))}`, true); sfx.chime(); }
+  }
+  if (!changed) return;
+  if (!Q.all && Q.done.length === Q.ids.length) {
+    Q.all = true; DB.tokens.luck++;
+    setTimeout(() => { notify('🎉 Bugünün bütün görevleri tamam! Ödül: 🍀 1 Şans patisi', true); burst(30); }, 1400);
+  }
+  persist(); renderShelf(); if (isOpen('#questView')) renderQuests(); checkAwards();
+}
+function renderQuestBadge(){
+  const Q = dayQuests(), left = Q.ids.length - Q.done.length;
+  $('#questCnt').textContent = left; $('#questCnt').classList.toggle('hidden', !left);
+}
+function renderQuests(){
+  const Q = dayQuests(), tm = new Date(); tm.setHours(24, 0, 0, 0);
+  const mins = Math.round((tm - Date.now()) / 60000);
+  $('#questBody').innerHTML = `<div class="panel">
+      ${Q.ids.map(id => { const q = QUEST[id], pr = Math.min(Q.prog[id] || 0, q.n), done = Q.done.includes(id);
+        return `<div class="quest ${done ? 'done' : ''}"><span class="qi">${done ? '✅' : '⬜'}</span>
+          <span class="qt">${esc(qText(q, Q))}${q.n > 1 ? ` <small>(${pr}/${q.n})</small>` : ''}<span class="qbar"><i style="width:${pr / q.n * 100}%"></i></span></span>
+          ${!done && !Q.rerolled ? `<button class="icon-btn" data-reroll="${id}" title="Bu görevi değiştir" aria-label="Bu görevi değiştir">🔄</button>` : ''}</div>`; }).join('')}
+      <p class="hint-txt" style="margin-top:10px">${Q.all ? '🎉 Bugün hepsini bitirdiniz! Ödül alındı.' : 'Üçünü de bitirince: 🍀 1 Şans patisi'} · Yeni görevler ${Math.floor(mins / 60)} sa ${mins % 60} dk sonra · Günde bir görevi 🔄 ile değiştirebilirsin</p>
+    </div>
+    <div class="panel"><h3>📈 Görev karnesi</h3><p>Şimdiye kadar <b>${DB.questsDone}</b> görev tamamladınız.</p></div>`;
+}
+$('#questBtn').onclick = () => { renderQuests(); show('#questView'); };
+$('#qvClose').onclick = () => hide('#questView');
+$('#dailyWrap').addEventListener('click', e => {
+  if (e.target.closest('#recapBanner')) return openRecap(new Date().getFullYear());
+  if (e.target.closest('#dailyBtn')) { renderQuests(); show('#questView'); }
+});
+$('#questBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-reroll]'); if (!b) return;
+  const Q = dayQuests(), i = Q.ids.indexOf(b.dataset.reroll);
+  const pool = QUESTS.filter(q => !Q.ids.includes(q.id));
+  Q.ids[i] = pool[Math.floor(Math.random() * pool.length)].id; Q.rerolled = true;
+  persist(); renderQuests(); renderShelf();
+});
+
+/* ---------- map exploration: the city is under a fog; every cat you add clears its ~1 km square ---------- */
+const CELL = .01;
+const cellKey = l => `${Math.floor(l.lat / CELL)}:${Math.floor(l.lng / CELL)}`;
+function exploredCells(){ return new Set(DB.cards.filter(c => c.loc && !c.sample).map(c => cellKey(c.loc))); }
+const IZMIR = {s:38.30, n:38.55, w:26.95, e:27.30};
+function izmirPct(cells){
+  const all = Math.round((IZMIR.n - IZMIR.s) / CELL) * Math.round((IZMIR.e - IZMIR.w) / CELL);
+  let n = 0;
+  cells.forEach(k => { const [a, b] = k.split(':').map(Number), lat = (a + .5) * CELL, lng = (b + .5) * CELL;
+    if (lat > IZMIR.s && lat < IZMIR.n && lng > IZMIR.w && lng < IZMIR.e) n++; });
+  return n / all * 100;
+}
+let fogLayer = null;
+function drawFog(){
+  const sq = [...exploredCells()].map(k => { const [a, b] = k.split(':').map(Number), s = a * CELL, w = b * CELL;
+    return [[s, w], [s + CELL, w], [s + CELL, w + CELL], [s, w + CELL]]; });
+  fogLayer = L.layerGroup([
+    L.polygon([[[85, -180], [85, 180], [-85, 180], [-85, -180]], ...sq], {stroke:false, fillColor:'#2b2250', fillOpacity:.55, interactive:false}),
+    ...sq.map(q => L.polygon(q, {color:'#ff8fc0', weight:1.5, fill:false, interactive:false}))
+  ]).addTo(map);
+}
+
+/* ---------- shared album: every cat the two of you found together ---------- */
+const TOGETHER = {id:'__together', name:'💞 Birlikte bulduklarımız', color:'gold', charms:['💖', '🌷', '✨'], stickers:['💖', '🌸']};
+const togetherMine = () => DB.cards.filter(c => !c.sample && !c.gift && String(c.by ?? 2) === '2');
+const togetherCount = () => togetherMine().length + friendLite.filter(c => String(c.by ?? 2) === '2').length;
+const togetherPool = () => [...togetherMine().map(c => ({...c, binderId:TOGETHER.id})),
+  ...friendLite.filter(c => String(c.by ?? 2) === '2').map(() => ({binderId:TOGETHER.id, demo:'calico'}))];
+async function openTogether(){
+  let theirs = [];
+  if (sb && friends.length) theirs = ((await loadFriendCards(friends[0].id)) || []).filter(c => String(c.by ?? 2) === '2');
+  openBinder(TOGETHER, {cards:[...togetherMine(), ...theirs].map(c => ({...c, binderId:TOGETHER.id})), readonly:true});
+}
+
+/* ---------- surprise pack: three random cards in a closed pack ---------- */
+const inPack = id => packs.some(x => x.status === 'pending' && x.cards.includes(id));
+const inHunt = id => huntsOut.some(h => h.status === 'active' && h.card_id === id);
+const freeCards = () => DB.cards.filter(c => !c.sample && !c.gift && c.binderId !== '__together' && !inPendingTrade(c.id) && !inPack(c.id) && !inHunt(c.id));
+async function sendPack(fid){
+  if (!v2) return notify('🛠️ Bunun için Supabase kurulumunu bir kez güncellemen lazım');
+  await refreshCloud();
+  const pool = freeCards(); if (!pool.length) return notify('Gönderecek kartın yok 🐾');
+  const n = Math.min(3, pool.length);
+  const note = prompt(`${friendName(fid)} için rastgele ${n} kartından kapalı bir sürpriz paket hazırlanacak 🎁\nNe çıkacağını sen de bilmeyeceksin, kartlar paket açılınca ona geçer.\n\nPakete bir not yaz (boş bırakabilirsin):`);
+  if (note === null) return;
+  const {error} = await sb.from('packs').insert({from_user:me, to_user:fid, cards:shuffle(pool).slice(0, n).map(c => c.id), note:note.trim().slice(0, 200) || null});
+  if (error) return notify('😿 Paket gönderilemedi: ' + esc(error.message));
+  notify('🎁 Sürpriz paket yola çıktı!', true); sfx.sparkle(3); questEvent('trade');
+  refreshCloud();
+}
+async function openSurprise(id){
+  const {data, error} = await sb.rpc('open_pack', {pack_id:id});
+  if (error) return notify('😿 ' + esc(error.message));
+  if (data === 'failed') { notify('⚠️ Paketteki kartlardan biri artık yok 😿'); return refreshCloud(); }
+  surprisePending = true; hide('#tradeView');
+  await refreshCloud();
+}
+function surpriseHTML(){
+  if (!v2) return '';
+  const inc = packs.filter(x => x.status === 'pending' && x.to_user === me), out = packs.filter(x => x.status === 'pending' && x.from_user === me);
+  if (!inc.length && !out.length) return '';
+  return `<div class="panel"><h3>🎁 Sürpriz paketler</h3>
+    ${inc.map(x => `<div class="trow"><p><b>${esc(friendName(x.from_user))}</b> sana ${x.cards.length} kartlık kapalı bir paket gönderdi!</p>
+      ${x.note ? `<p class="t-note">💌 “${esc(x.note)}”</p>` : ''}<div class="row"><button class="btn" data-openpack="${x.id}">🎁 Paketi aç!</button></div></div>`).join('')}
+    ${out.map(x => `<div class="trow"><p>${x.cards.length} kartlık paketin <b>${esc(friendName(x.to_user))}</b> için bekliyor</p>
+      <div class="row"><button class="btn soft small" data-cancelpack="${x.id}">↩️ Geri al</button></div></div>`).join('')}</div>`;
+}
+
+/* ---------- cat hunt: hide a card at a real place, the friend walks there to win it ---------- */
+let hDraft = null;
+const hotCold = d => d < 300 ? '🔥 Çok sıcak!' : d < 800 ? '♨️ Sıcak' : d < 2000 ? '🌤️ Ilık' : d < 5000 ? '❄️ Soğuk' : '🧊 Buz gibi';
+const fmtDist = d => d < 1000 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1)} km`;
+function huntHTML(){
+  if (!v2 || !friends.length) return '';
+  const inc = huntsIn.filter(h => h.status === 'active'), out = huntsOut.filter(h => h.status === 'active');
+  return `<div class="panel"><h3>🔎 Kedi avı</h3>
+    ${inc.map(h => `<div class="trow"><p><b>${esc(h.from_name)}</b> senin için bir <b style="color:${RCOLOR[h.rarity] || '#999'}">${LABEL[h.rarity] || ''}</b> kart sakladı!</p>
+      <ol class="hunt-clues">${(h.clues || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      ${huntHint[h.id] ? `<div class="hunt-hint">${huntHint[h.id]}</div>` : ''}
+      <div class="row"><button class="btn" data-ping="${h.id}">📍 Sıcak mı soğuk mu?</button></div></div>`).join('')}
+    ${out.map(h => { const c = DB.cards.find(x => x.id === h.card_id);
+      return `<div class="trow"><p><b>${esc(c?.name || 'Bir kart')}</b> kartını <b>${esc(friendName(h.to_user))}</b> için sakladın, arıyor… 👀</p>
+        <div class="row"><button class="btn soft small" data-cancelhunt="${h.id}">↩️ Avı iptal et</button></div></div>`; }).join('')}
+    ${!inc.length && !out.length ? '<p class="hint-txt">Bir kartını gerçek bir yere saklayıp ipuçları yaz. Arkadaşın oraya gidince kart onun olur!</p>' : ''}
+    <div class="row" style="margin-top:8px"><button class="btn soft" id="newHunt">🔎 Kedi sakla</button></div></div>`;
+}
+function renderHuntEditor(){
+  $('#hPrize').innerHTML = hDraft.card ? `<div class="pocket" style="display:block">${miniHTML(hDraft.card)}</div>` : '';
+  $('#hLocState').textContent = hDraft.loc ? '📍 Yer seçildi ✓' : 'Henüz seçilmedi';
+  $('#hRadius').innerHTML = segHTML([['50', '50 m'], ['100', '100 m'], ['200', '200 m'], ['400', '400 m']], String(hDraft.radius));
+}
+function openHuntEditor(){
+  hDraft = {card:null, loc:null, radius:100};
+  ['#hC1', '#hC2', '#hC3'].forEach(id => $(id).value = '');
+  renderHuntEditor(); show('#huntEditor');
+}
+$('#hPickCard').onclick = () => {
+  $('#pickView').style.zIndex = 36;
+  openPicker('Hangi kartı saklayacaksın?', freeCards(), false, c => { hDraft.card = c; hide('#pickView'); $('#pickView').style.zIndex = ''; renderHuntEditor(); });
+};
+$('#hHere').onclick = () => navigator.geolocation?.getCurrentPosition(
+  p => { hDraft.loc = {lat:p.coords.latitude, lng:p.coords.longitude}; renderHuntEditor(); },
+  () => notify('Konum alınamadı 😿 Haritadan seçebilirsin'), {enableHighAccuracy:true, timeout:10000});
+$('#hMap').onclick = () => openMap('pick', hDraft.loc, ll => { hDraft.loc = ll; renderHuntEditor(); });
+$('#hRadius').onclick = e => { const b = e.target.closest('button'); if (b) { hDraft.radius = +b.dataset.v; renderHuntEditor(); } };
+$('#hCancel').onclick = () => hide('#huntEditor');
+$('#hSave').onclick = async () => {
+  const clues = ['#hC1', '#hC2', '#hC3'].map(id => $(id).value.trim()).filter(Boolean);
+  if (!hDraft.card) return notify('Önce ödül kartı seç 🃏');
+  if (!hDraft.loc) return notify('Kartı saklayacağın yeri seç 📍');
+  if (!clues.length) return notify('En az bir ipucu yaz ✍️');
+  await refreshCloud();
+  const {error} = await sb.from('hunts').insert({from_user:me, to_user:friends[0].id, card_id:hDraft.card.id,
+    lat:hDraft.loc.lat, lng:hDraft.loc.lng, radius:hDraft.radius, clues});
+  if (error) return notify('😿 Av başlatılamadı: ' + esc(error.message));
+  hide('#huntEditor'); notify(`🔎 Kedi saklandı! ${esc(friends[0].name)} aramaya başlayabilir`, true); sfx.sparkle(3); questEvent('trade');
+  refreshCloud();
+};
+function pingHunt(id){
+  if (!navigator.geolocation) return notify('Bu cihaz konum vermiyor 😿');
+  notify('📍 Bakıyorum…');
+  navigator.geolocation.getCurrentPosition(async p => {
+    const {data, error} = await sb.rpc('hunt_ping', {hunt_id:id, plat:p.coords.latitude, plng:p.coords.longitude});
+    if (error) return notify('😿 ' + esc(error.message));
+    if (data.status === 'found') {
+      DB.huntsWon++; saveLocal(); delete huntHint[id];
+      notify('🎉 BULDUN!! Kedi artık senin', true); sfx.chime(); hide('#tradeView');
+      return refreshCloud();
+    }
+    if (data.status !== 'active') { notify('Bu av artık bitti'); return refreshCloud(); }
+    huntHint[id] = `${hotCold(data.distance)} · ${fmtDist(data.distance)}`;
+    renderTrades();
+  }, () => notify('Konum alınamadı 😿 Konum iznini kontrol et'), {enableHighAccuracy:true, timeout:12000});
+}
+
+/* ---------- yearly recap, story style ---------- */
+const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+function yearIn(y){   // "2026'da", "2025'te"…
+  const ones = {1:'de',2:'de',3:'te',4:'te',5:'te',6:'da',7:'de',8:'de',9:'da'}, tens = {1:'da',2:'de',3:'da',4:'ta',5:'de',6:'ta',7:'te',8:'de',9:'da'};
+  const d = y % 10, t = Math.floor(y / 10) % 10;
+  return `${y}'${d ? ones[d] : t ? tens[t] : 'de'}`;
+}
+function recapSlides(y){
+  const cs = DB.cards.filter(c => !c.sample && c.createdAt && new Date(c.createdAt).getFullYear() === y);
+  if (!cs.length) return [{e:'🐾', big:'Henüz yok', t:`${yearIn(y)} eklenmiş kedi yok. Hadi ilk kediyi bulalım!`}];
+  const top = (arr, f) => arr.reduce((a, b) => f(b) > f(a) ? b : a);
+  const places = {}; cs.forEach(c => { if (c.place) places[c.place] = (places[c.place] || 0) + 1; });
+  const pl = Object.entries(places).sort((a, b) => b[1] - a[1])[0];
+  const fav = top(cs, c => score(c) * 10 + known(c) / 100), rare = top(cs, c => RAR.indexOf(c.rarity) * 10 + (c.shinyCat ? 5 : 0));
+  const met = top(cs, c => c.seenTotal || 0), months = MONTHS.map((_, i) => cs.filter(c => new Date(c.createdAt).getMonth() === i).length);
+  const bm = months.indexOf(Math.max(...months)), tog = cs.filter(c => String(c.by ?? 2) === '2').length;
+  const rain = cs.filter(c => ['rain', 'storm'].includes(c.weather?.k)).length;
+  const S = [
+    {e:'🐾', big:cs.length, t:`${yearIn(y)} ${cs.length} kedi bulduk!`},
+    pl && {e:'📍', big:pl[0], t:`En çok burada kedi bulduk · ${pl[1]} kedi`},
+    known(fav) && {e:'💖', big:fav.name || 'İsimsiz', t:`Yılın favorisi · ${scoreTxt(fav)}`, card:fav},
+    {e:'👑', big:`${cap(rare.rarity)}${rare.shinyCat ? ' 🌈' : ''}`, t:`Yılın en nadir kartı: ${rare.name || 'İsimsiz'}`, card:rare},
+    met.seenTotal && {e:'🐾', big:`${met.seenTotal} kez`, t:`${met.name || 'İsimsiz'} ile en çok buluştuk`},
+    {e:'📅', big:MONTHS[bm], t:`En kedili ay · ${months[bm]} kedi`, chart:months.map((v, i) => [v, MONTHS[i].slice(0, 3)])},
+    {e:'✨', big:'Nadirlikler', t:RAR.map(r => `${cap(r)} ${cs.filter(c => c.rarity === r).length}`).join(' · '),
+      chart:RAR.map(r => [cs.filter(c => c.rarity === r).length, cap(r).slice(0, 3), RCOLOR[r]])},
+    tog && {e:'💞', big:tog, t:'kediyi birlikte bulduk'},
+    rain && {e:'🌧️', big:rain, t:'kediyi yağmurda bile bulduk'},
+    {e:'🏅', big:`${Object.keys(DB.badges).length} rozet`, t:`${DB.tradesDone} takas · ${DB.questsDone} görev · ${exploredCells().size} keşfedilen bölge`},
+    {e:'💕', big:'İyi ki!', t:`${yearIn(y + 1)} daha çok kedi bulalım 🐾`}
+  ];
+  return S.filter(Boolean);
+}
+let rc = null;
+function showSlide(){
+  const sl = rc.slides[rc.i], D = 4200;
+  $('#rcBars').innerHTML = rc.slides.map((_, i) => `<i class="${i < rc.i ? 'done' : i === rc.i ? 'now' : ''}" style="--d:${D}ms"><b></b></i>`).join('');
+  const max = sl.chart ? Math.max(1, ...sl.chart.map(c => c[0])) : 1;
+  $('#rcSlide').innerHTML = `<div class="rc-e">${sl.e}</div><div class="rc-big">${esc(String(sl.big))}</div><div class="rc-t">${esc(sl.t)}</div>
+    ${sl.card ? `<div class="rc-card pocket" style="display:block">${miniHTML(sl.card)}</div>` : ''}
+    ${sl.chart ? `<div class="rc-chart">${sl.chart.map(([v, l, col]) => `<span style="height:${v / max * 100}%${col ? ';background:' + col : ''}"><em>${esc(l)}</em></span>`).join('')}</div>` : ''}`;
+  $('#rcSlide').classList.remove('rc-slide'); void $('#rcSlide').offsetWidth; $('#rcSlide').classList.add('rc-slide');
+  sfx.sparkle(1);
+  clearTimeout(rc.t); rc.t = setTimeout(nextSlide, D);
+}
+function nextSlide(){ if (!rc) return; if (rc.i >= rc.slides.length - 1) return closeRecap(); rc.i++; showSlide(); }
+function openRecap(y){ rc = {i:0, slides:recapSlides(y), t:0}; show('#recap'); showSlide(); }
+function closeRecap(){ if (rc) clearTimeout(rc.t); rc = null; hide('#recap'); }
+$('#recapBtn').onclick = () => openRecap(new Date().getFullYear());
+$('#rcClose').onclick = e => { e.stopPropagation(); closeRecap(); };
+$('#rcWrap').onclick = () => nextSlide();
+
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (fusing) return;
   if (isOpen('#pickView')) return hide('#pickView');
-  if (isOpen('#quiz')) return hide('#quiz');
+  for (const id of ['#huntEditor', '#themeView', '#questView', '#recap']) if (isOpen(id)) return id === '#recap' ? closeRecap() : hide(id);
   for (const id of ['#editor','#bEditor']) if (isOpen(id)) return hide(id);
   if (isOpen('#mapView') && $('#mapView').classList.contains('pick')) return hide('#mapView');
   if (isOpen('#viewer')) return closeViewer();
@@ -3292,7 +3830,7 @@ async function checkUpdate(){
   renderShelf();
   setTimeout(drawTextures, 60);   // not needed on the shelf, so it must not delay opening
   if (GIFT.enabled && !DB.giftOpened) setTimeout(showGiftIntro, 400);
-  checkNight();
+  applyTheme(); checkNight();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkNight(); checkUpdate(); } });
   cloudInit();
   checkUpdate();
