@@ -750,11 +750,10 @@ body.dark-page:not(.night){color:#f5edff}
 body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark-page .daily{color:var(--ink)}
 #thSw button{width:44px;height:44px;border-radius:14px}
 .th-custom{width:100%;height:52px;border:2px solid #f0e2ea;border-radius:14px;background:#fff;padding:4px;cursor:pointer}
-/* ---------- daily quests, hunts, packs, recap ---------- */
+/* ---------- daily quests, hunts, packs ---------- */
 .daily{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:min(100%,420px);margin:12px auto 0;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 3px 0 rgba(61,44,62,.1);font-weight:700;font-size:14px}
 .daily b{font-family:Grandstander;font-weight:800}
 .daily small{display:block;opacity:.6;margin-top:3px;font-weight:600}
-.recap-banner{background:linear-gradient(135deg,#ffe0ef,#e6dcff)}
 .quest{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #f0e2ea}
 .quest:last-of-type{border-bottom:0}
 .quest .qi{font-size:22px;width:30px;text-align:center;flex:none}
@@ -771,25 +770,6 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 #huntEditor{z-index:30}
 #huntEditor .txt+.txt{margin-top:8px}
 .friend-row .row{flex-wrap:nowrap}
-#recap{z-index:45;background:linear-gradient(160deg,#ff9ed2,#b58cff 55%,#7fc8ff);justify-content:center;padding:0}
-.recap-wrap{position:relative;width:min(100%,460px);min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:60px 24px 50px;cursor:pointer;user-select:none;-webkit-user-select:none}
-.rc-bars{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:4px}
-.rc-bars i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden}
-.rc-bars i b{display:block;height:100%;width:0;background:#fff}
-.rc-bars i.done b{width:100%}
-.rc-bars i.now b{animation:rcBar var(--d) linear forwards}
-@keyframes rcBar{to{width:100%}}
-.rc-close{position:absolute;top:30px;right:16px}
-.rc-slide{animation:rcIn .6s cubic-bezier(.2,1.3,.4,1)}
-@keyframes rcIn{from{opacity:0;transform:scale(.85) translateY(20px)}}
-.rc-e{font-size:64px;line-height:1}
-.rc-big{font-family:Grandstander;font-weight:900;font-size:clamp(34px,11vw,56px);line-height:1.05;margin:14px 0 8px;text-shadow:0 4px 18px rgba(80,20,90,.35)}
-.rc-t{font-weight:700;font-size:18px;opacity:.95}
-.rc-card{width:130px;margin:18px auto 0}
-.rc-chart{display:flex;align-items:flex-end;gap:5px;height:120px;margin:22px auto 18px;width:min(100%,320px)}
-.rc-chart span{flex:1;background:rgba(255,255,255,.85);border-radius:6px 6px 2px 2px;position:relative;min-height:3px}
-.rc-chart span em{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:700}
-.rc-tap{position:absolute;bottom:18px;font-size:12px;font-weight:700;opacity:.7}
 </style>
 </head>
 <body>
@@ -823,7 +803,6 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
     <button class="btn soft small" id="tradeBtn">🔄 Takas<span class="cnt hidden" id="tradeCnt"></span></button>
     <button class="btn soft small" id="fuseBtn">🧬 Birleştir</button>
     <button class="btn soft small" id="questBtn">📅 Görevler<span class="cnt hidden" id="questCnt"></span></button>
-    <button class="btn soft small" id="recapBtn">📊 Özet</button>
     <button class="btn soft small" id="themeBtn" aria-label="Arka plan rengi">🎨</button>
     <button class="btn soft small" id="soundBtn">🔊</button>
   </div>
@@ -946,16 +925,6 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
       <input class="txt" id="hC2" maxlength="90" placeholder="2. ipucu (isteğe bağlı)">
       <input class="txt" id="hC3" maxlength="90" placeholder="3. ipucu (isteğe bağlı)"></div>
     <div class="sheet-foot"><button class="btn soft" id="hCancel">Vazgeç</button><button class="btn grow" id="hSave">🔎 Avı başlat</button></div>
-  </div>
-</div>
-
-<!-- ===== YEARLY RECAP ===== -->
-<div class="overlay" id="recap">
-  <div class="recap-wrap" id="rcWrap">
-    <div class="rc-bars" id="rcBars"></div>
-    <button class="icon-btn rc-close" id="rcClose" aria-label="Kapat">✕</button>
-    <div class="rc-slide" id="rcSlide"></div>
-    <div class="rc-tap">dokun → devam</div>
   </div>
 </div>
 
@@ -1650,10 +1619,9 @@ function renderShelf(){
       <span class="glegend"><i class="dot g0"></i>${esc(DB.players[0])} ${by[0]} · <i class="dot g1"></i>${esc(DB.players[1])} ${by[1]} · <i class="dot g2"></i>İkimiz ${by[2]}</span>
     </div>`;
   $('#soundBtn').textContent = DB.sound ? '🔊' : '🔇';
-  const Q = dayQuests(), nd = Q.ids.find(id => !Q.done.includes(id)), now = new Date();
+  const Q = dayQuests(), nd = Q.ids.find(id => !Q.done.includes(id));
   $('#dailyWrap').innerHTML = `<button class="daily" id="dailyBtn">📅 Bugünün görevleri <b>${Q.done.length}/${Q.ids.length}</b>${Q.all ? ' · 🎉 hepsi tamam!' : ''}
-      <small>${nd ? 'Sıradaki: ' + esc(qText(QUEST[nd], Q)) : 'Yarın yeni görevler gelecek 🐾'}</small></button>`
-    + (now.getMonth() === 11 && now.getDate() >= 20 ? `<button class="daily recap-banner" id="recapBanner">📊 ${now.getFullYear()} özetiniz hazır! <small>Bu yıl neler yaptınız, birlikte bakın 💕</small></button>` : '');
+      <small>${nd ? 'Sıradaki: ' + esc(qText(QUEST[nd], Q)) : 'Yarın yeni görevler gelecek 🐾'}</small></button>`;
   renderQuestBadge();
   const next = REWARDS.find(r => !DB.claimed.includes(r.n));
   $('#nextRewardWrap').innerHTML = next ? `<button class="next-reward" id="nextReward">
@@ -3589,7 +3557,6 @@ function renderQuests(){
 $('#questBtn').onclick = () => { renderQuests(); show('#questView'); };
 $('#qvClose').onclick = () => hide('#questView');
 $('#dailyWrap').addEventListener('click', e => {
-  if (e.target.closest('#recapBanner')) return openRecap(new Date().getFullYear());
   if (e.target.closest('#dailyBtn')) { renderQuests(); show('#questView'); }
 });
 $('#questBody').addEventListener('click', e => {
@@ -3737,63 +3704,11 @@ function pingHunt(id){
   }, () => notify('Konum alınamadı 😿 Konum iznini kontrol et'), {enableHighAccuracy:true, timeout:12000});
 }
 
-/* ---------- yearly recap, story style ---------- */
-const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-function yearIn(y){   // "2026'da", "2025'te"…
-  const ones = {1:'de',2:'de',3:'te',4:'te',5:'te',6:'da',7:'de',8:'de',9:'da'}, tens = {1:'da',2:'de',3:'da',4:'ta',5:'de',6:'ta',7:'te',8:'de',9:'da'};
-  const d = y % 10, t = Math.floor(y / 10) % 10;
-  return `${y}'${d ? ones[d] : t ? tens[t] : 'de'}`;
-}
-function recapSlides(y){
-  const cs = DB.cards.filter(c => !c.sample && c.createdAt && new Date(c.createdAt).getFullYear() === y);
-  if (!cs.length) return [{e:'🐾', big:'Henüz yok', t:`${yearIn(y)} eklenmiş kedi yok. Hadi ilk kediyi bulalım!`}];
-  const top = (arr, f) => arr.reduce((a, b) => f(b) > f(a) ? b : a);
-  const places = {}; cs.forEach(c => { if (c.place) places[c.place] = (places[c.place] || 0) + 1; });
-  const pl = Object.entries(places).sort((a, b) => b[1] - a[1])[0];
-  const fav = top(cs, c => score(c) * 10 + known(c) / 100), rare = top(cs, c => RAR.indexOf(c.rarity) * 10 + (c.shinyCat ? 5 : 0));
-  const met = top(cs, c => c.seenTotal || 0), months = MONTHS.map((_, i) => cs.filter(c => new Date(c.createdAt).getMonth() === i).length);
-  const bm = months.indexOf(Math.max(...months)), tog = cs.filter(c => String(c.by ?? 2) === '2').length;
-  const rain = cs.filter(c => ['rain', 'storm'].includes(c.weather?.k)).length;
-  const S = [
-    {e:'🐾', big:cs.length, t:`${yearIn(y)} ${cs.length} kedi bulduk!`},
-    pl && {e:'📍', big:pl[0], t:`En çok burada kedi bulduk · ${pl[1]} kedi`},
-    known(fav) && {e:'💖', big:fav.name || 'İsimsiz', t:`Yılın favorisi · ${scoreTxt(fav)}`, card:fav},
-    {e:'👑', big:`${cap(rare.rarity)}${rare.shinyCat ? ' 🌈' : ''}`, t:`Yılın en nadir kartı: ${rare.name || 'İsimsiz'}`, card:rare},
-    met.seenTotal && {e:'🐾', big:`${met.seenTotal} kez`, t:`${met.name || 'İsimsiz'} ile en çok buluştuk`},
-    {e:'📅', big:MONTHS[bm], t:`En kedili ay · ${months[bm]} kedi`, chart:months.map((v, i) => [v, MONTHS[i].slice(0, 3)])},
-    {e:'✨', big:'Nadirlikler', t:RAR.map(r => `${cap(r)} ${cs.filter(c => c.rarity === r).length}`).join(' · '),
-      chart:RAR.map(r => [cs.filter(c => c.rarity === r).length, cap(r).slice(0, 3), RCOLOR[r]])},
-    tog && {e:'💞', big:tog, t:'kediyi birlikte bulduk'},
-    rain && {e:'🌧️', big:rain, t:'kediyi yağmurda bile bulduk'},
-    {e:'🏅', big:`${Object.keys(DB.badges).length} rozet`, t:`${DB.tradesDone} takas · ${DB.questsDone} görev · ${exploredCells().size} keşfedilen bölge`},
-    {e:'💕', big:'İyi ki!', t:`${yearIn(y + 1)} daha çok kedi bulalım 🐾`}
-  ];
-  return S.filter(Boolean);
-}
-let rc = null;
-function showSlide(){
-  const sl = rc.slides[rc.i], D = 4200;
-  $('#rcBars').innerHTML = rc.slides.map((_, i) => `<i class="${i < rc.i ? 'done' : i === rc.i ? 'now' : ''}" style="--d:${D}ms"><b></b></i>`).join('');
-  const max = sl.chart ? Math.max(1, ...sl.chart.map(c => c[0])) : 1;
-  $('#rcSlide').innerHTML = `<div class="rc-e">${sl.e}</div><div class="rc-big">${esc(String(sl.big))}</div><div class="rc-t">${esc(sl.t)}</div>
-    ${sl.card ? `<div class="rc-card pocket" style="display:block">${miniHTML(sl.card)}</div>` : ''}
-    ${sl.chart ? `<div class="rc-chart">${sl.chart.map(([v, l, col]) => `<span style="height:${v / max * 100}%${col ? ';background:' + col : ''}"><em>${esc(l)}</em></span>`).join('')}</div>` : ''}`;
-  $('#rcSlide').classList.remove('rc-slide'); void $('#rcSlide').offsetWidth; $('#rcSlide').classList.add('rc-slide');
-  sfx.sparkle(1);
-  clearTimeout(rc.t); rc.t = setTimeout(nextSlide, D);
-}
-function nextSlide(){ if (!rc) return; if (rc.i >= rc.slides.length - 1) return closeRecap(); rc.i++; showSlide(); }
-function openRecap(y){ rc = {i:0, slides:recapSlides(y), t:0}; show('#recap'); showSlide(); }
-function closeRecap(){ if (rc) clearTimeout(rc.t); rc = null; hide('#recap'); }
-$('#recapBtn').onclick = () => openRecap(new Date().getFullYear());
-$('#rcClose').onclick = e => { e.stopPropagation(); closeRecap(); };
-$('#rcWrap').onclick = () => nextSlide();
-
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (fusing) return;
   if (isOpen('#pickView')) return hide('#pickView');
-  for (const id of ['#huntEditor', '#themeView', '#questView', '#recap']) if (isOpen(id)) return id === '#recap' ? closeRecap() : hide(id);
+  for (const id of ['#huntEditor', '#themeView', '#questView']) if (isOpen(id)) return hide(id);
   for (const id of ['#editor','#bEditor']) if (isOpen(id)) return hide(id);
   if (isOpen('#mapView') && $('#mapView').classList.contains('pick')) return hide('#mapView');
   if (isOpen('#viewer')) return closeViewer();
