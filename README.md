@@ -10,7 +10,7 @@ Sokakta gördüğümüz kedileri fotoğraflayıp koleksiyon kartına dönüştü
 ## Neler var?
 
 - **Kartlar:** Common (gri) · Uncommon (soluk yeşil) · Rare (mavi) · Epic (mor, holo) · Mythic (metalik kırmızı, holo + parıltı) · Legendary (metalik altın, sedef + holo + parıltı). Her nadirliğin çerçeve rengi ve malzemesi farklı, kartın arka planı da seçilebiliyor. 3D döndürülüyor, arkasında 13 özellik için yıldız puanı, cinsiyet, yaş ve yorum var.
-- **Kart açma:** nadirlik zarla belirleniyor (Common %36 / Uncommon %27 / Rare %18 / Epic %11 / Mythic %6 / Legendary %2, `ODDS`; şanslı zar: `LUCK_ODDS`) ya da elle seçiliyor. Kart 3D bir paketin içinden (`setupPack`) gizemli "?" kartı olarak çıkıyor.
+- **Kart açma:** nadirlik zarla belirleniyor (Common %36 / Uncommon %27 / Rare %18 / Epic %11 / Mythic %6 / Legendary %2, `ODDS`; şanslı zar: `LUCK_ODDS`) ya da elle seçiliyor (yeni kartta Legendary elle seçilemez). Kart 3D bir paketin içinden (`setupPack`) gizemli "?" kartı olarak çıkıyor.
 - **Kütüphane:** rafta binder'lar, sallanan charm'lar, rozet sticker'ları. İçinde sayfa başına 9 kart.
 - **🧬 Birleştir:** aynı nadirlikten 5 kart birleşip bir üst nadirlikte 1 kart oluyor. Üstündeki kedi 5 kediden rastgele biri, katmanlar yeniden atılıyor, diğer kartlar siliniyor.
 - **🐾 Yine gördük:** aynı kediyi 5 farklı günde görünce kart bir üst nadirliğe çıkıyor.

@@ -2416,7 +2416,7 @@ function renderEditor(){
   if (t.luck) toks.push(['luck', `🍀 Şans patisi ×${t.luck}`]);
   if (t.mythic) toks.push(['mythic', `🌙 Mythic garantisi ×${t.mythic}`]);
   if (t.legend) toks.push(['legend', `👑 Legendary ×${t.legend}`]);
-  const rars = RAR.map(r => [r, LABEL[r][0] + LABEL[r].slice(1).toLowerCase()]);
+  const rars = RAR.filter(r => !isNew || r !== 'legendary').map(r => [r, LABEL[r][0] + LABEL[r].slice(1).toLowerCase()]);
   $('#eRarWrap').classList.toggle('hidden', draft.note != null);
   $('#eRar').innerHTML = segHTML(isNew ? [['', '🎲 Zar atsın'], ...rars] : rars, isNew ? draft._pick : draft.rarity);
   $('#eSave').textContent = isNew ? (draft._pick ? '✨ Kaydet ve kartı aç' : '🎲 Kaydet ve kartı aç') : 'Kaydet';
