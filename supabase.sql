@@ -350,9 +350,11 @@ end $$;
 -- yeni telefonda: eski hesabın her şeyini bu telefonun hesabına taşır
 create or replace function public.claim_account(code text) returns uuid
 language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
 declare old uuid; nw uuid := auth.uid(); oldcode text;
 begin
-  select user_id into old from public.recovery where hash = extensions.crypt(upper(code), hash);
+  -- "code" is both this function's argument and a column of profiles: the argument is always written claim_account.code
+  select r.user_id into old from public.recovery r where r.hash = extensions.crypt(upper(claim_account.code), r.hash);
   if old is null then raise exception 'Kurtarma kodu yanlış'; end if;
   if old = nw then return old; end if;
   update public.cards set owner = nw where owner = old;
@@ -368,8 +370,8 @@ begin
   update public.hunts set from_user = nw where from_user = old;
   update public.hunts set to_user = nw where to_user = old;
   delete from public.push_subs where user_id = old;
-  select p.code into oldcode from public.profiles p where p.id = old;   -- p.code: the argument is also called code
-  update public.profiles set code = upper(substr(md5(gen_random_uuid()::text), 1, 7)) where id = old;   -- frees the friend code
+  select p.code into oldcode from public.profiles p where p.id = old;
+  update public.profiles p set code = upper(substr(md5(gen_random_uuid()::text), 1, 7)) where p.id = old;   -- frees the friend code
   update public.profiles n set name = o.name, extra = o.extra, code = oldcode from public.profiles o where n.id = nw and o.id = old;
   delete from public.recovery where user_id = nw;
   update public.recovery set user_id = nw where user_id = old;
