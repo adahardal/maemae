@@ -698,20 +698,13 @@ body.night .next-reward,body.night .goal,body.night .anniv{color:var(--ink)}
 .mini :is(.x-pearl,.x-sweep,.x-rays,.x-stars,.x-sparkle){animation:none!important}
 .mini .x-sweep{display:none!important}
 .mini .card:is([data-r=mythic],[data-r=legendary]) .face{animation:none!important}
-/* ---------- every rarity gets a soft holo, a little more with each step; cards feel deep as they tilt ---------- */
+/* ---------- every rarity gets a soft holo, a little more with each step ---------- */
 .card[data-r=common]{--hx:.1}.card[data-r=uncommon]{--hx:.12}.card[data-r=rare]{--hx:.16}.card[data-r=epic]{--hx:.2}
 .card:is([data-r=common],[data-r=uncommon],[data-r=rare]) .x-rainbow:not(.art),
 .card[data-r=epic]:not([data-off~=frame]) .x-rainbow:not(.art){display:block;opacity:var(--hx)}
 .card:is([data-r=common],[data-r=uncommon],[data-r=rare]) .x-rainbow.art,
 .card[data-r=epic]:not([data-off~=art]) .x-rainbow.art{display:block;opacity:calc(var(--hx) * .8)}
 .card:is([data-r=rare],[data-r=epic]) .x-sparkle{display:block;opacity:.5}
-/* depth: the cat floats in front, the sky sits far behind, the frame and plate stay in the middle */
-.cat{translate:calc(var(--dx,0) * 2.6cqw) calc(var(--dy,0) * 1.8cqw)}
-.window .moon,.window .bigheart,.x-stars{translate:calc(var(--dx,0) * -1.6cqw) calc(var(--dy,0) * -1.2cqw)}
-.x-rays{translate:calc(var(--dx,0) * -2.4cqw) calc(var(--dy,0) * -1.6cqw)}
-.plate,.top{translate:calc(var(--dx,0) * .8cqw) calc(var(--dy,0) * .5cqw)}
-.window{box-shadow:inset 0 1.4cqw 3cqw rgba(0,0,0,.18),inset 0 -.6cqw 2cqw rgba(255,255,255,.25)}
-.card:is([data-r=mythic],[data-r=legendary]) .cat{translate:calc(var(--dx,0) * 4cqw) calc(var(--dy,0) * 2.8cqw);scale:1.04}
 /* top tiers: a rainbow light runs around the rim */
 .x-rim{position:absolute;inset:0;z-index:8;pointer-events:none;display:none;border-radius:inherit;padding:.9cqw;overflow:hidden;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
@@ -1812,8 +1805,7 @@ function apply(){
   vCard.style.setProperty('--ry', ey + 'deg');
   vCard.style.setProperty('--mx', clamp(50 + 70*Math.sin(ey*r), 0, 100) + '%');
   vCard.style.setProperty('--my', clamp(50 - 90*Math.sin(ex*r), 0, 100) + '%');
-  vCard.style.setProperty('--spin', (ex + ey) * 2 + 'deg');
-  vCard.style.setProperty('--dx', Math.sin(ey*r).toFixed(3)); vCard.style.setProperty('--dy', (-Math.sin(ex*r)).toFixed(3));   // -1…1, for the depth layers   // reflections run around the inner borders
+  vCard.style.setProperty('--spin', (ex + ey) * 2 + 'deg');   // reflections run around the inner borders
   const c = Math.cos(ey * r); vCard.dataset.side = c > .3 ? 'front' : c < -.3 ? 'back' : '';   // the face turned away is not painted while dragging
   if (!litRaf && flakes.length) litRaf = requestAnimationFrame(lightStep);
 }
