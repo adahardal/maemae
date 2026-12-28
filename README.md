@@ -12,6 +12,7 @@ Sokakta gördüğümüz kedileri fotoğraflayıp koleksiyon kartına dönüştü
 - **Kartlar:** Common (gri) · Uncommon (soluk yeşil) · Rare (mavi) · Epic (mor, holo) · Mythic (metalik kırmızı, holo + parıltı) · Legendary (metalik altın, sedef + holo + parıltı). Her nadirliğin çerçeve rengi ve malzemesi farklı, kartın arka planı da seçilebiliyor. 3D döndürülüyor, arkasında 13 özellik için yıldız puanı, cinsiyet, yaş ve yorum var.
 - **Kart açma:** nadirlik zarla belirleniyor (%60 / %25 / %12 / %3) ya da elle seçiliyor. Kart 3D bir paketin içinden (`setupPack`) gizemli "?" kartı olarak çıkıyor.
 - **Kütüphane:** rafta binder'lar, sallanan charm'lar, rozet sticker'ları. İçinde sayfa başına 9 kart.
+- **🧬 Birleştir:** aynı nadirlikten 5 kart birleşip bir üst nadirlikte 1 kart oluyor. Üstündeki kedi 5 kediden rastgele biri, katmanlar yeniden atılıyor, diğer kartlar siliniyor.
 - **🐾 Yine gördük:** aynı kediyi 5 farklı günde görünce kart bir üst nadirliğe çıkıyor.
 - **🗺️ Harita** (Leaflet + OpenStreetMap), **🏆 En iyiler**, **🏅 Ödüller** (rozetler, kedi sayısına göre ödül yolu, şans patisi), **❓ Bilmece**, **🔥 seri**, **🎂 yıl dönümleri**, **🎄 mevsim çerçeveleri**, **🔊 sesler**, **📤 kartı resim olarak paylaşma**.
 - **🔄 Takas:** arkadaş kodu ile eşleşme, birbirinin kütüphanesine bakma, takas ya da hediye teklifi, kabul/ret.

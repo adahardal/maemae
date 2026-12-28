@@ -192,42 +192,13 @@ button{font:inherit;color:inherit}
 .mystery.charging::after{animation:glowup 1.1s forwards}
 @keyframes jiggle{0%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}100%{transform:rotate(-2.5deg)}}
 @keyframes glowup{to{opacity:var(--gi);transform:scale(1.35)}}
-/* booster pack: a thin 3D box of foil (front, back, sides) with a strip that tears off the top; the "?" card waits inside */
-@property --tear{syntax:'<number>';inherits:true;initial-value:0}
+/* booster pack (WebGL canvas, see "booster pack" in JS) */
 #viewer.unpack{overflow:hidden}
 #viewer.unpack .v-btns,#viewer.unpack .v-hint{visibility:hidden}
-.pack{position:absolute;inset:0;z-index:9;cursor:pointer;transform-style:preserve-3d;touch-action:none;--cut:17cqw;--d:2.2cqw;animation:packIn .9s cubic-bezier(.2,1.1,.4,1),packSway 5s ease-in-out .9s infinite}
-@keyframes packIn{from{transform:translateY(120cqw) rotateY(-300deg) scale(.6)}to{transform:rotateY(0)}}
-@keyframes packSway{0%,100%{transform:rotateY(0) rotateX(0)}25%{transform:rotateY(-17deg) rotateX(4deg)}75%{transform:rotateY(17deg) rotateX(-3deg)}}
-.pack.open{animation:none;cursor:default}
-.pack.settle{transition:--tear .22s ease-out}
-.p-part{position:absolute;left:0;right:0;transform-style:preserve-3d;pointer-events:none}
-.p-body{top:var(--cut);bottom:0}
-.p-strip{top:0;height:var(--cut);transform-origin:100% 100%;transform:rotateZ(calc(var(--tear)*7deg)) rotateY(calc(var(--tear)*-16deg))}
-.p-f{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(var(--d));
-  background:linear-gradient(90deg,rgba(80,20,90,.38),rgba(255,255,255,.12) 9%,rgba(255,255,255,.5) 24%,rgba(255,255,255,0) 40%,rgba(90,30,110,.06) 60%,rgba(255,255,255,.28) 80%,rgba(80,20,90,.42)),
-    linear-gradient(160deg,rgba(255,120,185,.8),rgba(178,122,255,.72) 55%,rgba(98,172,255,.75)),var(--nacre,none) 0 0/220% 160%,#d79bea}
-.p-f.b{transform:rotateY(180deg) translateZ(var(--d))}
-.p-body .p-f{border-radius:0 0 1.6cqw 1.6cqw}
-.p-strip .p-f{border-radius:1.6cqw 1.6cqw 0 0}
-.p-side{position:absolute;top:0;bottom:0;left:50%;width:calc(var(--d)*2);margin-left:calc(var(--d)*-1);background:linear-gradient(#b06ad0,#7d62cf);transform:rotateY(90deg) translateZ(50cqw)}
-.p-side.l{transform:rotateY(-90deg) translateZ(50cqw)}
-.p-crimp{position:absolute;left:0;right:0;height:9cqw;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 .5cqw,rgba(90,30,120,.28) .9cqw 1.3cqw,rgba(255,255,255,.12) 1.8cqw)}
-.p-strip .p-crimp{top:0}.p-body .p-crimp{bottom:0}
-.p-strip .p-f::after{content:"";position:absolute;left:0;right:0;bottom:0;border-top:.5cqw dashed rgba(255,255,255,.75);height:1.6cqw;opacity:calc(1 - var(--tear))}
-.p-art{position:absolute;inset:0 0 9cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5cqw;color:#fff;font-family:Grandstander;font-weight:900;text-align:center}
-.p-art svg{width:42cqw;height:38cqw;color:var(--ink);filter:drop-shadow(0 1.4cqw 0 rgba(70,20,90,.28))}
-.p-art b{font-size:17cqw;line-height:.9;text-shadow:0 .9cqw 0 rgba(110,40,140,.45)}
-.p-art span{font-size:5cqw;font-weight:800;background:rgba(255,255,255,.92);color:#9a3fb0;border-radius:99px;padding:1.3cqw 4.5cqw}
-.p-foil{position:absolute;inset:0;background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.75) 49%,rgba(255,255,255,.2) 53%,transparent 60%) 0 0/300% 100%;animation:packGlint 5s ease-in-out .9s infinite}
-@keyframes packGlint{0%,100%{background-position:50% 0}25%{background-position:85% 0}75%{background-position:15% 0}}
-.p-light{position:absolute;left:0;right:0;top:calc(var(--cut) - 1.2cqw);height:2.4cqw;pointer-events:none;transform:translateZ(calc(var(--d) + .4cqw)) scaleX(var(--tear));transform-origin:0 50%;border-radius:50%;background:#fff;box-shadow:0 0 3cqw 1cqw var(--glow),0 0 9cqw 3cqw var(--glow);opacity:min(1,calc(var(--tear)*8))}
-.p-beam{position:absolute;left:-20cqw;right:-20cqw;bottom:calc(100% - var(--cut));height:120cqw;pointer-events:none;opacity:0;transform-origin:50% 100%;
-  background:conic-gradient(from -42deg at 50% 100%,transparent,var(--glow) 12deg,transparent 22deg,var(--glow) 34deg,#fff 42deg,var(--glow) 50deg,transparent 62deg,var(--glow) 72deg,transparent 84deg);
-  -webkit-mask-image:radial-gradient(100% 100% at 50% 100%,#000,transparent 80%);mask-image:radial-gradient(100% 100% at 50% 100%,#000,transparent 80%)}
-.p-card{position:absolute;inset:0;pointer-events:none;transform:translateY(4cqw) scale(.9)}
-.p-tip{position:absolute;left:0;right:0;bottom:-13cqw;text-align:center;color:#fff;font-family:Grandstander;font-weight:800;font-size:5.6cqw;pointer-events:none;text-shadow:0 .4cqw 1.4cqw rgba(60,20,70,.6)}
-.pack.open .p-tip{opacity:0;transition:opacity .2s}
+.pack3d{position:fixed;inset:0;width:100%;height:100%;z-index:9;touch-action:none;cursor:grab}
+.pack-tip{position:fixed;left:0;right:0;bottom:max(7vh,34px);z-index:10;text-align:center;color:#fff;font-family:Grandstander;font-weight:800;font-size:19px;pointer-events:none;text-shadow:0 1px 8px rgba(60,20,70,.6);transition:opacity .25s}
+.pack-tip small{display:block;font-family:Quicksand;font-weight:700;font-size:13px;opacity:.85;margin-top:3px}
+.pack-tip.out{opacity:0}
 .mystery.away{animation:away .24s ease-in forwards}
 @keyframes away{to{transform:rotateY(90deg) scale(1.08);opacity:0}}
 
@@ -395,9 +366,10 @@ button{font:inherit;color:inherit}
 .card[data-r=common] .name{color:#4a4f57}
 .card[data-r=uncommon] .name{color:#3d7a4f}
 .card[data-r=rare] .name{background:linear-gradient(90deg,#1f5fd0,#3aa6f4);-webkit-background-clip:text;background-clip:text;color:transparent}
-.card[data-r=epic] .name{background:linear-gradient(90deg,#6a22e0,#c05bff,#6a22e0);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;background-position:var(--mx) 0}
-.card[data-r=mythic] .name{background:linear-gradient(105deg,transparent 42%,#fff 50%,transparent 58%),linear-gradient(#fff 14%,#ffc2ca 42%,#c2142f 54%,#ff7f8f 64%,#fff 92%);background-size:300% 100%,100% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;background-position:var(--mx) 0,0 0;filter:drop-shadow(0 0 1cqw rgba(255,60,80,.9))}
-.card[data-r=legendary] .name{background:linear-gradient(105deg,transparent 42%,#fff 50%,transparent 58%),linear-gradient(#fffbe0 12%,#ffdf6b 42%,#b87408 54%,#ffce45 64%,#fff3b8 90%);background-size:300% 100%,100% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;background-position:var(--mx) 0,0 0;filter:drop-shadow(0 0 1cqw rgba(255,200,60,.9))}
+.card[data-r=epic] .name{background:linear-gradient(100deg,#5a1fc4 30%,#9a4bf5 50%,#5a1fc4 70%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;background-position:var(--mx) 0}
+/* names: light, even letters with one soft gleam that follows the tilt; a crisp shadow keeps them readable */
+.card[data-r=mythic] .name{background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%),linear-gradient(#fff 20%,#ffb9c6 95%);background-size:300% 100%,100% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;background-position:var(--mx) 0,0 0;filter:drop-shadow(0 .35cqw .25cqw rgba(0,0,0,.55))}
+.card[data-r=legendary] .name{background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%),linear-gradient(#fff4cf 20%,#f5c14e 95%);background-size:300% 100%,100% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;background-position:var(--mx) 0,0 0;filter:drop-shadow(0 .35cqw .25cqw rgba(0,0,0,.55))}
 .card[data-magic] .name{background:linear-gradient(90deg,#ff7cbf,#ffd36b,#86f5a4,#6ddcff,#c3a1ff,#ff7cbf);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 2.5s linear infinite}
 .card[data-r=mythic] .plate::before,.card[data-r=mythic] .plate::after,
 .card[data-r=legendary] .plate::before,.card[data-r=legendary] .plate::after{content:"✦";position:absolute;top:2cqw;color:#fff;font-size:4cqw}
@@ -669,6 +641,18 @@ body.night .next-reward,body.night .goal,body.night .anniv{color:var(--ink)}
 .t-arrow{font-size:26px}
 .trow p{font-size:14px;font-weight:600;margin:0 0 10px;text-align:center}
 .hist{font-size:13px;font-weight:600;padding:5px 0;opacity:.8}
+/* merging: 5 cards → 1 of the next rarity */
+.fuse-bar{width:min(94vw,470px);display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.fuse-bar .seg{justify-content:center}
+.fuse-bar .seg button small{opacity:.65}
+.fuse-bar p{margin:0;color:#fff;font-weight:700;font-size:14px;text-align:center}
+.fuse-bar .btn{align-self:center}
+.pocket.sel{box-shadow:0 0 0 3px #ff5f9e,0 4px 14px rgba(255,95,158,.45);transform:scale(.95)}
+.pocket.sel::before{content:"✓";position:absolute;right:-6px;top:-6px;z-index:3;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#ff5f9e;color:#fff;font-weight:900;font-size:14px}
+#fuseFx{position:fixed;inset:0;z-index:25;display:none;background:rgba(50,30,60,.8)}
+#fuseFx.show{display:block}
+#fuseFx .f-card{position:absolute;left:50%;top:46%;width:104px;height:146px;margin:-73px 0 0 -52px}
+#fuseFx .f-flash{position:absolute;left:50%;top:46%;width:60px;height:60px;margin:-30px;border-radius:50%;background:#fff;box-shadow:0 0 60px 30px var(--glow),0 0 140px 70px var(--glow);opacity:0}
 .pick-panel{width:min(94vw,470px);background:rgba(255,255,255,.78);border-radius:18px;padding:12px}
 </style>
 </head>
@@ -701,6 +685,7 @@ body.night .next-reward,body.night .goal,body.night .anniv{color:var(--ink)}
     <button class="btn soft small" id="awardsBtn">🏅 Ödüller</button>
     <button class="btn soft small" id="mapBtn">🗺️ Harita</button>
     <button class="btn soft small" id="tradeBtn">🔄 Takas<span class="cnt hidden" id="tradeCnt"></span></button>
+    <button class="btn soft small" id="fuseBtn">🧬 Birleştir</button>
     <button class="btn soft small" id="quizBtn">❓ Bilmece</button>
     <button class="btn soft small" id="soundBtn">🔊</button>
   </div>
@@ -783,6 +768,18 @@ body.night .next-reward,body.night .goal,body.night .anniv{color:var(--ink)}
   <div class="bv-head"><button class="icon-btn" id="pkClose" aria-label="Kapat">✕</button><h2 id="pkTitle"></h2><span style="width:44px"></span></div>
   <div class="pick-panel"><div class="grid" id="pkGrid"></div></div>
 </div>
+
+<!-- ===== MERGE ===== -->
+<div class="overlay" id="fuseView">
+  <div class="bv-head"><button class="icon-btn" id="fuseClose" aria-label="Kapat">✕</button><h2>🧬 Birleştir</h2><span style="width:44px"></span></div>
+  <div class="fuse-bar">
+    <div class="seg" id="fuseRar"></div>
+    <p id="fuseInfo"></p>
+    <button class="btn" id="fuseGo"></button>
+  </div>
+  <div class="pick-panel"><div class="grid" id="fuseGrid"></div></div>
+</div>
+<div id="fuseFx"></div>
 
 <!-- ===== QUIZ ===== -->
 <div class="overlay" id="quiz">
@@ -1565,6 +1562,7 @@ function syncViewerButtons(){
   $('#vAsk').classList.toggle('hidden', !ro);
 }
 function openViewer(c, opts = {}){
+  closePack();
   curCard = c; viewOpts = opts; rx = ry = tx = ty = 0;
   vScene.innerHTML = cardHTML(c) + (opts.reveal ? `<div class="mystery"><svg class="m-logo"><use href="#logo"/></svg><div class="q">?</div><div class="tap">dokun!</div></div>` : '');
   vCard = vScene.querySelector('.card');
@@ -1574,7 +1572,7 @@ function openViewer(c, opts = {}){
   litX = litY = 0; mountFlakes();
   vScene.classList.remove('zoomin'); void vScene.offsetWidth; vScene.classList.add('zoomin');
   $('#viewer').classList.remove('unpack');
-  if (opts.reveal) setupReveal(c, opts.onDone, opts.pack);
+  if (opts.reveal) setupReveal(c, opts.onDone, opts.pack || opts.build);
   if (opts.pack && !matchMedia('(prefers-reduced-motion:reduce)').matches) setupPack(c);
 }
 function rerenderViewer(){
@@ -1585,47 +1583,6 @@ function rerenderViewer(){
   vCard.classList.add('dragging'); apply();
   requestAnimationFrame(() => vCard?.classList.remove('dragging'));
   syncViewerButtons();
-}
-const packHTML = () => {
-  const box = (cls, front, back) => `<div class="p-part ${cls}"><div class="p-f b">${back}</div><div class="p-side l"></div><div class="p-side"></div><div class="p-f">${front}<div class="p-foil"></div></div></div>`;
-  const crimp = '<div class="p-crimp"></div>';
-  return `<div class="pack"><div class="p-beam"></div>
-    <div class="p-card"><div class="mystery"><svg class="m-logo"><use href="#logo"/></svg><div class="q">?</div></div></div>
-    ${box('p-body', `${crimp}<div class="p-art"><svg><use href="#logo"/></svg><b>maemae</b><span>1 kedi kartı</span></div>`, `${crimp}<div class="p-art"><svg><use href="#logo"/></svg></div>`)}
-    ${box('p-strip', crimp, crimp)}
-    <div class="p-light"></div><div class="p-tip">Yırtmak için kaydır ya da dokun ✂️</div></div>`;
-};
-// the booster pack sits over the "?" card: swipe (or tap) tears the strip, the card rises out, then the normal reveal takes over
-function setupPack(c){
-  const m = vScene.querySelector('.mystery');
-  m.style.visibility = 'hidden';
-  $('#viewer').classList.add('unpack');
-  vScene.insertAdjacentHTML('beforeend', packHTML());
-  const pk = vScene.querySelector('.pack'), part = s => pk.querySelector(s);
-  pk.style.setProperty('--glow', GLOW[c.rarity][0]);
-  let x0 = null, tear = 0, done = false;
-  const setTear = v => { tear = clamp(v, 0, 1); pk.style.setProperty('--tear', tear); };
-  const play = (el, frames, duration, easing = 'ease-out') => { el.animate(frames, {duration, easing, fill:'forwards'}); return wait(duration); };   // a timer, so it can never hang
-  async function open(){
-    if (done) return; done = true;
-    const from = getComputedStyle(pk).transform;
-    pk.classList.add('open', 'settle'); setTear(1); sfx.rip();
-    play(pk, [{transform:from}, {transform:'none'}], 320);
-    await wait(240);
-    const rank = RAR.indexOf(c.rarity);
-    play(part('.p-strip'), [{transform:'rotateZ(7deg) rotateY(-16deg)', opacity:1}, {transform:'translate3d(60cqw,-55cqw,40cqw) rotateZ(80deg) rotateX(220deg)', opacity:0}], 700, 'cubic-bezier(.2,.6,.5,1)');
-    part('.p-beam').animate([{opacity:0, transform:'scaleY(.3)'}, {opacity:.45 + rank * .1, transform:'scaleY(1)'}, {opacity:0, transform:'scaleY(1.1)'}], {duration:1700, easing:'ease-out', fill:'forwards'});
-    sfx.sparkle(1 + rank);
-    await wait(380);
-    play(part('.p-light'), [{opacity:1}, {opacity:0}], 350);
-    play(part('.p-body'), [{transform:'none', opacity:1}, {transform:'translateY(45cqw)', opacity:1, offset:.45}, {transform:'translateY(170cqw) rotateX(-35deg)', opacity:0}], 1250, 'ease-in-out');
-    await play(part('.p-card'), [{transform:'translateY(4cqw) scale(.9)'}, {transform:'translateY(-22cqw) scale(.9)', offset:.45}, {transform:'translateY(-14cqw) scale(1.04)', offset:.75}, {transform:'none'}], 1250, 'ease-in-out');
-    m.style.visibility = ''; pk.remove();
-  }
-  pk.onpointerdown = e => { if (done) return; x0 = e.clientX; pk.classList.remove('settle'); pk.setPointerCapture(e.pointerId); };
-  pk.onpointermove = e => { if (done || x0 == null) return; setTear(Math.abs(e.clientX - x0) / (vScene.offsetWidth * .7)); if (tear >= 1) open(); };
-  pk.onpointerup = () => { if (done || x0 == null) return; x0 = null; if (tear < .06 || tear > .4) open(); else { pk.classList.add('settle'); setTear(0); } };
-  pk.onpointercancel = () => { if (done) return; x0 = null; pk.classList.add('settle'); setTear(0); };
 }
 function setupReveal(c, onDone, build){
   const m = vScene.querySelector('.mystery');
@@ -1679,7 +1636,7 @@ function celebrate(r, text){
   sfx.sparkle(RAR.indexOf(r) + 1);
   if (r === 'mythic' || r === 'legendary') setTimeout(sfx.meow, 380);
 }
-function closeViewer(){ hide('#viewer'); vCard = null; flakes = []; }
+function closeViewer(){ closePack(); hide('#viewer'); vCard = null; flakes = []; }
 $('#vClose').onclick = closeViewer;
 $('#vEdit').onclick = () => openEditor(curCard);
 $('#vShare').onclick = () => shareCard(curCard);
@@ -1704,7 +1661,7 @@ function pet(){
   unlockSecret('sPet', '💗 Mırrr… Kediyi sevdin, çok mutlu oldu!');
 }
 $('#vFlip').onclick = flip;
-const isUI = t => t.closest('button,input,textarea,.mystery,.pack');
+const isUI = t => t.closest('button,input,textarea,.mystery');
 vScene.addEventListener('pointerdown', e => {
   if (isUI(e.target) || !vCard) return;
   drag = {x:e.clientX, y:e.clientY, rx, ry, t:Date.now(), moved:false};
@@ -1809,6 +1766,85 @@ async function seenAgain(c){
     notify(`🐾 ${c.seenTotal}. buluşmanız!`);
   }
   renderPage(); renderShelf(); checkAwards();
+}
+
+/* ---------- merge: 5 cards of one rarity → 1 card of the next ---------- */
+const FUSE_N = 5;
+let fuseR = 'common', fuseSel = [], fusing = false;
+const fuseCards = r => real().filter(c => c.rarity === r && !inPendingTrade(c.id));
+const cap = r => LABEL[r][0] + LABEL[r].slice(1).toLowerCase();
+function renderFuse(){
+  const list = fuseCards(fuseR), up = RAR[RAR.indexOf(fuseR) + 1], n = fuseSel.length;
+  $('#fuseRar').innerHTML = RAR.slice(0, -1).map(r => `<button type="button" data-v="${r}" class="${r === fuseR ? 'on' : ''}">${cap(r)} <small>${fuseCards(r).length}</small></button>`).join('');
+  $('#fuseInfo').textContent = list.length < FUSE_N
+    ? `${FUSE_N} ${cap(fuseR)} kart gerekiyor, sende ${list.length} tane var`
+    : `${FUSE_N} ${cap(fuseR)} seç → 1 ${cap(up)} kazan. Üstündeki kedi bu ${FUSE_N} kediden biri olur!`;
+  $('#fuseGo').textContent = n === FUSE_N ? `✨ Birleştir → ${cap(up)}` : `${n}/${FUSE_N} seçildi`;
+  $('#fuseGo').disabled = n !== FUSE_N;
+  $('#fuseGrid').innerHTML = list.map(c => `<button class="pocket ${fuseSel.includes(c.id) ? 'sel' : ''}" data-cid="${c.id}" aria-pressed="${fuseSel.includes(c.id)}">${miniHTML(c)}</button>`).join('')
+    || '<p class="hint-txt" style="grid-column:1/-1;text-align:center">Bu nadirlikte kart yok 🐾</p>';
+}
+$('#fuseBtn').onclick = () => {
+  fuseSel = [];
+  fuseR = RAR.slice(0, -1).find(r => fuseCards(r).length >= FUSE_N) || 'common';
+  renderFuse(); show('#fuseView');
+};
+$('#fuseClose').onclick = () => hide('#fuseView');
+$('#fuseRar').onclick = e => { const b = e.target.closest('button'); if (b) { fuseR = b.dataset.v; fuseSel = []; renderFuse(); } };
+$('#fuseGrid').onclick = e => {
+  const p = e.target.closest('.pocket'); if (!p) return;
+  const id = p.dataset.cid;
+  if (fuseSel.includes(id)) fuseSel = fuseSel.filter(x => x !== id);
+  else if (fuseSel.length < FUSE_N) fuseSel.push(id);
+  else return notify(`En fazla ${FUSE_N} kart seçebilirsin`);
+  renderFuse();
+};
+// the new card keeps one random cat (photo, story, place, first-meeting date) and rolls fresh layers
+function fuseCard(five){
+  const src = five[Math.floor(Math.random() * five.length)], c = structuredClone(src);
+  Object.assign(c, {id:uid(), serial:newSerial(), rarity:RAR[RAR.indexOf(src.rarity) + 1], seen:0});
+  delete c.fxOff; delete c.fx;
+  rollFx(c);
+  return c;
+}
+$('#fuseGo').onclick = async () => {
+  const five = fuseCards(fuseR).filter(c => fuseSel.includes(c.id));   // looked up again: a sync may have changed the list
+  if (fusing) return;
+  if (five.length !== FUSE_N) { fuseSel = five.map(c => c.id); return renderFuse(); }
+  const up = RAR[RAR.indexOf(fuseR) + 1];
+  if (!confirm(`Bu ${FUSE_N} kart birleşsin mi?\n\n${five.map(c => '• ' + (c.name || 'İsimsiz')).join('\n')}\n\n1 ${cap(up)} kart kazanacaksın, üstünde bu kedilerden biri olacak. Diğer 4 kart fotoğraflarıyla birlikte silinir, geri alınamaz.`)) return;
+  // confirm() can stay open for a while, so make sure all five are still here
+  if (!five.every(c => DB.cards.includes(c))) { fuseSel = []; notify('Kartlar değişti, tekrar seç 🐾'); return renderFuse(); }
+  fusing = true;
+  const c = fuseCard(five);
+  // saved before the animation, so closing the app halfway loses nothing
+  DB.cards = DB.cards.filter(x => !five.includes(x)); DB.cards.push(c);
+  DB.upgrades++;
+  if (!DB.rarities.includes(c.rarity)) DB.rarities.push(c.rarity);
+  fuseSel = []; persist();
+  await fuseAnim(five, c.rarity);
+  hide('#fuseView'); renderPage(); renderShelf();
+  openViewer(c, {reveal:true, build:true, onDone:checkAwards});
+  $('#fuseFx').classList.remove('show'); $('#fuseFx').innerHTML = '';
+  fusing = false;
+};
+// the five cards circle each other, spiral in and turn into light of the new rarity
+async function fuseAnim(five, r){
+  const fx = $('#fuseFx');
+  fx.style.setProperty('--glow', GLOW[r][0]);
+  fx.innerHTML = five.map(c => `<div class="f-card">${miniHTML(c)}</div>`).join('') + '<div class="f-flash"></div>';
+  fx.classList.add('show');
+  const R = Math.min(innerWidth * .34, 170), at = (a, d, s) => `rotate(${a}deg) translateY(${-d}px) rotate(${-a}deg) scale(${s})`;
+  fx.querySelectorAll('.f-card').forEach((el, i) => {
+    const a = i * 360 / FUSE_N;
+    el.animate([{transform:at(a, R * 2.4, .5), opacity:0}, {transform:at(a, R, .85), opacity:1, offset:.25}, {transform:at(a + 90, R, .85), opacity:1, offset:.5},
+      {transform:at(a + 430, R * .5, .6), opacity:1, offset:.85}, {transform:at(a + 620, 0, .1), opacity:0}], {duration:2300, easing:'ease-in-out', fill:'forwards'});
+  });
+  sfx.rumble(RAR.indexOf(r) + 2);
+  await wait(2050);
+  fx.querySelector('.f-flash').animate([{opacity:0, transform:'scale(.2)'}, {opacity:1, transform:'scale(1.6)'}, {opacity:1, transform:'scale(9)'}], {duration:480, easing:'ease-in', fill:'forwards'});
+  sfx.sparkle(RAR.indexOf(r) + 2);
+  await wait(470);
 }
 
 /* ---------- awards ---------- */
@@ -2233,14 +2269,353 @@ $('#mapPickOk').onclick = () => {
   hide('#mapView');
 };
 
+/* ---------- booster pack: a real 3D model in WebGL, no library ----------
+   Units: the card is 1 wide and 1.4 tall. The foil bag is one formula (pos) bent by the shader, so tearing really
+   deforms it. pack3D() returns false when WebGL is missing; then the plain "?" card is used. */
+const PACK_GLSL = `
+precision highp float;
+uniform mat3 uR; uniform vec3 uT; uniform vec4 uP; uniform float uS, uSide, uStrip, uTear, uDir, uMouth, uTime;
+const float YT = .53, D = 3.4;
+vec4 proj(vec3 p){ float w = 1. - p.z / D; return vec4(p.x * uP.x + uP.z * w, p.y * uP.y + uP.w * w, -p.z * .2 * w, w); }
+float jag(float x){ return .006 * sin(x * 91.) + .005 * sin(x * 47. + 1.) + .003 * sin(x * 173.); }
+vec3 pos(vec2 q){
+  float e = .64 - abs(q.y);                                              // distance to the crimped seal
+  float puff = pow(max(0., 1. - pow(abs(q.x * 2.), 2.8)), .62) * smoothstep(-.01, .34, e) * .105;
+  float nearSeal = smoothstep(0., .04, e) * (1. - smoothstep(.04, .3, e));
+  float body = smoothstep(0., .12, e) * smoothstep(.5, .4, abs(q.x));
+  float wr = nearSeal * .0065 * sin(q.x * 41. + 2.2 * sin(q.x * 9. + uSide)) * smoothstep(.5, .42, abs(q.x))
+           + body * (.0035 * sin(q.x * 13. + q.y * 8. + uSide * 2.) + .0028 * sin(q.x * 7. - q.y * 17. + 1.3));
+  float z = max(.0025, puff + wr);
+  if (e < 0.) z = .0025 + .0022 * sin(q.x * 270.);                       // pressed ridges
+  float s = uDir * q.x, xt = -.52 + uTear * 1.06, torn = smoothstep(0., .22, xt - s);
+  if (uStrip < .5) {
+    z += torn * uMouth * .075 * (1. - 4. * q.x * q.x) * smoothstep(YT - .42, YT, q.y);
+    return vec3(q, uSide * z);
+  }
+  vec3 p = vec3(q, uSide * z);
+  float d = xt - s;
+  if (d > 0.) {                                                          // the torn part curls up towards the viewer
+    float k = 5.2, a = min(d * k, 5.2), rest = d - a / k;
+    float ps = xt - sin(a) / k + p.z * sin(a) - rest * cos(a);
+    p = vec3(uDir * ps, q.y + d * .16, (1. - cos(a)) / k + p.z * cos(a) + rest * sin(a));
+  }
+  return p;
+}`;
+const PACK_VS = PACK_GLSL + `
+attribute vec2 aQ; varying vec2 vQ; varying vec3 vW;
+void main(){ vQ = aQ; vW = uR * (pos(aQ) * uS) + uT; gl_Position = proj(vW); }`;
+const PACK_FS = PACK_GLSL + `
+varying vec2 vQ; varying vec3 vW; uniform sampler2D uTex; uniform vec3 uGlow;
+float box(float v, float c, float w, float soft){ return smoothstep(w + soft, w, abs(v - c)); }
+void main(){
+  float cut = YT + jag(vQ.x);
+  if (uStrip > .5 ? vQ.y < cut : vQ.y > cut) discard;
+  if (abs(vQ.y) > .7 - .011 * abs(fract(vQ.x * 34.) * 2. - 1.)) discard;  // zigzag edge
+  vec2 h = vec2(.0016, 0.);
+  vec3 n = normalize(uR * cross(pos(vQ + h.xy) - pos(vQ - h.xy), pos(vQ + h.yx) - pos(vQ - h.yx))) * uSide;
+  vec3 v = normalize(vec3(0., 0., D) - vW);
+  float inner = step(dot(n, v), 0.); if (inner > .5) n = -n;
+  vec3 r = reflect(-v, n);
+  // a small photo studio: big window left, thin strip right, light ceiling, dark floor
+  float key = box(r.x, -.42, .16, .16) * smoothstep(-.5, .2, r.y), rim = box(r.x, .62, .035, .1), top = smoothstep(.45, .95, r.y);
+  float room = .42 + .34 * r.y + .22 * r.z;
+  vec2 t = vec2(uSide > 0. ? (vQ.x + .5) * .5 : .5 + (.5 - vQ.x) * .5, 1. - (vQ.y + .7) / 1.4);
+  vec3 ink = inner > .5 ? vec3(.8, .78, .86) : texture2D(uTex, t).rgb;
+  float f = pow(1. - max(0., dot(n, v)), 2.5), print = mix(1., .35, smoothstep(.5, .38, length(vQ * vec2(1.05, 1.) + vec2(0., .1))));  // calmer over the logo
+  vec3 pearl = vec3(.86, .74, .96) + vec3(.14, .16, .04) * cos(6.283 * (vec3(0., .5, .25) + r.x * .8 + r.y * .6 + vQ.y * .5));  // pink to sky blue
+  vec3 c = ink * (.38 + .95 * max(0., room)) + mix(vec3(1.), pearl, .55) * (key * print * .3 + rim * .45 + top * print * .22) + pearl * (f * .35 + .05);
+  if (inner > .5) c *= .55;
+  float s = uDir * vQ.x, xt = -.52 + uTear * 1.06, near = abs(vQ.y - cut);
+  // perforation with a glint running along it, until it is torn
+  float whole = step(xt, s);
+  c += whole * smoothstep(.0045, .002, near) * step(.45, fract(vQ.x * 38.)) * .35;
+  c += whole * smoothstep(.022, .0, near) * smoothstep(.13, 0., abs(vQ.x - (fract(uTime * .45) * 1.8 - .9))) * .9 * step(uTear, .01);
+  // light of the hidden rarity leaks out of the tear
+  c += uGlow * (1. - whole) * (exp(-near * 16.) * (inner > .5 ? 1.8 : .75)) * min(1., uTear * 5.);
+  gl_FragColor = vec4(min(c, 1.), 1.);
+}`;
+const QUAD_VS = PACK_GLSL + `
+attribute vec2 aQ; varying vec2 vQ; uniform vec2 uSize;
+void main(){ vQ = aQ; gl_Position = proj(uR * (vec3(aQ * uSize, 0.) * uS) + uT); }`;
+const CARD_FS = `
+precision highp float; varying vec2 vQ; uniform sampler2D uTex; uniform float uShine;
+void main(){
+  vec2 p = abs(vQ * vec2(1., 1.4)) - vec2(.45, .65); if (length(max(p, 0.)) > .05) discard;
+  vec3 c = texture2D(uTex, vec2(vQ.x + .5, .5 - vQ.y)).rgb;
+  c += smoothstep(.16, 0., abs(vQ.x + vQ.y * .5 - uShine)) * .35;
+  gl_FragColor = vec4(c, 1.);
+}`;
+const RAYS_FS = `
+precision highp float; varying vec2 vQ; uniform vec3 uGlow; uniform float uA, uTime;
+void main(){
+  vec2 p = vQ * 2.; float l = length(p), a = atan(p.x, p.y);
+  float rays = .5 + .3 * sin(a * 9. + uTime * .5) + .2 * sin(a * 17. - uTime * .8);
+  float g = pow(max(0., 1. - l), 2.) * (.55 + rays * .75);
+  vec3 c = min(mix(uGlow, vec3(1.), pow(max(0., 1. - l * 2.2), 2.)) * g * uA * 1.25, 1.);
+  gl_FragColor = vec4(c, max(c.r, max(c.g, c.b)));
+}`;
+const DOT_VS = PACK_GLSL + `
+attribute vec4 aP; attribute vec4 aC; varying vec4 vC; uniform float uPx;
+void main(){ vC = aC; gl_Position = proj(aP.xyz); gl_PointSize = aP.w * uPx / gl_Position.w; }`;
+const DOT_FS = `
+precision highp float; varying vec4 vC;
+void main(){ vec2 p = gl_PointCoord - .5; if (abs(p.x) + abs(p.y) > .5) discard; gl_FragColor = vC; }`;
+
+function packArt(){   // left half: front of the bag, right half: back
+  const w = 640, h = 896, cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h;
+  const x = cv.getContext('2d');
+  for (let i = 0; i < 2; i++) {
+    x.save(); x.translate(i * w, 0); x.beginPath(); x.rect(0, 0, w, h); x.clip();
+    x.fillStyle = grad(x, 0, 0, w, h, ['#ff86bd', '#c17bf0', '#6fa8ff']); x.fillRect(0, 0, w, h);
+    x.globalAlpha = .4; x.globalCompositeOperation = 'soft-light'; x.drawImage(TEX.nacre, 0, 0, w, h);
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    x.fillStyle = 'rgba(255,255,255,.2)';
+    for (let yy = 190; yy < h - 80; yy += 58) for (let xx = (yy / 58 | 0) % 2 ? 30 : 59; xx < w; xx += 58) { x.beginPath(); x.arc(xx, yy, 6, 0, 7); x.fill(); }
+    x.restore();
+  }
+  return cv;
+}
+async function packInk(cv){   // logo and words, once the font and the svg are ready
+  const x = cv.getContext('2d'), w = 640;
+  await document.fonts.load('900 118px Grandstander').catch(() => {});
+  const logo = await loadImg(svgURL(LOGO_SVG));
+  x.shadowColor = 'rgba(90,30,120,.5)'; x.shadowOffsetY = 9; x.shadowBlur = 10;
+  x.drawImage(logo, w/2 - 140, 262, 280, 252); x.drawImage(logo, w*1.5 - 105, 340, 210, 189);
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 118px Grandstander'; x.fillText('maemae', w/2, 622);
+  x.shadowColor = 'transparent';
+  x.beginPath(); x.roundRect(w/2 - 128, 664, 256, 58, 29); x.fill();
+  x.fillStyle = '#9a3fb0'; x.font = '800 33px Grandstander'; x.fillText('1 kedi kartı', w/2, 704);
+}
+async function mysteryArt(){   // same look as the "?" card that takes over at the end
+  const cv = document.createElement('canvas'); cv.width = 500; cv.height = 700;
+  const x = cv.getContext('2d');
+  const g = x.createLinearGradient(71, -33, 429, 733);   // the 155deg gradient of .mystery
+  g.addColorStop(0, '#ff9ed2'); g.addColorStop(.55, '#b58cff'); g.addColorStop(1, '#7fc8ff');
+  x.fillStyle = g; x.fillRect(0, 0, 500, 700);
+  x.fillStyle = 'rgba(255,255,255,.35)';
+  for (let yy = 22.5; yy < 700; yy += 45) for (let xx = 22.5; xx < 500; xx += 45) { x.beginPath(); x.arc(xx, yy, 5.5, 0, 7); x.fill(); }
+  x.beginPath(); x.rect(0, 0, 500, 700); x.roundRect(12, 12, 476, 676, 13); x.fill('evenodd');
+  await document.fonts.load('900 210px Grandstander').catch(() => {});
+  x.drawImage(await loadImg(svgURL(LOGO_SVG)), 200, 184, 100, 90);
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 210px Grandstander'; x.shadowColor = 'rgba(0,0,0,.12)'; x.shadowOffsetY = 7.5; x.fillText('?', 250, 427);
+  return cv;
+}
+
+let pack = null;
+function closePack(){ pack?.destroy(); pack = null; }
+function pack3D(c, done){
+  drawTextures();
+  const cv = document.createElement('canvas'); cv.className = 'pack3d';
+  const gl = cv.getContext('webgl', {alpha:true, antialias:true, premultipliedAlpha:true});
+  if (!gl) return false;
+  const prog = (vs, fs) => {
+    const p = gl.createProgram();
+    for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    }
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    const loc = {}; return {p, u:n => loc[n] ??= gl.getUniformLocation(p, n), a:n => gl.getAttribLocation(p, n)};
+  };
+  let P;
+  try { P = {bag:prog(PACK_VS, PACK_FS), card:prog(QUAD_VS, CARD_FS), rays:prog(QUAD_VS, RAYS_FS), dot:prog(DOT_VS, DOT_FS)}; }
+  catch (e) { console.warn('pack', e); return false; }
+
+  const mesh = (x0, x1, y0, y1, nx, ny) => {
+    const v = [], ix = [];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) v.push(x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); }
+    const vb = gl.createBuffer(), ib = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+    return {vb, ib, n:ix.length};
+  };
+  const M = {body:mesh(-.5, .5, -.7, .548, 72, 90), strip:mesh(-.5, .5, .512, .7, 110, 16), quad:mesh(-.5, .5, -.5, .5, 1, 1)};
+  const tex = src => {
+    const t = gl.createTexture(), up = s => {
+      gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s);
+      for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    };
+    up(src); return {t, up};
+  };
+  const art = packArt(), bagTex = tex(art), cardTex = tex(art), dotBuf = gl.createBuffer();
+  const ready = Promise.all([packInk(art).then(() => alive && bagTex.up(art)), mysteryArt().then(m => alive && cardTex.up(m))]).catch(() => {});
+
+  const hex = GLOW[c.rarity][0], glow = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), rank = RAR.indexOf(c.rarity);
+  const S = {t:0, phase:'in', rx:0, ry:0, vx:0, vy:0, tear:0, want:0, dir:1, auto:false, shake:0, b:0, crackle:0};
+  const bits = [];
+  const tip = document.createElement('div'); tip.className = 'pack-tip'; tip.innerHTML = '✂️ Üstünü kaydırarak yırt<small>paketi çevirmek için sürükle</small>';
+  let alive = true, raf = 0, last = 0;
+
+  const ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const back = t => { t = clamp(t, 0, 1) - 1; return 1 + 2.4 * t * t * t + 1.4 * t * t; };
+  const span = (a, b) => clamp((S.b - a) / (b - a), 0, 1);
+  const rot = (x, y, z) => {
+    const [cx, sx, cy, sy, cz, sz] = [x, y, z].flatMap(a => [Math.cos(a), Math.sin(a)]);
+    return [cy*cz, sx*sy*cz + cx*sz, -cx*sy*cz + sx*sz, -cy*sz, -sx*sy*sz + cx*cz, cx*sy*sz + sx*cz, sy, -sx*cy, cx*cy];
+  };
+  const foil = [[1, .6, .82], [.8, .62, 1], [.62, .8, 1], [1, 1, 1]];
+  function spray(n, x, y, power, light){
+    for (let i = 0; i < n && bits.length < 260; i++) {
+      const a = Math.random() * 6.28, v = power * (.3 + Math.random());
+      bits.push({x, y, z:.12, vx:Math.cos(a) * v, vy:Math.sin(a) * v + power * .8, vz:Math.random() * power, life:1, fade:.6 + Math.random() * .8,
+        size:(light ? .012 : .02) * (.5 + Math.random()), c:light && Math.random() < .7 ? glow : foil[Math.random() * 4 | 0], light});
+    }
+  }
+  function burstOpen(){
+    S.phase = 'open'; S.b = 0; tip.classList.add('out');
+    sfx.rip(.3, .24); sfx.sparkle(2 + rank); navigator.vibrate?.([18, 40, 30]);
+    spray(46 + rank * 16, 0, .5, 1.5 + rank * .14, true); spray(26, S.dir * .4, .56, 1.1, false);
+  }
+  // moves everything forward by dt seconds; kept apart from drawing
+  function step(dt){
+    S.t += dt; S.shake *= Math.exp(-dt * (S.phase === 'open' ? 16 : 9));   // trembles only while tearing
+    if (S.phase === 'in' && S.t > .95) S.phase = 'idle';
+    if (S.phase !== 'open') {
+      if (S.auto) S.want = Math.min(1, S.want + dt * 1.5);
+      const before = S.tear;
+      S.tear += (S.want - S.tear) * Math.min(1, dt * 26);
+      const moved = S.tear - before;
+      S.shake += moved * .3;
+      S.crackle += moved;
+      if (S.crackle > .045) {   // foil gives way in small snaps
+        S.crackle = 0; sfx.rip(.07, .15); navigator.vibrate?.(7);
+        spray(5, S.dir * (-.52 + S.tear * 1.06), .54, .75, false); spray(2, S.dir * (-.52 + S.tear * 1.06), .54, .6, true);
+      }
+      if (S.tear > .94) burstOpen();
+      if (!hold) {   // spin freely, then settle facing the viewer
+        S.ry += S.vy * dt; S.rx += S.vx * dt;
+        const drag = Math.exp(-dt * 2.6); S.vy *= drag; S.vx *= drag;
+        const home = S.tear > .01 ? 0 : Math.round(S.ry / (Math.PI * 2)) * Math.PI * 2, pull = S.tear > .01 ? 9 : 3.2 * (Math.abs(S.vy) < 2.5 ? 1 : 0);
+        if (S.tear > .01) S.ry -= Math.round(S.ry / (Math.PI * 2)) * Math.PI * 2;
+        S.ry += (home - S.ry) * Math.min(1, dt * pull); S.rx -= S.rx * Math.min(1, dt * 4);
+      }
+    } else {
+      S.b += dt;
+      if (S.b > 2.05) finish();
+    }
+    for (let i = bits.length; i--;) {
+      const p = bits[i]; p.life -= dt * p.fade; if (p.life <= 0) { bits.splice(i, 1); continue; }
+      const slow = Math.exp(-dt * 1.8); p.vx *= slow; p.vz *= slow; p.vy = p.vy * slow - dt * (p.light ? .9 : 2.6);
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.min(1.6, p.z + p.vz * dt);
+    }
+  }
+  function draw(){
+    const s = Math.min(2, devicePixelRatio || 1), W = Math.round(cv.clientWidth * s), H = Math.round(cv.clientHeight * s);
+    if (!W || !H) return;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const a = cv.getBoundingClientRect(), r = vScene.getBoundingClientRect(), u = r.width * s;
+    const view = [2 * u / W, 2 * u / H, 2 * (r.left + r.width / 2 - a.left) * s / W - 1, 1 - 2 * (r.top + r.height / 2 - a.top) * s / H];
+    gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const use = (p, m, R, T, size) => {
+      gl.useProgram(p.p); gl.uniformMatrix3fv(p.u('uR'), false, R); gl.uniform3fv(p.u('uT'), T); gl.uniform4fv(p.u('uP'), view);
+      gl.uniform1f(p.u('uS'), size); gl.uniform1f(p.u('uTime'), S.t); gl.uniform3fv(p.u('uGlow'), glow);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+      const l = p.a('aQ'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+    };
+    const open = S.phase === 'open', idle = S.phase === 'in' ? 0 : Math.max(0, 1 - S.tear * 6);
+    const inn = S.phase === 'in' ? back(S.t / .95) : 1, wob = Math.sin(S.t * 71) * S.shake;
+    // the bag: arrives spinning, sways, finally drops away and tumbles once the card is out
+    const fall = Math.pow(span(.7, 1.75), 2), squeeze = open ? Math.sin(span(0, .35) * Math.PI) * .05 : 0;
+    const bagR = rot(S.rx + idle * .07 * Math.sin(S.t * .9) + fall * 1.1 - S.tear * .1, S.ry + idle * .3 * Math.sin(S.t * 1.15) + (1 - inn) * -8, wob + fall * .35);
+    const bagT = [0, (1 - inn) * -2.4 - .3 * ease(span(.2, .75)) - fall * 3.2, 0], bagS = .55 * (inn < 1 ? inn : 1) + .45 + squeeze;
+    // light behind the bag, then out of its mouth
+    const lit = open ? Math.sin(Math.min(1, S.b / 1.9) * Math.PI) : S.tear * .55;
+    if (lit > .01) {
+      gl.depthMask(false); gl.disable(gl.DEPTH_TEST);
+      use(P.rays, M.quad, rot(0, 0, 0), [0, .45, -.25], 1);
+      gl.uniform2f(P.rays.u('uSize'), 3.4, 3.4); gl.uniform1f(P.rays.u('uA'), lit * (.65 + rank * .1));
+      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+      gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
+    }
+    // the card: hidden inside, jumps out, turns once and lands exactly where the "?" card is
+    const up = ease(span(.2, .75)), land = ease(span(1.05, 1.75));
+    const cardR = open ? rot(0, (1 - land) * span(.75, 1.05) * -.5 + 0, 0) : bagR, cardT = open ? [0, -.03 + up * .5 - land * .47, land * (1 - land) * .9] : bagT;
+    use(P.card, M.quad, cardR, cardT, open ? .88 + land * .12 : .88 * bagS);
+    gl.uniform2f(P.card.u('uSize'), 1, 1.4); gl.uniform1f(P.card.u('uShine'), open ? S.b * 1.7 - 1.6 : -2);
+    gl.bindTexture(gl.TEXTURE_2D, cardTex.t); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    // foil: back and front of the bag, then the strip (which flies off on its own)
+    const fly = open ? S.b : 0, sR = open ? rot(-fly * 5, S.dir * fly * 3, -S.dir * fly * 4) : bagR;
+    const sT = open ? [S.dir * fly * 1.5, fly * 1.9 - fly * fly * 2.2, fly * .9] : bagT;
+    for (const strip of [0, 1]) {
+      if (strip && fly > 1.5) continue;
+      const m = strip ? M.strip : M.body;
+      use(P.bag, m, strip ? sR : bagR, strip ? sT : bagT, bagS);
+      gl.uniform1f(P.bag.u('uStrip'), strip); gl.uniform1f(P.bag.u('uTear'), open ? 1 : S.tear); gl.uniform1f(P.bag.u('uDir'), S.dir);
+      gl.uniform1f(P.bag.u('uMouth'), open ? 1 : Math.min(1, S.tear * 1.2));
+      gl.bindTexture(gl.TEXTURE_2D, bagTex.t);
+      for (const side of [-1, 1]) { gl.uniform1f(P.bag.u('uSide'), side); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); }
+    }
+    if (bits.length) {
+      const d = new Float32Array(bits.flatMap(p => { const k = Math.min(1, p.life * 2); return [p.x, p.y, p.z, p.size, p.c[0] * k, p.c[1] * k, p.c[2] * k, k]; }));
+      gl.useProgram(P.dot.p); gl.uniform4fv(P.dot.u('uP'), view); gl.uniform1f(P.dot.u('uPx'), u * 1.6);
+      gl.bindBuffer(gl.ARRAY_BUFFER, dotBuf); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW);
+      const p = P.dot.a('aP'), q = P.dot.a('aC');
+      gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 4, gl.FLOAT, false, 32, 0);
+      gl.enableVertexAttribArray(q); gl.vertexAttribPointer(q, 4, gl.FLOAT, false, 32, 16);
+      gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, bits.length); gl.depthMask(true);
+      gl.disableVertexAttribArray(p); gl.disableVertexAttribArray(q);
+    }
+  }
+  function frame(now){
+    if (!alive) return;
+    step(Math.min(.034, (now - (last || now)) / 1000)); last = now;
+    if (alive) { draw(); raf = requestAnimationFrame(frame); }
+  }
+  function destroy(){
+    if (!alive) return; alive = false;
+    cancelAnimationFrame(raf); tip.remove(); cv.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  function finish(){ if (!alive) return; destroy(); pack = null; done(); }
+
+  // fingers: along the top edge = tear, anywhere else = turn the bag, a tap = tear by itself
+  let hold = null;
+  cv.onpointerdown = e => {
+    if (S.phase === 'open' || S.auto || hold) return;
+    const r = vScene.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height;
+    const top = y > -.12 && y < .27 && Math.cos(S.ry) > .5;
+    if (top && S.tear < .02) S.dir = x > .1 ? -1 : 1;
+    hold = {id:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, at:e.timeStamp, top, w:r.width, from:S.want, moved:false};
+    S.vx = S.vy = 0; cv.setPointerCapture(e.pointerId);
+  };
+  cv.onpointermove = e => {
+    if (!hold || e.pointerId !== hold.id || S.phase === 'open') return;
+    const dx = e.clientX - hold.x, dy = e.clientY - hold.y, dt = Math.max(8, e.timeStamp - (hold.last || hold.at)) / 1000;
+    if (Math.hypot(e.clientX - hold.x0, e.clientY - hold.y0) > 7) hold.moved = true;
+    if (hold.top) S.want = clamp(Math.max(S.want, hold.from + S.dir * (e.clientX - hold.x0) / (hold.w * .85)), 0, 1);   // foil never heals
+    else { S.ry += dx * .011; S.rx = clamp(S.rx + dy * .007, -.9, .9); S.vy = clamp(dx * .011 / dt, -14, 14); S.vx = 0; }
+    Object.assign(hold, {x:e.clientX, y:e.clientY, last:e.timeStamp});
+  };
+  cv.onpointerup = cv.onpointercancel = e => {
+    if (!hold || e.pointerId !== hold.id) return;
+    if (e.type === 'pointerup' && !hold.moved || S.want > .8) { S.auto = true; S.vy = 0; }
+    hold = null;
+  };
+  cv.addEventListener('webglcontextlost', () => finish());
+  $('#viewer').append(cv, tip);
+  raf = requestAnimationFrame(frame);
+  pack = {S, step, draw, destroy, ready, cv};
+  return true;
+}
+// the pack covers the "?" card; when it is open the normal reveal takes over
+function setupPack(c){
+  const m = vScene.querySelector('.mystery');
+  vScene.classList.remove('zoomin');
+  m.style.visibility = 'hidden'; $('#viewer').classList.add('unpack');
+  const show = () => { m.style.visibility = ''; };
+  if (!pack3D(c, show)) { show(); $('#viewer').classList.remove('unpack'); }
+}
+
 /* ---------- share card as image ---------- */
 const CV = {
   common:   {frame:['#dde1e7','#cbd0d8','#b7bdc8'], win:'#eceef2', art:['#f1f2f5'], plate:['#ffffff'], name:['#4a4f57'], meta:'#8a9099', brand:'#5f6570', badge:['#9aa0a8'], holo:0},
   uncommon: {frame:['#dcf4e0','#c6e8cd','#a9d8b4'], win:'#f2fbf3', art:['#e7f5ea'], plate:['#ffffff'], name:['#3d7a4f'], meta:'#6a9a77', brand:'#3f7a52', badge:['#6fbf86'], holo:0},
   rare:     {frame:['#6db7ff','#2f6fe0'], win:'#e6f3ff', art:['#a8d6ff','#e8f4ff'], plate:['#ffffff'], name:['#1f5fd0','#3aa6f4'], meta:'#3f78c8', brand:'#ffffff', badge:['#1f5fd0','#4fa8ff'], holo:0, clouds:true},
-  epic:     {frame:['#d3b0ff','#a56bf5','#7d3fe0'], win:'#f4ebff', art:['#6a3fd6','#a77cff'], plate:['#ffffff'], name:['#6a22e0','#c05bff'], meta:'#7a45c8', brand:'#5a22b0', badge:['#6a22e0','#b06bff'], holo:.55, blend:'hard-light', flat:['#cdb0f7','#a985ea','#8860d6'], flatName:'#6a22e0', art2:.3, artBlend:'screen'},
-  mythic:   {frame:['#5e0013','#b80f2e','#ff5f78','#ffe3e7','#e8304e','#8a0a22','#3d000c','#a80d2a','#ff7389','#ffffff','#e02a49','#7a0319','#3d000c','#c21633','#ffb3be','#c21633','#5e0013'], win:'#ffdfe3', art:['#3a0510','#22030a'], core:['#a5152f','#5c0a1b'], plate:['#1c0006','#5a0a18'], name:['#ffffff','#ffc2ca','#c2142f','#ff7f8f','#ffffff'], meta:'#ffd3d8', brand:'#fff3e0', badge:['#8a0018','#ff2d4a','#ffb36b'], holo:0, metal:'#ffffff', edge:['#f1e6f2','#f3d3e6','#dccdf2','#ffffff','#d3e6f4','#e2f2ea','#f1e6f2'], flat:['#c42c4b','#96152f','#660a1f'], flatName:'#ffdfe3', moon:true, glow:'rgba(255,40,70,.9)'},
-  legendary:{frame:['#8a5200','#f2b632','#fffbe0','#ffd95e','#b87408','#6e3f00','#e8a820','#fff3b0','#f5c23c','#8f5600','#f0b52e','#fff8d0','#dc9a18','#6e3f00','#ffcf4a','#fffdf0','#d99a1a','#8a5200'], win:'#fff3c4', art:['#e2b04a','#b9801f'], plate:['#2e1a00','#5e3a00'], name:['#fffbe0','#ffdf6b','#b87408','#ffce45','#fff3b8'], meta:'#ffeab0', brand:'#4a2f00', badge:['#8a5d00','#ffe48a','#fffbe0','#8a5d00'], holo:0, metal:'#fff6c8', edge:['#b9801f','#dba632','#f3cf6a','#fffbe6','#f6d677','#dfaa35','#b9801f'], brush:true, flat:['#f6d987','#dfb04a','#bd8828'], flatName:'#ffdf8a', core:['#fff3cb','#f3cf74'], glow:'rgba(255,200,60,.9)', badgeInk:'#4a2f00'}
+  epic:     {frame:['#d3b0ff','#a56bf5','#7d3fe0'], win:'#f4ebff', art:['#6a3fd6','#a77cff'], plate:['#ffffff'], name:['#5a1fc4','#9a4bf5','#5a1fc4'], meta:'#7a45c8', brand:'#5a22b0', badge:['#6a22e0','#b06bff'], holo:.55, blend:'hard-light', flat:['#cdb0f7','#a985ea','#8860d6'], flatName:'#6a22e0', art2:.3, artBlend:'screen'},
+  mythic:   {frame:['#5e0013','#b80f2e','#ff5f78','#ffe3e7','#e8304e','#8a0a22','#3d000c','#a80d2a','#ff7389','#ffffff','#e02a49','#7a0319','#3d000c','#c21633','#ffb3be','#c21633','#5e0013'], win:'#ffdfe3', art:['#3a0510','#22030a'], core:['#a5152f','#5c0a1b'], plate:['#1c0006','#5a0a18'], name:['#ffffff','#ffb9c6'], meta:'#ffd3d8', brand:'#fff3e0', badge:['#8a0018','#ff2d4a','#ffb36b'], holo:0, metal:'#ffffff', edge:['#f1e6f2','#f3d3e6','#dccdf2','#ffffff','#d3e6f4','#e2f2ea','#f1e6f2'], flat:['#c42c4b','#96152f','#660a1f'], flatName:'#ffdfe3', moon:true, glow:'rgba(255,40,70,.9)'},
+  legendary:{frame:['#8a5200','#f2b632','#fffbe0','#ffd95e','#b87408','#6e3f00','#e8a820','#fff3b0','#f5c23c','#8f5600','#f0b52e','#fff8d0','#dc9a18','#6e3f00','#ffcf4a','#fffdf0','#d99a1a','#8a5200'], win:'#fff3c4', art:['#e2b04a','#b9801f'], plate:['#2e1a00','#5e3a00'], name:['#fff4cf','#f5c14e'], meta:'#ffeab0', brand:'#4a2f00', badge:['#8a5d00','#ffe48a','#fffbe0','#8a5d00'], holo:0, metal:'#fff6c8', edge:['#b9801f','#dba632','#f3cf6a','#fffbe6','#f6d677','#dfaa35','#b9801f'], brush:true, flat:['#f6d987','#dfb04a','#bd8828'], flatName:'#ffdf8a', core:['#fff3cb','#f3cf74'], glow:'rgba(255,200,60,.9)', badgeInk:'#4a2f00'}
 };
 function grad(x, x0, y0, x1, y1, stops){
   if (stops.length === 1) return stops[0];
@@ -2424,12 +2799,12 @@ const sfx = (() => {
     chime(){ [880, 1109, 1319, 1760].forEach((f, i) => tone(f, i * .09, .5, 'triangle', .12)); },
     boop(){ tone(260, 0, .2, 'square', .05); tone(190, .12, .3, 'square', .05); },
     rumble(rank = 0){ for (let i = 0; i < 6 + rank * 3; i++) tone(320 + i * 35, i * .07, .09, 'triangle', .04); },
-    rip(){   // tearing foil: a short burst of crackling noise
+    rip(len = .38, vol = .22){   // tearing foil: a short burst of crackling noise
       const a = ctx(); if (!a) return;
-      const n = a.sampleRate * .38 | 0, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+      const n = a.sampleRate * len | 0, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .25 ? 1 : .35) * Math.sin(Math.PI * i / n);
       const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
-      s.buffer = b; f.type = 'highpass'; f.frequency.value = 1800; g.gain.value = .22;
+      s.buffer = b; f.type = 'highpass'; f.frequency.value = 1800; g.gain.value = vol;
       s.connect(f).connect(g).connect(a.destination); s.start();
     },
     purr(){
@@ -2587,6 +2962,7 @@ async function pullMine(){
   const arrived = [];
   for (const [id, sc] of server) {
     const i = DB.cards.findIndex(c => c.id === id);
+    if (i < 0 && S.cards[id]) continue;   // deleted here a moment ago, the next push removes it there too
     if (i < 0) { DB.cards.push(sc); S.cards[id] = hcard(sc); if (sc.binderId === INBOX) arrived.push(sc); }
     else if (hcard(DB.cards[i]) === S.cards[id] && hcard(sc) !== S.cards[id]) { DB.cards[i] = sc; S.cards[id] = hcard(sc); }
   }
@@ -2786,12 +3162,13 @@ $('#vAsk').onclick = () => {
 
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  if (fusing) return;
   if (isOpen('#pickView')) return hide('#pickView');
   if (isOpen('#quiz')) return hide('#quiz');
   for (const id of ['#editor','#bEditor']) if (isOpen(id)) return hide(id);
   if (isOpen('#mapView') && $('#mapView').classList.contains('pick')) return hide('#mapView');
   if (isOpen('#viewer')) return closeViewer();
-  for (const id of ['#mapView','#fame','#awards','#tradeView']) if (isOpen(id)) return hide(id);
+  for (const id of ['#mapView','#fame','#awards','#tradeView','#fuseView']) if (isOpen(id)) return hide(id);
   if (isOpen('#binderView')) return closeBinder();
   if (isOpen('#friendView')) hide('#friendView');
 });
