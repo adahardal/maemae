@@ -748,6 +748,7 @@ body.night .next-reward,body.night .goal,body.night .anniv{color:var(--ink)}
 body[data-theme]:not(.night){background:var(--page-bg)}
 body.dark-page:not(.night){color:#f5edff}
 body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark-page .daily{color:var(--ink)}
+:is(body.dark-page,body.night) :is(.card,.sheet,.panel,.pocket,.binder-tile,.note){color:var(--ink)}
 #thSw button{width:44px;height:44px;border-radius:14px}
 .th-custom{width:100%;height:52px;border:2px solid #f0e2ea;border-radius:14px;background:#fff;padding:4px;cursor:pointer}
 /* ---------- daily quests, hunts, packs ---------- */
@@ -1597,7 +1598,6 @@ function nextNote(){
 function renderShelf(){
   const per = innerWidth < 560 ? 2 : 3;
   const tiles = DB.binders.map(b => `<button class="binder-tile" data-bid="${b.id}">${charmsHTML(b)}${coverHTML(b)}</button>`);
-  if (togetherCount()) tiles.push(`<button class="binder-tile" data-bid="${TOGETHER.id}">${charmsHTML(TOGETHER)}${coverHTML(TOGETHER, togetherPool())}</button>`);
   tiles.push(`<button class="binder-tile" id="newBinder"><div class="add-tile"><div><b>+</b>Yeni binder</div></div></button>`);
   let html = '';
   for (let i = 0; i < tiles.length; i += per) {
@@ -1632,7 +1632,6 @@ function renderShelf(){
 $('#shelf').addEventListener('click', e => {
   const t = e.target.closest('.binder-tile'); if (!t) return;
   if (t.id === 'newBinder') return openBinderEditor(null);
-  if (t.dataset.bid === TOGETHER.id) { t.classList.add('shake'); return setTimeout(() => { t.classList.remove('shake'); openTogether(); }, 420); }
   const b = DB.binders.find(x => x.id === t.dataset.bid);
   t.classList.add('shake');
   setTimeout(() => { t.classList.remove('shake'); openBinder(b); }, 420);
@@ -3591,22 +3590,10 @@ function drawFog(){
   $('#mapFog').textContent = DB.fog ? '🌫️ Sis: açık' : '🌫️ Sis: kapalı';
 }
 
-/* ---------- shared album: every cat the two of you found together ---------- */
-const TOGETHER = {id:'__together', name:'💞 Birlikte bulduklarımız', color:'gold', charms:['💖', '🌷', '✨'], stickers:['💖', '🌸']};
-const togetherMine = () => DB.cards.filter(c => !c.sample && !c.gift && String(c.by ?? 2) === '2');
-const togetherCount = () => togetherMine().length + friendLite.filter(c => String(c.by ?? 2) === '2').length;
-const togetherPool = () => [...togetherMine().map(c => ({...c, binderId:TOGETHER.id})),
-  ...friendLite.filter(c => String(c.by ?? 2) === '2').map(() => ({binderId:TOGETHER.id, demo:'calico'}))];
-async function openTogether(){
-  let theirs = [];
-  if (sb && friends.length) theirs = ((await loadFriendCards(friends[0].id)) || []).filter(c => String(c.by ?? 2) === '2');
-  openBinder(TOGETHER, {cards:[...togetherMine(), ...theirs].map(c => ({...c, binderId:TOGETHER.id})), readonly:true});
-}
-
 /* ---------- surprise pack: three random cards in a closed pack ---------- */
 const inPack = id => packs.some(x => x.status === 'pending' && x.cards.includes(id));
 const inHunt = id => huntsOut.some(h => h.status === 'active' && h.card_id === id);
-const freeCards = () => DB.cards.filter(c => !c.sample && !c.gift && c.binderId !== '__together' && !inPendingTrade(c.id) && !inPack(c.id) && !inHunt(c.id));
+const freeCards = () => DB.cards.filter(c => !c.sample && !c.gift && !inPendingTrade(c.id) && !inPack(c.id) && !inHunt(c.id));
 async function sendPack(fid){
   if (!v2) return notify('🛠️ Bunun için Supabase kurulumunu bir kez güncellemen lazım');
   await refreshCloud();
