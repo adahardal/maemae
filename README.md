@@ -9,8 +9,8 @@ Sokakta gördüğümüz kedileri fotoğraflayıp koleksiyon kartına dönüştü
 
 ## Neler var?
 
-- **Kartlar:** Common (gri) · Uncommon (soluk yeşil) · Rare (mavi) · Epic (mor, holo) · Mythic (metalik kırmızı, holo + parıltı) · Legendary (metalik altın, sedef + holo + parıltı). Her nadirliğin çerçeve şekli farklı, kartın arka planı da seçilebiliyor. 3D döndürülüyor, arkasında 13 özellik için yıldız puanı, cinsiyet, yaş ve yorum var.
-- **Kart açma:** nadirlik zarla belirleniyor (%60 / %25 / %12 / %3) ya da elle seçiliyor. Kart önce gizemli "?" kartı olarak geliyor.
+- **Kartlar:** Common (gri) · Uncommon (soluk yeşil) · Rare (mavi) · Epic (mor, holo) · Mythic (metalik kırmızı, holo + parıltı) · Legendary (metalik altın, sedef + holo + parıltı). Her nadirliğin çerçeve rengi ve malzemesi farklı, kartın arka planı da seçilebiliyor. 3D döndürülüyor, arkasında 13 özellik için yıldız puanı, cinsiyet, yaş ve yorum var.
+- **Kart açma:** nadirlik zarla belirleniyor (%60 / %25 / %12 / %3) ya da elle seçiliyor. Kart 3D bir paketin içinden (`setupPack`) gizemli "?" kartı olarak çıkıyor.
 - **Kütüphane:** rafta binder'lar, sallanan charm'lar, rozet sticker'ları. İçinde sayfa başına 9 kart.
 - **🐾 Yine gördük:** aynı kediyi 5 farklı günde görünce kart bir üst nadirliğe çıkıyor.
 - **🗺️ Harita** (Leaflet + OpenStreetMap), **🏆 En iyiler**, **🏅 Ödüller** (rozetler, kedi sayısına göre ödül yolu, şans patisi), **❓ Bilmece**, **🔥 seri**, **🎂 yıl dönümleri**, **🎄 mevsim çerçeveleri**, **🔊 sesler**, **📤 kartı resim olarak paylaşma**.
@@ -90,6 +90,7 @@ Koddaki `sb_publishable_...` anahtarı gizli değil, tarayıcıda durması norma
 - **Nadirlik şansları:** `ODDS` ve `LUCK_ODDS`.
 - **Kart arka planları:** `BGS`. **Binder sticker'ları:** `STICKERS`.
 - **Gizli sürprizler:** `BADGES` içinde 5. alanı `true` olanlar + `unlockSecret()` çağrıları. (Ne olduklarını README'ye yazmıyoruz, sürpriz kalsın 🤫)
+- **Parlak desenler:** `drawTextures()` içinde çiziliyor (sedef ve fırçalı metal); minik simler `paintFlakes()` içinde, zamana göre değil kartın açısına göre parlıyor. Parlayabilen yerler: `FX` listesi; parlamayanlar kartta `fxOff` olarak saklanıyor. Yeni açılan kartta her efektin çıkma şansı ayrı ayrı %50 (`FX_CHANCE`, `rollFx()`). Common/Uncommon/Rare kartlar gövdelerinde sim ve laminasyon kazanabilir (`PLAIN_FX`, kartta `fx`).
 - **Nadirlik görünümü:** CSS'te `.card[data-r=epic]` gibi bloklar. Paylaşılan resimdeki karşılığı JS'te `CV` içinde.
 - **Hediye kartı:** `GIFT` ayarını doldurup `enabled: true` yap. Uygulamayı ilk açan kişi hediye kutusunu görür.
 
