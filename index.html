@@ -626,11 +626,12 @@ label.btn input{display:none}
 .logo-big svg{cursor:pointer}
 .wink{animation:wink .35s}
 @keyframes wink{50%{transform:scale(1.18,.82) rotate(-8deg)}}
+/* night sky: the moon and the navy gradient stay, the pattern on top is the one picked in the background settings (--night-pat) */
 body.night{color:#f5edff;background:
-  radial-gradient(circle,rgba(255,255,255,.55) 0 1.2px,transparent 1.6px) 0 0/46px 52px,
+  var(--night-pat,radial-gradient(circle,rgba(255,255,255,.55) 0 1.2px,transparent 1.6px) 0 0/46px 52px),
   radial-gradient(circle at 82% 8%,#fff6c9 0 26px,rgba(255,246,201,.25) 30px,transparent 70px),
   linear-gradient(#141238,#2b2266 60%,#4a3a8f)}
-body.night .next-reward,body.night .goal,body.night .anniv{color:var(--ink)}
+:is(body.night,body.dark-page) :is(.next-reward,.goal,.anniv,.daily){color:var(--ink)}
 #eBg button{width:34px;height:34px;border-radius:10px}
 .p-names .txt{flex:1}
 
@@ -1012,8 +1013,9 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
     <h2>🎨 Arka plan rengi</h2>
     <div class="field"><div class="lbl">Hazır renkler</div><div class="swatches" id="thSw"></div></div>
     <div class="field"><div class="lbl">Deseni</div><div class="swatches pat-sw" id="thPats"></div></div>
+    <div class="field"><div class="lbl">🌙 Gece modu <small>(gece 00:00–05:00 arası)</small></div><div class="seg" id="thNight"></div></div>
     <div class="field"><label for="thCustom">Kendi rengin</label><input type="color" id="thCustom" class="th-custom"></div>
-    <div class="sheet-foot"><span class="hint-txt">Gece yarısından sonra gece modu yine açılır 🌙</span><button class="btn" id="thClose">Tamam</button></div>
+    <div class="sheet-foot"><span class="hint-txt">Gece modu seçtiğin deseni kullanır 🌙</span><button class="btn" id="thClose">Tamam</button></div>
   </div>
 </div>
 
@@ -2270,6 +2272,8 @@ function applyTheme(){
   if (!t && pat === 'dots') { b.removeAttribute('data-theme'); b.style.removeProperty('--page-bg'); }
   else { b.dataset.theme = ''; b.style.setProperty('--page-bg', [patCSS(pat, dark ? 'rgba(255,255,255,.12)' : 'rgba(255,140,190,.22)', '46px'), c].filter(Boolean).join(',')); }
   b.classList.toggle('dark-page', dark && !!t);
+  const np = patCSS(pat, 'rgba(255,255,255,.4)', '46px');
+  if (pat === 'dots') b.style.removeProperty('--night-pat'); else b.style.setProperty('--night-pat', np || 'linear-gradient(transparent,transparent)');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', c);
 }
 function renderTheme(){
@@ -2278,9 +2282,11 @@ function renderTheme(){
     `<button type="button" data-v="${k}" class="${k === t ? 'on' : ''}" title="${v.name}" aria-label="${v.name}" style="background:${v.c}"></button>`).join('');
   $('#thCustom').value = /^#/.test(t) ? t : (THEMES[t]?.c || '#fff7fb');
   const c = THEMES[t]?.c || (/^#/.test(t) ? t : '#fff7fb'), dark = isDark(c);
+  $('#thNight').innerHTML = segHTML([['on', '🌙 Otomatik aç'], ['off', '☀️ Hiç açma']], DB.nightAuto === false ? 'off' : 'on');
   $('#thPats').innerHTML = Object.entries(PATTERNS).map(([k, n]) =>
     `<button type="button" data-v="${k}" class="${k === (DB.themePat || 'dots') ? 'on' : ''}" title="${n}" aria-label="${n}" style="background:${[patCSS(k, dark ? 'rgba(255,255,255,.3)' : 'rgba(255,140,190,.45)', '18px'), c].filter(Boolean).join(',')}"><span${dark ? ' class="lt"' : ''}>${n}</span></button>`).join('');
 }
+$('#thNight').onclick = e => { const b = e.target.closest('button'); if (!b) return; DB.nightAuto = b.dataset.v === 'on'; persist(); checkNight(); renderTheme(); };
 $('#thPats').onclick = e => { const b = e.target.closest('button'); if (!b) return; DB.themePat = b.dataset.v; persist(); applyTheme(); renderTheme(); };
 $('#themeBtn').onclick = () => { renderTheme(); show('#themeView'); };
 $('#thClose').onclick = () => hide('#themeView');
@@ -2288,7 +2294,7 @@ $('#thSw').onclick = e => { const b = e.target.closest('button'); if (!b) return
 $('#thCustom').oninput = e => { DB.theme = e.target.value; persist(); applyTheme(); renderTheme(); };
 $('#thCustom').onchange = () => questEvent('theme');
 function checkNight(){
-  const night = new Date().getHours() < 5;
+  const night = DB.nightAuto !== false && new Date().getHours() < 5;
   document.body.classList.toggle('night', night);
   if (night) unlockSecret('sNight', '🦉 Gece kedileri uyanık… Kütüphane gece moduna geçti 🌙');
 }
@@ -3340,7 +3346,7 @@ async function upsertCards(list, now){
 }
 // everything that is not a card or binder (badges, tokens, quests…) rides along on the profile
 const EXTRA = ['added','tokens','claimed','badges','unlocked','upgrades','rarities','streak','players','secrets','pets',
-  'questsDone','huntsWon','tradesDone','quests','theme','themePat','fog','sound','giftOpened','recovery','paws','lowPower'];
+  'questsDone','huntsWon','tradesDone','quests','theme','themePat','nightAuto','fog','sound','giftOpened','recovery','paws','lowPower'];
 const extraOf = () => Object.fromEntries(EXTRA.filter(k => DB[k] !== undefined).map(k => [k, DB[k]]));
 async function pushLocal(){
   const S = DB.sync, now = new Date().toISOString();
