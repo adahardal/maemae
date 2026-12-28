@@ -2711,7 +2711,7 @@ async function packInk(cv){   // logo and words, once the font and the svg are r
   x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 118px Grandstander'; x.fillText('maemae', w/2, 622);
   x.shadowColor = 'transparent';
   x.beginPath(); x.roundRect(w/2 - 128, 664, 256, 58, 29); x.fill();
-  x.fillStyle = '#9a3fb0'; x.font = '800 33px Grandstander'; x.fillText('1 kedi kartı', w/2, 704);
+  x.fillStyle = '#9a3fb0'; x.font = '800 33px Grandstander'; x.fillText(`${1 + revealQueue.length} kedi kartı`, w/2, 704);   // a surprise pack holds several
 }
 async function mysteryArt(){   // same look as the "?" card that takes over at the end
   const cv = document.createElement('canvas'); cv.width = 500; cv.height = 700;
