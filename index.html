@@ -52,7 +52,6 @@ button{font:inherit;color:inherit}
 .logo-big svg{width:46px;height:42px}
 .logo-big h1{font-family:Grandstander;font-weight:900;font-size:34px;margin:0;line-height:1}
 .logo-big p{margin:2px 0 0;font-weight:700;font-size:13px;opacity:.6}
-.toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .lib-stats{margin:12px 0 0;font-weight:700;font-size:14px;opacity:.7;text-align:center}
 .next-reward{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:min(100%,420px);margin:12px auto 0;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 3px 0 rgba(61,44,62,.1);font-weight:700;font-size:14px}
 .next-reward b{font-family:Grandstander;font-weight:800}
@@ -757,13 +756,13 @@ body.night .next-reward,body.night .goal,body.night .anniv{color:var(--ink)}
 body[data-theme]:not(.night){background:var(--page-bg)}
 body.dark-page:not(.night){color:#f5edff}
 body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark-page .daily{color:var(--ink)}
+:is(body.dark-page,body.night) :is(.card,.sheet,.panel,.pocket,.binder-tile,.note){color:var(--ink)}
 #thSw button{width:44px;height:44px;border-radius:14px}
 .th-custom{width:100%;height:52px;border:2px solid #f0e2ea;border-radius:14px;background:#fff;padding:4px;cursor:pointer}
-/* ---------- daily quests, hunts, packs, recap ---------- */
+/* ---------- daily quests, hunts, packs ---------- */
 .daily{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:min(100%,420px);margin:12px auto 0;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 3px 0 rgba(61,44,62,.1);font-weight:700;font-size:14px}
 .daily b{font-family:Grandstander;font-weight:800}
 .daily small{display:block;opacity:.6;margin-top:3px;font-weight:600}
-.recap-banner{background:linear-gradient(135deg,#ffe0ef,#e6dcff)}
 .quest{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #f0e2ea}
 .quest:last-of-type{border-bottom:0}
 .quest .qi{font-size:22px;width:30px;text-align:center;flex:none}
@@ -780,25 +779,29 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 #huntEditor{z-index:30}
 #huntEditor .txt+.txt{margin-top:8px}
 .friend-row .row{flex-wrap:nowrap}
-#recap{z-index:45;background:linear-gradient(160deg,#ff9ed2,#b58cff 55%,#7fc8ff);justify-content:center;padding:0}
-.recap-wrap{position:relative;width:min(100%,460px);min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:60px 24px 50px;cursor:pointer;user-select:none;-webkit-user-select:none}
-.rc-bars{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:4px}
-.rc-bars i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden}
-.rc-bars i b{display:block;height:100%;width:0;background:#fff}
-.rc-bars i.done b{width:100%}
-.rc-bars i.now b{animation:rcBar var(--d) linear forwards}
-@keyframes rcBar{to{width:100%}}
-.rc-close{position:absolute;top:30px;right:16px}
-.rc-slide{animation:rcIn .6s cubic-bezier(.2,1.3,.4,1)}
-@keyframes rcIn{from{opacity:0;transform:scale(.85) translateY(20px)}}
-.rc-e{font-size:64px;line-height:1}
-.rc-big{font-family:Grandstander;font-weight:900;font-size:clamp(34px,11vw,56px);line-height:1.05;margin:14px 0 8px;text-shadow:0 4px 18px rgba(80,20,90,.35)}
-.rc-t{font-weight:700;font-size:18px;opacity:.95}
-.rc-card{width:130px;margin:18px auto 0}
-.rc-chart{display:flex;align-items:flex-end;gap:5px;height:120px;margin:22px auto 18px;width:min(100%,320px)}
-.rc-chart span{flex:1;background:rgba(255,255,255,.85);border-radius:6px 6px 2px 2px;position:relative;min-height:3px}
-.rc-chart span em{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:700}
-.rc-tap{position:absolute;bottom:18px;font-size:12px;font-weight:700;opacity:.7}
+/* ---------- menu list, account ---------- */
+.lib-head{justify-content:space-between}
+.menu-btn{border:0;cursor:pointer;font-family:Grandstander;font-weight:800;font-size:15px;color:var(--ink);background:#fff;border-radius:99px;padding:10px 16px;box-shadow:0 3px 0 rgba(61,44,62,.12);display:flex;align-items:center;gap:4px}
+.menu-list{padding:6px 10px}
+.menu-list h3{margin:10px 6px 4px}
+.menu-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px 6px;border-bottom:1px solid #f4e9f0;cursor:pointer}
+.menu-row:last-child{border-bottom:0}
+.menu-row:active{background:#fff5fa}
+.menu-row>i{font-style:normal;font-size:24px;width:42px;height:42px;border-radius:14px;background:var(--soft);display:grid;place-items:center;flex:none}
+.menu-row>span:not(.cnt){flex:1;min-width:0}
+.menu-row b{display:block;font-family:Grandstander;font-weight:800;font-size:16px}
+.menu-row small{display:block;font-size:12px;font-weight:600;opacity:.6;margin-top:1px}
+.menu-row .tgl{font-style:normal;font-family:Grandstander;font-weight:800;font-size:13px;padding:5px 11px;border-radius:99px;background:#eee;color:#888}
+.menu-row .tgl.on{background:#c9f2dc;color:#1f7a52}
+.rec-code{font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:clamp(18px,6vw,26px);letter-spacing:.06em;text-align:center;background:#fff3c4;border:2px dashed #e8b84a;border-radius:16px;padding:14px 8px;margin:6px 0 10px;user-select:all;-webkit-user-select:all}
+.rec-warn{font-size:13px!important;background:#fff0f3;border-radius:12px;padding:8px 10px}
+.rec-banner{background:linear-gradient(135deg,#fff3c4,#ffe0ef)}
+#accountView,#menuView{z-index:12}
+/* ---------- patterns ---------- */
+.binder.plain.has-pat{background:linear-gradient(160deg,var(--a),var(--b))}
+.binder .b-pat{position:absolute;inset:0;pointer-events:none}
+.pat-sw button{width:64px!important;height:52px!important;border-radius:14px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0 0 4px}
+.pat-sw button span{font-family:Grandstander;font-weight:800;font-size:11px;color:var(--ink);background:rgba(255,255,255,.85);border-radius:99px;padding:1px 6px}
 </style>
 </head>
 <body>
@@ -824,17 +827,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 <main class="library">
   <div class="lib-head">
     <div class="logo-big"><svg><use href="#logo"/></svg><div><h1>maemae</h1><p>kedi kütüphanemiz</p></div></div>
-  </div>
-  <div class="toolbar">
-    <button class="btn soft small" id="fameBtn">🏆 En iyiler</button>
-    <button class="btn soft small" id="awardsBtn">🏅 Ödüller</button>
-    <button class="btn soft small" id="mapBtn">🗺️ Harita</button>
-    <button class="btn soft small" id="tradeBtn">🔄 Takas<span class="cnt hidden" id="tradeCnt"></span></button>
-    <button class="btn soft small" id="fuseBtn">🧬 Birleştir</button>
-    <button class="btn soft small" id="questBtn">📅 Görevler<span class="cnt hidden" id="questCnt"></span></button>
-    <button class="btn soft small" id="recapBtn">📊 Özet</button>
-    <button class="btn soft small" id="themeBtn" aria-label="Arka plan rengi">🎨</button>
-    <button class="btn soft small" id="soundBtn">🔊</button>
+    <button class="menu-btn" id="menuBtn" aria-label="Menü">☰ Menü<span class="cnt hidden" id="menuCnt"></span></button>
   </div>
   <div class="lib-stats" id="libStats"></div>
   <div id="annivWrap"></div>
@@ -930,6 +923,36 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 </div>
 <div id="fuseFx"></div>
 
+<!-- ===== MENU ===== -->
+<div class="overlay" id="menuView">
+  <div class="wide">
+    <div class="ov-head"><h2 class="ov-title">☰ Menü</h2><button class="icon-btn" id="menuClose" aria-label="Kapat">✕</button></div>
+    <div class="panel menu-list">
+      <button class="menu-row" id="questBtn"><i>📅</i><span><b>Görevler</b><small>Bugünün 3 görevi</small></span><span class="cnt hidden" id="questCnt"></span></button>
+      <button class="menu-row" id="tradeBtn"><i>🔄</i><span><b>Takas</b><small>Arkadaşlar, teklifler, paketler, kedi avı</small></span><span class="cnt hidden" id="tradeCnt"></span></button>
+      <button class="menu-row" id="mapBtn"><i>🗺️</i><span><b>Harita</b><small>Kedilerin ve keşfettiğin yerler</small></span></button>
+      <button class="menu-row" id="fameBtn"><i>🏆</i><span><b>En iyiler</b><small>En sevilen kediler sıralaması</small></span></button>
+      <button class="menu-row" id="fuseBtn"><i>🧬</i><span><b>Birleştir</b><small>5 kartı birleştir, bir üst seviye kazan</small></span></button>
+      <button class="menu-row" id="awardsBtn"><i>🏅</i><span><b>Ödüller</b><small>Rozetler, ödül yolu ve hakların</small></span></button>
+    </div>
+    <div class="panel menu-list">
+      <h3>⚙️ Ayarlar</h3>
+      <button class="menu-row" id="accountBtn"><i>🔑</i><span><b>Hesap ve kurtarma</b><small id="accState">Telefon değişirse kartların kaybolmasın</small></span></button>
+      <button class="menu-row" id="themeBtn"><i>🎨</i><span><b>Arka plan rengi</b><small>Uygulamanın rengini seç</small></span></button>
+      <button class="menu-row" data-keep id="soundBtn"><i>🔊</i><span><b>Ses</b><small>Pırıltı ve miyav sesleri</small></span><em class="tgl" id="soundState"></em></button>
+      <button class="menu-row" data-keep id="pushBtn"><i>🔔</i><span><b>Bildirimler</b><small>Teklif, paket ya da kedi avı gelince haber ver</small></span><em class="tgl" id="pushState"></em></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ACCOUNT ===== -->
+<div class="overlay" id="accountView">
+  <div class="wide">
+    <div class="ov-head"><h2 class="ov-title">🔑 Hesap ve kurtarma</h2><button class="icon-btn" id="accClose" aria-label="Kapat">✕</button></div>
+    <div id="accBody"></div>
+  </div>
+</div>
+
 <!-- ===== DAILY QUESTS ===== -->
 <div class="overlay" id="questView">
   <div class="wide">
@@ -958,21 +981,12 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
   </div>
 </div>
 
-<!-- ===== YEARLY RECAP ===== -->
-<div class="overlay" id="recap">
-  <div class="recap-wrap" id="rcWrap">
-    <div class="rc-bars" id="rcBars"></div>
-    <button class="icon-btn rc-close" id="rcClose" aria-label="Kapat">✕</button>
-    <div class="rc-slide" id="rcSlide"></div>
-    <div class="rc-tap">dokun → devam</div>
-  </div>
-</div>
-
 <!-- ===== THEME ===== -->
 <div class="overlay" id="themeView">
   <div class="sheet">
     <h2>🎨 Arka plan rengi</h2>
     <div class="field"><div class="lbl">Hazır renkler</div><div class="swatches" id="thSw"></div></div>
+    <div class="field"><div class="lbl">Deseni</div><div class="swatches pat-sw" id="thPats"></div></div>
     <div class="field"><label for="thCustom">Kendi rengin</label><input type="color" id="thCustom" class="th-custom"></div>
     <div class="sheet-foot"><span class="hint-txt">Gece yarısından sonra gece modu yine açılır 🌙</span><button class="btn" id="thClose">Tamam</button></div>
   </div>
@@ -1073,6 +1087,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
     <div class="b-preview" id="bPreview"></div>
     <div class="field"><label for="bName">İsmi</label><input class="txt" id="bName" maxlength="22" placeholder="İzmir'deki kediler"></div>
     <div class="field"><div class="lbl">Rengi</div><div class="swatches" id="bColors"></div></div>
+    <div class="field"><div class="lbl">Deseni</div><div class="swatches pat-sw" id="bPats"></div></div>
     <div class="field"><div class="lbl">Charm'lar <small>(en fazla 4)</small></div><div class="charm-pick" id="bCharms"></div></div>
     <div class="field"><div class="lbl">Sticker'lar <small>(en fazla 5 · rozet kazandıkça yenileri gelir)</small></div><div class="charm-pick" id="bStickers"></div></div>
     <div class="sheet-foot">
@@ -1417,7 +1432,7 @@ function migrate(){
   DB.sound ??= true; DB.quizRight ??= 0; DB.quizBest ??= 0;
   DB.sync ??= {cards:{}, binders:{}}; DB.seenTrades ??= []; DB.tradesDone ??= 0;
   DB.secrets ??= {}; DB.pets ??= 0;
-  DB.questsDone ??= 0; DB.huntsWon ??= 0; DB.theme ??= '';
+  DB.questsDone ??= 0; DB.huntsWon ??= 0; DB.theme ??= ''; DB.push ??= false;
   for (const k of ['quiz', 'sQuiz']) delete DB.badges[k];
   delete DB.secrets.sQuiz;
   DB.cards.forEach(c => {
@@ -1611,7 +1626,9 @@ function coverHTML(b, pool = DB.cards){
   const first = cards[0];
   const img = first ? `<img class="${first.photo ? 'photo' : ''}" src="${artSrc(first)}" alt="">` : `<img src="${catURL('white')}" alt="" style="opacity:.35">`;
   const stk = (b.stickers||[]).slice(0, 5).map((id, i) => `<span class="stk" style="${STICKER_SPOTS[i]}">${BADGE[id]?.[1] || esc(id)}</span>`).join('');
-  return `<div class="binder ${COLORS[b.color]?.cls || ''}" style="${colorVars(b)}">
+  const pat = b.pattern && b.pattern !== 'dots' ? b.pattern : '';
+  return `<div class="binder ${COLORS[b.color]?.cls || 'plain'}${pat ? ' has-pat' : ''}" style="${colorVars(b)}">
+      ${pat && pat !== 'none' ? `<div class="b-pat" style="background:${patCSS(pat, 'rgba(255,255,255,.55)', '22cqw')}"></div>` : ''}
       <div class="spine"></div>
       <div class="heart"><div class="heart-out"></div><div class="heart-in">${img}</div></div>
       ${stk}
@@ -1637,7 +1654,6 @@ function nextNote(){
 function renderShelf(){
   const per = innerWidth < 560 ? 2 : 3;
   const tiles = DB.binders.map(b => `<button class="binder-tile" data-bid="${b.id}">${charmsHTML(b)}${coverHTML(b)}</button>`);
-  if (togetherCount()) tiles.push(`<button class="binder-tile" data-bid="${TOGETHER.id}">${charmsHTML(TOGETHER)}${coverHTML(TOGETHER, togetherPool())}</button>`);
   tiles.push(`<button class="binder-tile" id="newBinder"><div class="add-tile"><div><b>+</b>Yeni binder</div></div></button>`);
   let html = '';
   for (let i = 0; i < tiles.length; i += per) {
@@ -1658,11 +1674,12 @@ function renderShelf(){
       <span class="gbar">${by.map((v, i) => `<i class="g${i}" style="width:${Math.min(100, v / GOAL * 100)}%"></i>`).join('')}</span>
       <span class="glegend"><i class="dot g0"></i>${esc(DB.players[0])} ${by[0]} · <i class="dot g1"></i>${esc(DB.players[1])} ${by[1]} · <i class="dot g2"></i>İkimiz ${by[2]}</span>
     </div>`;
-  $('#soundBtn').textContent = DB.sound ? '🔊' : '🔇';
-  const Q = dayQuests(), nd = Q.ids.find(id => !Q.done.includes(id)), now = new Date();
-  $('#dailyWrap').innerHTML = `<button class="daily" id="dailyBtn">📅 Bugünün görevleri <b>${Q.done.length}/${Q.ids.length}</b>${Q.all ? ' · 🎉 hepsi tamam!' : ''}
-      <small>${nd ? 'Sıradaki: ' + esc(qText(QUEST[nd], Q)) : 'Yarın yeni görevler gelecek 🐾'}</small></button>`
-    + (now.getMonth() === 11 && now.getDate() >= 20 ? `<button class="daily recap-banner" id="recapBanner">📊 ${now.getFullYear()} özetiniz hazır! <small>Bu yıl neler yaptınız, birlikte bakın 💕</small></button>` : '');
+  renderMenu();
+  const Q = dayQuests(), nd = Q.ids.find(id => !Q.done.includes(id));
+  const needCode = sb && !DB.recovery && real().length >= 3;
+  $('#dailyWrap').innerHTML = (needCode ? `<button class="daily rec-banner" id="recBanner">🔑 Kartların güvende mi? <small>Telefon değişirse kaybolmasınlar diye kurtarma kodu oluştur</small></button>` : '')
+    + `<button class="daily" id="dailyBtn">📅 Bugünün görevleri <b>${Q.done.length}/${Q.ids.length}</b>${Q.all ? ' · 🎉 hepsi tamam!' : ''}
+      <small>${nd ? 'Sıradaki: ' + esc(qText(QUEST[nd], Q)) : 'Yarın yeni görevler gelecek 🐾'}</small></button>`;
   renderQuestBadge();
   const next = REWARDS.find(r => !DB.claimed.includes(r.n));
   $('#nextRewardWrap').innerHTML = next ? `<button class="next-reward" id="nextReward">
@@ -1673,7 +1690,6 @@ function renderShelf(){
 $('#shelf').addEventListener('click', e => {
   const t = e.target.closest('.binder-tile'); if (!t) return;
   if (t.id === 'newBinder') return openBinderEditor(null);
-  if (t.dataset.bid === TOGETHER.id) { t.classList.add('shake'); return setTimeout(() => { t.classList.remove('shake'); openTogether(); }, 420); }
   const b = DB.binders.find(x => x.id === t.dataset.bid);
   t.classList.add('shake');
   setTimeout(() => { t.classList.remove('shake'); openBinder(b); }, 420);
@@ -2197,12 +2213,32 @@ const THEMES = {
   night:  {name:'Gece', c:'#1d1840'},
   berry:  {name:'Böğürtlen', c:'#3a1030'}
 };
+// motifs drawn on a 48px tile, two per tile and offset, so the pattern looks scattered rather than gridded
+const MOTIF = {
+  hearts:'<path d="M20 33C9 25 5 20 5 14c0-5 4-8 8-8 3 0 5 2 7 5 2-3 4-5 7-5 4 0 8 3 8 8 0 6-4 11-15 19z"/>',
+  stars:'<path d="M20 4l4.7 10.5 11.3 1-8.5 7.5 2.5 11-10-5.7-10 5.7 2.5-11L4 15.5l11.3-1z"/>',
+  paws:'<ellipse cx="20" cy="27" rx="8" ry="7"/><circle cx="10" cy="16" r="3.6"/><circle cx="16.5" cy="10" r="3.6"/><circle cx="23.5" cy="10" r="3.6"/><circle cx="30" cy="16" r="3.6"/>',
+  flowers:'<circle cx="20" cy="9" r="6"/><circle cx="30.5" cy="16.5" r="6"/><circle cx="26.5" cy="29" r="6"/><circle cx="13.5" cy="29" r="6"/><circle cx="9.5" cy="16.5" r="6"/>',
+  moons:'<path d="M24 5a15 15 0 1 0 11 24A12 12 0 1 1 24 5z"/>',
+  fish:'<path d="M6 20c6-8 17-9 24-2l6-5v14l-6-5C23 29 12 28 6 20z"/>'
+};
+const PATTERNS = {dots:'Nokta', hearts:'Kalp', stars:'Yıldız', paws:'Pati', flowers:'Çiçek', moons:'Ay', fish:'Balık', stripes:'Çizgili', checks:'Kareli', none:'Düz'};
+function patCSS(k, col, size){   // a CSS background list for the pattern (empty for "none")
+  if (k === 'none') return '';
+  if (k === 'stripes') return `repeating-linear-gradient(135deg,${col} 0 .5em,transparent .5em 1.4em)`;
+  if (k === 'checks') return `linear-gradient(90deg,${col} 50%,transparent 0) 0 0/${size} ${size},linear-gradient(${col} 50%,transparent 0) 0 0/${size} ${size}`;
+  if (!MOTIF[k]) return `radial-gradient(circle,${col} 0 7%,transparent 8%) 0 0/${size} ${size}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="${col}"><g transform="translate(1 1) scale(.5)">${MOTIF[k]}</g><g transform="translate(25 25) scale(.5) rotate(15 20 20)">${MOTIF[k]}</g></svg>`;
+  return `url('data:image/svg+xml,${encodeURIComponent(svg)}') 0 0/${size} ${size}`;   // single quotes: this also goes inside style="…" attributes
+}
+const patSwatch = (k, bg) => `background:${[patCSS(k, 'rgba(255,255,255,.8)', '18px'), bg].filter(Boolean).join(',')}`;
 const isDark = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return .299*r + .587*g + .114*b < 140; };
 function applyTheme(){
   const t = DB.theme || '', c = THEMES[t]?.c || (/^#[0-9a-f]{6}$/i.test(t) ? t : THEMES[''].c), dark = isDark(c);
   const b = document.body;
-  if (!t) { b.removeAttribute('data-theme'); b.style.removeProperty('--page-bg'); }
-  else { b.dataset.theme = ''; b.style.setProperty('--page-bg', `radial-gradient(circle,rgba(255,255,255,${dark ? .12 : .6}) 0 3px,transparent 3.5px) 0 0/34px 34px,${c}`); }
+  const pat = DB.themePat || 'dots';
+  if (!t && pat === 'dots') { b.removeAttribute('data-theme'); b.style.removeProperty('--page-bg'); }
+  else { b.dataset.theme = ''; b.style.setProperty('--page-bg', [patCSS(pat, dark ? 'rgba(255,255,255,.12)' : 'rgba(255,140,190,.22)', '46px'), c].filter(Boolean).join(',')); }
   b.classList.toggle('dark-page', dark && !!t);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', c);
 }
@@ -2211,7 +2247,11 @@ function renderTheme(){
   $('#thSw').innerHTML = Object.entries(THEMES).map(([k, v]) =>
     `<button type="button" data-v="${k}" class="${k === t ? 'on' : ''}" title="${v.name}" aria-label="${v.name}" style="background:${v.c}"></button>`).join('');
   $('#thCustom').value = /^#/.test(t) ? t : (THEMES[t]?.c || '#fff7fb');
+  const c = THEMES[t]?.c || (/^#/.test(t) ? t : '#fff7fb'), dark = isDark(c);
+  $('#thPats').innerHTML = Object.entries(PATTERNS).map(([k, n]) =>
+    `<button type="button" data-v="${k}" class="${k === (DB.themePat || 'dots') ? 'on' : ''}" title="${n}" aria-label="${n}" style="background:${[patCSS(k, dark ? 'rgba(255,255,255,.3)' : 'rgba(255,140,190,.45)', '18px'), c].filter(Boolean).join(',')}"><span${dark ? ' class="lt"' : ''}>${n}</span></button>`).join('');
 }
+$('#thPats').onclick = e => { const b = e.target.closest('button'); if (!b) return; DB.themePat = b.dataset.v; persist(); applyTheme(); renderTheme(); };
 $('#themeBtn').onclick = () => { renderTheme(); show('#themeView'); };
 $('#thClose').onclick = () => hide('#themeView');
 $('#thSw').onclick = e => { const b = e.target.closest('button'); if (!b) return; DB.theme = b.dataset.v; persist(); applyTheme(); renderTheme(); questEvent('theme'); };
@@ -2486,6 +2526,9 @@ function renderBEditor(){
   $('#bPreview').innerHTML = charmsHTML(bDraft) + coverHTML(bDraft);
   $('#bColors').innerHTML = Object.entries(COLORS).map(([k, v]) =>
     `<button type="button" data-v="${k}" class="${k === bDraft.color ? 'on' : ''} ${colorOpen(k) ? '' : 'locked'}" style="background:${v.sw || `linear-gradient(160deg,${v.a},${v.b})`}" aria-label="${k}"></button>`).join('');
+  const bc = COLORS[bDraft.color] || COLORS.pink;
+  $('#bPats').innerHTML = Object.entries(PATTERNS).map(([k, n]) =>
+    `<button type="button" data-v="${k}" class="${k === (bDraft.pattern || 'dots') ? 'on' : ''}" title="${n}" aria-label="${n}" style="${patSwatch(k, `linear-gradient(160deg,${bc.a},${bc.b})`)}"><span>${n}</span></button>`).join('');
   $('#bCharms').innerHTML = Object.entries(CHARMS).map(([k, e]) =>
     `<button type="button" data-v="${k}" class="${bDraft.charms.includes(k) ? 'on' : ''} ${charmOpen(k) ? '' : 'locked'}">${e}</button>`).join('');
   const got = BADGES.filter(([id]) => DB.badges[id]).map(([id, e]) => [id, e]);
@@ -2501,6 +2544,7 @@ function openBinderEditor(b){
   renderBEditor(); show('#bEditor');
 }
 $('#bName').oninput = e => { bDraft.name = e.target.value; renderBEditor(); };
+$('#bPats').onclick = e => { const b = e.target.closest('button'); if (!b) return; bDraft.pattern = b.dataset.v; renderBEditor(); };
 $('#bColors').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (!colorOpen(b.dataset.v)) return notify(`🔒 ${COLORS[b.dataset.v].lock} kedide açılır`);
@@ -3242,7 +3286,7 @@ async function refreshCloud(){
     saveLocal(); renderShelf(); renderTradeBadge();
     if (isOpen('#tradeView')) renderTrades();
     if (curBinder && isOpen('#binderView') && !bvReadonly) renderPage();
-    if (arrived.length) onArrived(arrived);
+    if (arrived.length && !restoring) onArrived(arrived);
   } catch (e) { console.warn('sync', e); }
   finally { syncing = false; if (syncAgain) { syncAgain = false; refreshCloud(); } }
 }
@@ -3261,8 +3305,14 @@ async function upsertCards(list, now){
     }
   }
 }
+// everything that is not a card or binder (badges, tokens, quests…) rides along on the profile
+const EXTRA = ['added','tokens','claimed','badges','unlocked','upgrades','rarities','streak','players','secrets','pets',
+  'questsDone','huntsWon','tradesDone','quests','theme','themePat','fog','sound','giftOpened','recovery'];
+const extraOf = () => Object.fromEntries(EXTRA.filter(k => DB[k] !== undefined).map(k => [k, DB[k]]));
 async function pushLocal(){
   const S = DB.sync, now = new Date().toISOString();
+  const ex = extraOf();
+  if (S.extra !== hcard(ex)) { const {error} = await sb.from('profiles').update({extra:ex}).eq('id', me); if (!error) S.extra = hcard(ex); }
   await upsertCards(DB.cards.filter(c => !c.sample && S.cards[c.id] !== hcard(c)), now);
   const goneC = Object.keys(S.cards).filter(id => !DB.cards.some(c => c.id === id));
   if (goneC.length) {
@@ -3302,6 +3352,9 @@ async function pullMine(){
   }
   if (DB.cards.some(c => c.binderId === INBOX) && !DB.binders.some(b => b.id === INBOX))
     DB.binders.unshift({id:INBOX, name:'📬 Takastan gelenler', color:'sky', charms:['💌','✨'], stickers:[]});
+  // binders that live on the server but not here (after moving to a new phone)
+  const bs = await sb.from('binders').select('id,data').eq('owner', me);
+  for (const r of bs.data || []) if (!DB.binders.some(b => b.id === r.id)) { DB.binders.push(r.data); S.binders[r.id] = hcard(r.data); }
   return arrived;
 }
 async function loadSocial(){
@@ -3384,6 +3437,7 @@ function renderTradeBadge(){
   const n = trades.filter(t => t.status === 'pending' && t.to_user === me).length
     + packs.filter(x => x.status === 'pending' && x.to_user === me).length + huntsIn.filter(h => h.status === 'active').length;
   $('#tradeCnt').textContent = n; $('#tradeCnt').classList.toggle('hidden', !n);
+  renderMenu();
 }
 async function openTrades(){
   if (!sb) return notify(CLOUD.url ? '☁️ Bağlanıyor, birazdan tekrar dene' : '🔄 Takas için önce ortak kayıt yerini kurmamız lazım');
@@ -3627,7 +3681,7 @@ function renderQuests(){
 $('#questBtn').onclick = () => { renderQuests(); show('#questView'); };
 $('#qvClose').onclick = () => hide('#questView');
 $('#dailyWrap').addEventListener('click', e => {
-  if (e.target.closest('#recapBanner')) return openRecap(new Date().getFullYear());
+  if (e.target.closest('#recBanner')) { shownCode = null; renderAccount(); return show('#accountView'); }
   if (e.target.closest('#dailyBtn')) { renderQuests(); show('#questView'); }
 });
 $('#questBody').addEventListener('click', e => {
@@ -3662,22 +3716,10 @@ function drawFog(){
   $('#mapFog').textContent = DB.fog ? '🌫️ Sis: açık' : '🌫️ Sis: kapalı';
 }
 
-/* ---------- shared album: every cat the two of you found together ---------- */
-const TOGETHER = {id:'__together', name:'💞 Birlikte bulduklarımız', color:'gold', charms:['💖', '🌷', '✨'], stickers:['💖', '🌸']};
-const togetherMine = () => DB.cards.filter(c => !c.sample && !c.gift && String(c.by ?? 2) === '2');
-const togetherCount = () => togetherMine().length + friendLite.filter(c => String(c.by ?? 2) === '2').length;
-const togetherPool = () => [...togetherMine().map(c => ({...c, binderId:TOGETHER.id})),
-  ...friendLite.filter(c => String(c.by ?? 2) === '2').map(() => ({binderId:TOGETHER.id, demo:'calico'}))];
-async function openTogether(){
-  let theirs = [];
-  if (sb && friends.length) theirs = ((await loadFriendCards(friends[0].id)) || []).filter(c => String(c.by ?? 2) === '2');
-  openBinder(TOGETHER, {cards:[...togetherMine(), ...theirs].map(c => ({...c, binderId:TOGETHER.id})), readonly:true});
-}
-
 /* ---------- surprise pack: three random cards in a closed pack ---------- */
 const inPack = id => packs.some(x => x.status === 'pending' && x.cards.includes(id));
 const inHunt = id => huntsOut.some(h => h.status === 'active' && h.card_id === id);
-const freeCards = () => DB.cards.filter(c => !c.sample && !c.gift && c.binderId !== '__together' && !inPendingTrade(c.id) && !inPack(c.id) && !inHunt(c.id));
+const freeCards = () => DB.cards.filter(c => !c.sample && !c.gift && !inPendingTrade(c.id) && !inPack(c.id) && !inHunt(c.id));
 async function sendPack(fid){
   if (!v2) return notify('🛠️ Bunun için Supabase kurulumunu bir kez güncellemen lazım');
   await refreshCloud();
@@ -3775,63 +3817,107 @@ function pingHunt(id){
   }, () => notify('Konum alınamadı 😿 Konum iznini kontrol et'), {enableHighAccuracy:true, timeout:12000});
 }
 
-/* ---------- yearly recap, story style ---------- */
-const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-function yearIn(y){   // "2026'da", "2025'te"…
-  const ones = {1:'de',2:'de',3:'te',4:'te',5:'te',6:'da',7:'de',8:'de',9:'da'}, tens = {1:'da',2:'de',3:'da',4:'ta',5:'de',6:'ta',7:'te',8:'de',9:'da'};
-  const d = y % 10, t = Math.floor(y / 10) % 10;
-  return `${y}'${d ? ones[d] : t ? tens[t] : 'de'}`;
+/* ---------- menu ---------- */
+function renderMenu(){
+  if (!DB) return;
+  $('#soundState').textContent = DB.sound ? 'Açık' : 'Kapalı'; $('#soundState').classList.toggle('on', !!DB.sound);
+  $('#pushState').textContent = DB.push ? 'Açık' : 'Kapalı'; $('#pushState').classList.toggle('on', !!DB.push);
+  $('#accState').textContent = DB.recovery ? `✅ Kurtarma kodu var · ${new Date(DB.recovery).toLocaleDateString('tr-TR')}` : '⚠️ Kurtarma kodu yok, oluşturmanı öneririm';
+  const n = (+$('#tradeCnt').textContent || 0) + (+$('#questCnt').textContent || 0);
+  $('#menuCnt').textContent = n; $('#menuCnt').classList.toggle('hidden', !n);
 }
-function recapSlides(y){
-  const cs = DB.cards.filter(c => !c.sample && c.createdAt && new Date(c.createdAt).getFullYear() === y);
-  if (!cs.length) return [{e:'🐾', big:'Henüz yok', t:`${yearIn(y)} eklenmiş kedi yok. Hadi ilk kediyi bulalım!`}];
-  const top = (arr, f) => arr.reduce((a, b) => f(b) > f(a) ? b : a);
-  const places = {}; cs.forEach(c => { if (c.place) places[c.place] = (places[c.place] || 0) + 1; });
-  const pl = Object.entries(places).sort((a, b) => b[1] - a[1])[0];
-  const fav = top(cs, c => score(c) * 10 + known(c) / 100), rare = top(cs, c => RAR.indexOf(c.rarity) * 10 + (c.shinyCat ? 5 : 0));
-  const met = top(cs, c => c.seenTotal || 0), months = MONTHS.map((_, i) => cs.filter(c => new Date(c.createdAt).getMonth() === i).length);
-  const bm = months.indexOf(Math.max(...months)), tog = cs.filter(c => String(c.by ?? 2) === '2').length;
-  const rain = cs.filter(c => ['rain', 'storm'].includes(c.weather?.k)).length;
-  const S = [
-    {e:'🐾', big:cs.length, t:`${yearIn(y)} ${cs.length} kedi bulduk!`},
-    pl && {e:'📍', big:pl[0], t:`En çok burada kedi bulduk · ${pl[1]} kedi`},
-    known(fav) && {e:'💖', big:fav.name || 'İsimsiz', t:`Yılın favorisi · ${scoreTxt(fav)}`, card:fav},
-    {e:'👑', big:`${cap(rare.rarity)}${rare.shinyCat ? ' 🌈' : ''}`, t:`Yılın en nadir kartı: ${rare.name || 'İsimsiz'}`, card:rare},
-    met.seenTotal && {e:'🐾', big:`${met.seenTotal} kez`, t:`${met.name || 'İsimsiz'} ile en çok buluştuk`},
-    {e:'📅', big:MONTHS[bm], t:`En kedili ay · ${months[bm]} kedi`, chart:months.map((v, i) => [v, MONTHS[i].slice(0, 3)])},
-    {e:'✨', big:'Nadirlikler', t:RAR.map(r => `${cap(r)} ${cs.filter(c => c.rarity === r).length}`).join(' · '),
-      chart:RAR.map(r => [cs.filter(c => c.rarity === r).length, cap(r).slice(0, 3), RCOLOR[r]])},
-    tog && {e:'💞', big:tog, t:'kediyi birlikte bulduk'},
-    rain && {e:'🌧️', big:rain, t:'kediyi yağmurda bile bulduk'},
-    {e:'🏅', big:`${Object.keys(DB.badges).length} rozet`, t:`${DB.tradesDone} takas · ${DB.questsDone} görev · ${exploredCells().size} keşfedilen bölge`},
-    {e:'💕', big:'İyi ki!', t:`${yearIn(y + 1)} daha çok kedi bulalım 🐾`}
-  ];
-  return S.filter(Boolean);
+$('#menuBtn').onclick = () => { renderMenu(); show('#menuView'); };
+$('#menuClose').onclick = () => hide('#menuView');
+// the rows keep their own click handlers; this only closes the menu behind them
+$('#menuView').addEventListener('click', e => { const r = e.target.closest('.menu-row'); if (r && !r.hasAttribute('data-keep')) hide('#menuView'); });
+
+/* ---------- account recovery: a code that brings the whole collection to a new phone ---------- */
+const CODE_ABC = 'ABCDEFGHJKMNPQRSTVWXYZ23456789';
+const newCode = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => CODE_ABC[b % CODE_ABC.length]).join('');
+const fmtCode = c => c.match(/.{1,4}/g).join('-');
+const normCode = c => c.toUpperCase().replace(/[^A-Z0-9]/g, '');
+let shownCode = null, restoring = false;
+function renderAccount(){
+  const ok = !!sb;
+  $('#accBody').innerHTML = !ok ? '<div class="panel"><p>☁️ Hesap işlemleri için internete bağlı olman lazım. Biraz sonra tekrar dene.</p></div>' : `
+    <div class="panel">
+      <h3>🔑 Kurtarma kodu</h3>
+      <p class="hint-txt">Hesabın şifresiz, bu telefona bağlı. Uygulamayı silersen ya da telefon değiştirirsen bu kodla bütün kartların, rozetlerin, arkadaşların geri gelir.</p>
+      ${shownCode ? `<div class="rec-code">${fmtCode(shownCode)}</div>
+        <p class="rec-warn">⚠️ Bu kodu <b>şimdi</b> bir yere kaydet: ekran görüntüsü al ya da Notlar'a yapıştır. Bir daha gösterilmeyecek. Kimseyle paylaşma, bu kod hesabının anahtarı.</p>
+        <div class="row"><button class="btn" id="recCopy">📋 Kopyala</button><button class="btn soft" id="recShare">📤 Notlar'a kaydet</button></div>`
+      : `<p>${DB.recovery ? `✅ Kodun ${new Date(DB.recovery).toLocaleDateString('tr-TR')} tarihinde oluşturuldu. Kaybettiysen yenisini oluşturabilirsin, eskisi geçersiz olur.` : '⚠️ Henüz bir kurtarma kodun yok.'}</p>
+        <div class="row"><button class="btn" id="recNew">${DB.recovery ? '🔄 Yeni kod oluştur' : '🔑 Kurtarma kodu oluştur'}</button></div>`}
+    </div>
+    <div class="panel">
+      <h3>📲 Yeni telefona mı geçtin?</h3>
+      <p class="hint-txt">Eski telefonda oluşturduğun kurtarma kodunu yaz. Bu telefondaki kartların yerine eski hesabın gelir.</p>
+      <div class="p-names"><input class="txt" id="recIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn" id="recGo">Hesabıma dön</button></div>
+    </div>`;
 }
-let rc = null;
-function showSlide(){
-  const sl = rc.slides[rc.i], D = 4200;
-  $('#rcBars').innerHTML = rc.slides.map((_, i) => `<i class="${i < rc.i ? 'done' : i === rc.i ? 'now' : ''}" style="--d:${D}ms"><b></b></i>`).join('');
-  const max = sl.chart ? Math.max(1, ...sl.chart.map(c => c[0])) : 1;
-  $('#rcSlide').innerHTML = `<div class="rc-e">${sl.e}</div><div class="rc-big">${esc(String(sl.big))}</div><div class="rc-t">${esc(sl.t)}</div>
-    ${sl.card ? `<div class="rc-card pocket" style="display:block">${miniHTML(sl.card)}</div>` : ''}
-    ${sl.chart ? `<div class="rc-chart">${sl.chart.map(([v, l, col]) => `<span style="height:${v / max * 100}%${col ? ';background:' + col : ''}"><em>${esc(l)}</em></span>`).join('')}</div>` : ''}`;
-  $('#rcSlide').classList.remove('rc-slide'); void $('#rcSlide').offsetWidth; $('#rcSlide').classList.add('rc-slide');
-  sfx.sparkle(1);
-  clearTimeout(rc.t); rc.t = setTimeout(nextSlide, D);
+$('#accountBtn').onclick = () => { shownCode = null; renderAccount(); show('#accountView'); };
+$('#accClose').onclick = () => { shownCode = null; hide('#accountView'); };
+$('#accBody').addEventListener('click', async e => {
+  const t = e.target;
+  if (t.closest('#recNew')) {
+    if (DB.recovery && !confirm('Yeni kod oluşturulursa eski kod artık çalışmaz. Devam edilsin mi?')) return;
+    const code = newCode();
+    const {error} = await sb.rpc('set_recovery', {code});
+    if (error) return notify(/set_recovery/.test(error.message) ? '🛠️ Bunun için Supabase kurulumunu bir kez güncellemen lazım' : '😿 ' + esc(error.message));
+    shownCode = code; DB.recovery = Date.now(); persist(); renderAccount(); renderMenu(); renderShelf();
+  }
+  if (t.closest('#recCopy')) { try { await navigator.clipboard.writeText(fmtCode(shownCode)); notify('📋 Kod kopyalandı'); } catch { notify('Kopyalanamadı, ekran görüntüsü al 📸'); } }
+  if (t.closest('#recShare')) { try { await navigator.share({text:`maemae kurtarma kodum: ${fmtCode(shownCode)}`}); } catch {} }
+  if (t.closest('#recGo')) {
+    const code = normCode($('#recIn').value);
+    if (code.length < 12) return notify('Kodu eksiksiz yaz 🔑');
+    if (!confirm('Bu telefondaki kartlar silinip yerine eski hesabın gelecek. Devam edilsin mi?')) return;
+    const {error} = await sb.rpc('claim_account', {code});
+    if (error) return notify(/claim_account/.test(error.message) ? '🛠️ Bunun için Supabase kurulumunu bir kez güncellemen lazım' : '😿 ' + esc(error.message));
+    restoring = true;
+    while (syncing) await wait(150);   // let a sync that is already running finish first
+    DB = {v:2, binders:[], cards:[]}; migrate();
+    const p = await sb.from('profiles').select('extra').eq('id', me).single();
+    if (p.data?.extra) Object.assign(DB, p.data.extra);
+    DB.sync = {cards:{}, binders:{}};
+    await refreshCloud();
+    restoring = false;
+    persist(); applyTheme(); renderShelf(); hide('#accountView');
+    notify(`🎉 Hesabın geri geldi! ${DB.cards.length} kart`, true); sfx.chime();
+  }
+});
+
+/* ---------- notifications (optional): a tiny service worker shows what the push server sends ---------- */
+const VAPID_PUBLIC = 'BEeJHSKJqZ1iwYgBHqIy1CzpN_oizjqM0HzF2l6ILNjFRRZyHZL73tq3Z0mvdUHUaR_vVSUcQ2HsN6HJVKWFfpQ';
+const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function setPush(on){
+  try {
+    if (on) {
+      if (!sb) return notify('☁️ Bildirimler için internete bağlı olman lazım');
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))
+        return notify(/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? '📲 Bildirimler için uygulamayı ana ekrandaki ikondan aç' : 'Bu cihaz bildirim desteklemiyor 😿');
+      if (await Notification.requestPermission() !== 'granted') return notify('Bildirim izni verilmedi. Ayarlar → maemae → Bildirimler kısmından açabilirsin');
+      const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64u(VAPID_PUBLIC)});
+      const j = sub.toJSON();
+      const {error} = await sb.from('push_subs').upsert({endpoint:j.endpoint, user_id:me, p256dh:j.keys.p256dh, auth:j.keys.auth});
+      if (error) return notify(/push_subs/.test(error.message) ? '🛠️ Bunun için Supabase kurulumunu bir kez güncellemen lazım' : '😿 ' + esc(error.message));
+      DB.push = true; notify('🔔 Bildirimler açık!', true);
+    } else {
+      const reg = await navigator.serviceWorker?.getRegistration(), sub = await reg?.pushManager.getSubscription();
+      if (sub) { await sb?.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+      DB.push = false; notify('🔕 Bildirimler kapalı');
+    }
+  } catch (e) { console.warn('push', e); notify('😿 Bildirim ayarı değiştirilemedi'); }
+  saveLocal(); renderMenu();
 }
-function nextSlide(){ if (!rc) return; if (rc.i >= rc.slides.length - 1) return closeRecap(); rc.i++; showSlide(); }
-function openRecap(y){ rc = {i:0, slides:recapSlides(y), t:0}; show('#recap'); showSlide(); }
-function closeRecap(){ if (rc) clearTimeout(rc.t); rc = null; hide('#recap'); }
-$('#recapBtn').onclick = () => openRecap(new Date().getFullYear());
-$('#rcClose').onclick = e => { e.stopPropagation(); closeRecap(); };
-$('#rcWrap').onclick = () => nextSlide();
+$('#pushBtn').onclick = () => setPush(!DB.push);
 
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (fusing) return;
   if (isOpen('#pickView')) return hide('#pickView');
-  for (const id of ['#huntEditor', '#themeView', '#questView', '#recap']) if (isOpen(id)) return id === '#recap' ? closeRecap() : hide(id);
+  for (const id of ['#accountView', '#huntEditor', '#themeView', '#questView', '#menuView']) if (isOpen(id)) return hide(id);
   for (const id of ['#editor','#bEditor']) if (isOpen(id)) return hide(id);
   if (isOpen('#mapView') && $('#mapView').classList.contains('pick')) return hide('#mapView');
   if (isOpen('#viewer')) return closeViewer();

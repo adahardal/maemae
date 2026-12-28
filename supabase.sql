@@ -325,3 +325,94 @@ grant execute on function public.cancel_pack(uuid) to authenticated;
 grant execute on function public.my_hunts() to authenticated;
 grant execute on function public.hunt_ping(uuid, double precision, double precision) to authenticated;
 grant execute on function public.cancel_hunt(uuid) to authenticated;
+
+-- =====================================================================
+-- v3: hesap kurtarma, ilerleme yedeği, bildirimler
+-- =====================================================================
+alter table public.profiles add column if not exists extra jsonb;   -- rozetler, haklar, görevler… (telefon değişince geri gelsin)
+
+-- kurtarma kodunun sadece şifrelenmiş hali; kimse okuyamaz, sadece aşağıdaki fonksiyonlar kullanır
+create table if not exists public.recovery (
+  user_id uuid primary key references public.profiles on delete cascade,
+  hash text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.recovery enable row level security;
+
+create or replace function public.set_recovery(code text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if length(code) < 12 then raise exception 'Kod çok kısa'; end if;
+  insert into public.recovery (user_id, hash) values (auth.uid(), extensions.crypt(upper(code), extensions.gen_salt('bf')))
+    on conflict (user_id) do update set hash = excluded.hash, created_at = now();
+end $$;
+
+-- yeni telefonda: eski hesabın her şeyini bu telefonun hesabına taşır
+create or replace function public.claim_account(code text) returns uuid
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare old uuid; nw uuid := auth.uid(); oldcode text;
+begin
+  -- "code" is both this function's argument and a column of profiles: the argument is always written claim_account.code
+  select r.user_id into old from public.recovery r where r.hash = extensions.crypt(upper(claim_account.code), r.hash);
+  if old is null then raise exception 'Kurtarma kodu yanlış'; end if;
+  if old = nw then return old; end if;
+  update public.cards set owner = nw where owner = old;
+  delete from public.binders where owner = nw and id in (select id from public.binders where owner = old);
+  update public.binders set owner = nw where owner = old;
+  delete from public.friends where user_id = nw or friend_id = nw;
+  update public.friends set user_id = nw where user_id = old;
+  update public.friends set friend_id = nw where friend_id = old;
+  update public.trades set from_user = nw where from_user = old;
+  update public.trades set to_user = nw where to_user = old;
+  update public.packs set from_user = nw where from_user = old;
+  update public.packs set to_user = nw where to_user = old;
+  update public.hunts set from_user = nw where from_user = old;
+  update public.hunts set to_user = nw where to_user = old;
+  delete from public.push_subs where user_id = old;
+  select p.code into oldcode from public.profiles p where p.id = old;
+  update public.profiles p set code = upper(substr(md5(gen_random_uuid()::text), 1, 7)) where p.id = old;   -- frees the friend code
+  update public.profiles n set name = o.name, extra = o.extra, code = oldcode from public.profiles o where n.id = nw and o.id = old;
+  delete from public.recovery where user_id = nw;
+  update public.recovery set user_id = nw where user_id = old;
+  return old;
+end $$;
+
+-- bildirim abonelikleri (her telefon kendi satırını görür)
+create table if not exists public.push_subs (
+  endpoint text primary key,
+  user_id uuid not null references public.profiles on delete cascade,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.push_subs enable row level security;
+grant select, insert, update, delete on public.push_subs to authenticated;
+drop policy if exists "push own" on public.push_subs;
+create policy "push own" on public.push_subs for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- aynı bildirim iki kez gitmesin
+create table if not exists public.push_log (key text primary key, at timestamptz not null default now());
+alter table public.push_log enable row level security;
+
+-- yeni teklif / paket / av olunca "push" sunucu fonksiyonunu dürtür
+create extension if not exists pg_net;
+create or replace function public.notify_push() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform net.http_post(
+    url := 'https://xtelbnvbdhshyomfowae.supabase.co/functions/v1/push',
+    body := jsonb_build_object('table', TG_TABLE_NAME, 'id', NEW.id),
+    headers := '{"Content-Type": "application/json"}'::jsonb);
+  return NEW;
+end $$;
+drop trigger if exists push_trades on public.trades;
+drop trigger if exists push_packs on public.packs;
+drop trigger if exists push_hunts on public.hunts;
+create trigger push_trades after insert or update of status on public.trades for each row execute function public.notify_push();
+create trigger push_packs after insert on public.packs for each row execute function public.notify_push();
+create trigger push_hunts after insert or update of status on public.hunts for each row execute function public.notify_push();
+
+grant execute on function public.set_recovery(text) to authenticated;
+grant execute on function public.claim_account(text) to authenticated;
