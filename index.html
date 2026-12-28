@@ -1310,7 +1310,7 @@ $('#vClose').onclick = closeViewer;
 $('#vEdit').onclick = () => openEditor(curCard);
 $('#vShare').onclick = () => shareCard(curCard);
 $('#vSeen').onclick = () => seenAgain(curCard);
-function flip(){ if (!vCard) return; vCard.classList.remove('hovering','dragging'); ry += 180; apply(); }
+function flip(){ if (!vCard) return; settle(); vCard.classList.remove('hovering','dragging'); ry += 180; apply(); }
 $('#vFlip').onclick = flip;
 const isUI = t => t.closest('button,input,textarea,.mystery');
 vScene.addEventListener('pointerdown', e => {
@@ -1336,6 +1336,7 @@ function endDrag(){
   if (!drag) return;
   drag = null;
   vCard?.classList.remove('dragging');
+  settle();
   ry = Math.round(ry / 180) * 180; rx = 0; apply();
 }
 vScene.addEventListener('pointerup', endDrag);
@@ -1347,20 +1348,31 @@ vScene.addEventListener('pointerleave', () => {
 vScene.addEventListener('dblclick', e => { if (!isUI(e.target)) flip(); });
 
 if ('DeviceOrientationEvent' in window && matchMedia('(pointer:coarse)').matches) $('#vGyro').classList.remove('hidden');
+let gyroListening = false, settleUntil = 0;
+// while the card flips or snaps back, motion must not fight the 0.8s turn
+const settle = () => { settleUntil = Date.now() + 850; };
+function onTilt(e){
+  if (!gyroOn || drag || !vCard || e.gamma == null) return;
+  tx = clamp(e.gamma, -30, 30) * .6;
+  ty = -clamp(e.beta - 40, -30, 30) * .6;
+  if (Date.now() < settleUntil) return;
+  vCard.classList.add('hovering'); apply();
+}
+function setGyro(on){
+  gyroOn = on;
+  $('#vGyro').textContent = on ? '📱 Hareket: açık' : '📱 Hareket: kapalı';
+  if (!on && vCard) { tx = ty = 0; vCard.classList.remove('hovering'); apply(); }
+}
 $('#vGyro').onclick = async () => {
+  if (gyroOn) return setGyro(false);
   try {
     if (typeof DeviceOrientationEvent.requestPermission === 'function' &&
-        await DeviceOrientationEvent.requestPermission() !== 'granted') return;
+        await DeviceOrientationEvent.requestPermission() !== 'granted') return notify('Hareket izni verilmedi 😿');
   } catch { return; }
-  if (gyroOn) return;
-  gyroOn = true; $('#vGyro').textContent = '📱 Eğme açık';
-  addEventListener('deviceorientation', e => {
-    if (drag || !vCard || e.gamma == null) return;
-    tx = clamp(e.gamma, -30, 30) * .8;
-    ty = -clamp(e.beta - 40, -30, 30) * .8;
-    vCard.classList.add('hovering'); apply();
-  });
+  if (!gyroListening) { addEventListener('deviceorientation', onTilt); gyroListening = true; }
+  setGyro(true);
 };
+$('#vGyro').textContent = '📱 Hareket: kapalı';
 function burst(n){
   for (let i = 0; i < n; i++) {
     const s = document.createElement('span');
