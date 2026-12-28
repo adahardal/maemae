@@ -3173,6 +3173,23 @@ addEventListener('keydown', e => {
   if (isOpen('#friendView')) hide('#friendView');
 });
 
+/* ---------- new version check ----------
+   iPhone keeps an old copy of a home screen app. Ask the server for the date of the page; if it is newer than the one
+   that is running, download it and reload. Only on the empty shelf, so nothing the user is doing is interrupted. */
+async function checkUpdate(){
+  if (!location.protocol.startsWith('http') || document.hidden) return;
+  try {
+    const url = location.pathname, res = await fetch(url, {method:'HEAD', cache:'no-store'});
+    const theirs = Date.parse(res.headers.get('last-modified')), ours = Date.parse(document.lastModified);
+    if (!res.ok || !(theirs > ours + 1000) || sessionStorage.triedUpdate === String(theirs)) return;
+    if (!(await fetch(url, {cache:'reload'})).ok) return;
+    await store.get('data');   // waits for a save that is still being written
+    if (document.hidden || fusing || document.querySelector('.overlay.show')) return;   // busy: next time the app is opened
+    sessionStorage.triedUpdate = theirs;   // never reload twice for the same version
+    location.reload();
+  } catch {}   // offline
+}
+
 (async () => {
   DB = await store.get('data');
   if (!DB) DB = seed();
@@ -3182,8 +3199,9 @@ addEventListener('keydown', e => {
   setTimeout(drawTextures, 60);   // not needed on the shelf, so it must not delay opening
   if (GIFT.enabled && !DB.giftOpened) setTimeout(showGiftIntro, 400);
   checkNight();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNight(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkNight(); checkUpdate(); } });
   cloudInit();
+  checkUpdate();
 })();
 </script>
 </body>
