@@ -231,14 +231,16 @@ button{font:inherit;color:inherit}
   background-size:400% 400%;background-position:var(--mx) var(--my);
   mix-blend-mode:color-dodge;
 }
-.frame-holo{opacity:var(--hf);z-index:1;mix-blend-mode:overlay}
-.art-holo{opacity:var(--ha);z-index:4;mix-blend-mode:overlay}
+/* holo only brightens (color-dodge) so it never darkens the art; inside the window it sits behind the cat */
+.frame-holo{opacity:var(--hf);z-index:1}
+.art-holo{opacity:var(--ha);z-index:2}
+/* sparse soft sparkles on uneven tiles instead of a dense dot grid */
 .glitter{
-  opacity:var(--gl);z-index:4;mix-blend-mode:screen;
+  opacity:var(--gl);z-index:2;mix-blend-mode:screen;animation:glint 2.6s ease-in-out infinite alternate;
   background:
-    radial-gradient(circle,#fff 0 .3cqw,transparent .5cqw) 0 0/3.1cqw 3.1cqw,
-    radial-gradient(circle,#c9f6ff 0 .25cqw,transparent .42cqw) 1.3cqw 1.7cqw/4.3cqw 4.3cqw,
-    radial-gradient(circle,#ffe9a8 0 .32cqw,transparent .5cqw) .7cqw 2.6cqw/5.7cqw 5.7cqw;
+    radial-gradient(circle,#fff 0 .35cqw,rgba(255,255,255,.55) .55cqw,transparent 1.2cqw) 0 0/17cqw 19cqw,
+    radial-gradient(circle,#fff 0 .25cqw,rgba(255,248,215,.5) .45cqw,transparent 1cqw) 7cqw 11cqw/23cqw 21cqw,
+    radial-gradient(circle,#fff 0 .45cqw,rgba(215,238,255,.55) .7cqw,transparent 1.5cqw) 13cqw 4cqw/31cqw 29cqw;
   -webkit-mask-image:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.25) 40%,transparent 70%);
           mask-image:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.25) 40%,transparent 70%);
 }
@@ -272,10 +274,13 @@ button{font:inherit;color:inherit}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .twinkle{position:absolute;inset:0;display:none;
   background:
-    radial-gradient(circle,#fff 0 .4cqw,transparent .6cqw) 0 0/11cqw 13cqw,
-    radial-gradient(circle,#fff 0 .3cqw,transparent .5cqw) 5cqw 7cqw/9cqw 10cqw;
+    radial-gradient(circle,#fff 0 .3cqw,rgba(255,255,255,.4) .45cqw,transparent .8cqw) 3cqw 2cqw/19cqw 23cqw,
+    radial-gradient(circle,#fff 0 .22cqw,transparent .5cqw) 11cqw 9cqw/27cqw 17cqw,
+    radial-gradient(circle,#fff 0 .4cqw,rgba(255,255,255,.35) .6cqw,transparent 1cqw) 17cqw 15cqw/37cqw 31cqw,
+    radial-gradient(circle,#fff 0 .18cqw,transparent .4cqw) 6cqw 19cqw/13cqw 29cqw;
   animation:tw 2.4s ease-in-out infinite alternate}
 @keyframes tw{from{opacity:.35}to{opacity:1}}
+@keyframes glint{from{filter:brightness(.75)}to{filter:brightness(1.35)}}
 .moon,.bigheart{position:absolute;display:none;width:78%;left:11%;top:6%;filter:drop-shadow(0 0 3cqw rgba(255,220,130,.75))}
 .bigheart{width:86%;left:7%;top:8%;filter:drop-shadow(0 0 3cqw rgba(255,255,255,.8))}
 .cat{
@@ -315,7 +320,7 @@ button{font:inherit;color:inherit}
   --frame:linear-gradient(155deg,#c79bff,#8a46f0 55%,#5a22c0);--win-border:#f4ebff;--plate:rgba(255,255,255,.93);--meta:#7a45c8;--brand-ink:#fff;
   --art:radial-gradient(circle at 50% 110%,#e3c7ff 0,transparent 60%),linear-gradient(#6a3fd6,#a77cff);
   --badge:linear-gradient(90deg,#6a22e0,#b06bff);--star:#8a3dff;--orn:#f1e2ff;
-  --wrt:30cqw;--wrb:4cqw;--hf:.75;--ha:.28;--gl:0;--glare:.35;
+  --wrt:30cqw;--wrb:4cqw;--hf:.22;--ha:.2;--gl:0;--glare:.35;
 }
 .card[data-r=mythic]{
   --frame:linear-gradient(125deg,#4a0010 0%,#a3001f 14%,#ff3d55 24%,#c4002a 34%,#6e0016 46%,#e0203f 58%,#ff8a96 66%,#a8001f 78%,#5a0013 100%);
@@ -323,14 +328,14 @@ button{font:inherit;color:inherit}
   --art:radial-gradient(circle at 50% 35%,rgba(255,90,110,.55),transparent 55%),linear-gradient(#26000a,#5c0718 60%,#8e0f28);
   --badge:linear-gradient(90deg,#8a0018,#ff2d4a,#ffb36b,#ff2d4a,#8a0018);--star:#e0203f;--orn:#ffd27a;--ray:rgba(255,190,120,.28);
   --wrt:3cqw;--wrb:3cqw;--wclip:polygon(10% 0,90% 0,100% 7%,100% 93%,90% 100%,10% 100%,0 93%,0 7%);
-  --hf:.45;--ha:.25;--gl:.9;--glare:.45;
+  --hf:.16;--ha:.2;--gl:.9;--glare:.45;
 }
 .card[data-r=legendary]{
   --frame:linear-gradient(125deg,#6b4300 0%,#b8860b 12%,#ffd34d 22%,#fff0a8 28%,#d4a017 38%,#8a5d00 48%,#e8b828 60%,#fff3b0 66%,#c8901a 78%,#7a5000 100%);
   --win-border:#ffe48a;--plate:linear-gradient(#4a3000,#7a5200);--meta:#ffeab0;--brand-ink:#4a2f00;
   --art:radial-gradient(circle at 50% 42%,#fffdf0,transparent 60%),linear-gradient(#fff3c4,#f7d77a 60%,#e8b64a);
   --badge:linear-gradient(90deg,#8a5d00,#ffe48a,#fffbe0,#ffe48a,#8a5d00);--star:#d19a1c;--orn:#fff1b8;--ray:rgba(255,255,255,.6);
-  --wrt:30cqw;--wrb:6cqw;--hf:.22;--ha:.2;--gl:.9;--glare:.45;
+  --wrt:30cqw;--wrb:6cqw;--hf:.2;--ha:.18;--gl:.9;--glare:.45;
 }
 .card[data-r=mythic] .twinkle,.card[data-r=legendary] .twinkle{display:block}
 .card[data-r=mythic] .moon,.card[data-gift] .bigheart{display:block}
@@ -367,7 +372,7 @@ button{font:inherit;color:inherit}
 .card[data-r=mythic] .plate::before,.card[data-r=legendary] .plate::before{left:3cqw}
 .card[data-r=mythic] .plate::after,.card[data-r=legendary] .plate::after{right:3cqw}
 /* pockets show the look without the heavy animations */
-.mini .shine,.mini .pearl,.mini .rays,.mini .face,.mini .twinkle,.mini .floaters span,.mini .name,.mini .badge{animation:none!important}
+.mini .shine,.mini .pearl,.mini .rays,.mini .glitter,.mini .face,.mini .twinkle,.mini .floaters span,.mini .name,.mini .badge{animation:none!important}
 .mini .card[data-r=mythic] .face{box-shadow:0 0 0 .6cqw rgba(255,210,120,.8),0 0 5cqw rgba(255,40,70,.6)}
 .mini .card[data-r=legendary] .face{box-shadow:0 0 0 .6cqw rgba(255,240,180,.9),0 0 5cqw rgba(255,200,60,.7)}
 
