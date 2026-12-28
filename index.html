@@ -1832,7 +1832,7 @@ function freeFlakes(keep){ flakes.forEach(f => { if (!keep || !f.cv.isConnected)
 /* The 3D card takes over in a moment and has its own glitter: until then the still flakes of the small cards are enough,
    instead of starting three WebGL canvases that live for half a second. If 3D is late or fails, the real ones come. */
 function bridgeFlakes(){
-  if (fails3d > 2 || !location.protocol.startsWith('http')) return mountFlakes();
+  if (DB.lowPower || fails3d > 2 || !location.protocol.startsWith('http')) return mountFlakes();
   const card = vCard; vScene.classList.add('still');
   setTimeout(() => { if (vCard === card && !card3d && vScene.classList.contains('still')) mountFlakes(); }, 1800);
 }
@@ -1878,7 +1878,7 @@ function apply(){
    Takes over from the CSS card once its first frame is ready; when anything fails the CSS card just stays. */
 let card3d = null, fails3d = 0;
 const load3D = () => import('./card3d.js?v=5');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
-const warm3D = () => { if (fails3d < 3 && location.protocol.startsWith('http')) load3D().then(m => m.warm()).catch(() => {}); };
+const warm3D = () => { if (!DB.lowPower && fails3d < 3 && location.protocol.startsWith('http')) load3D().then(m => m.warm()).catch(() => {}); };
 async function start3D(delay = 0){
   const card = vCard, c = curCard;
   if (fails3d > 2 || !card || !location.protocol.startsWith('http')) return;
@@ -1924,7 +1924,7 @@ function openViewer(c, opts = {}){
   $('#viewer').classList.remove('unpack');
   if (opts.reveal) setupReveal(c, opts.onDone, opts.pack || opts.build);
   if (opts.pack && !matchMedia('(prefers-reduced-motion:reduce)').matches) setupPack(c);
-  if (opts.reveal) load3D().then(m => m.preload()).catch(() => {}); else start3D(480);   // after the zoom-in
+  if (!opts.reveal) start3D(480); else if (!DB.lowPower) load3D().then(m => m.preload()).catch(() => {});   // after the zoom-in
 }
 function rerenderViewer(){
   if (!vCard || !curCard) return;
