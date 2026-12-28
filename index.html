@@ -788,6 +788,11 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 .rec-warn{font-size:13px!important;background:#fff0f3;border-radius:12px;padding:8px 10px}
 .rec-banner{background:linear-gradient(135deg,#fff3c4,#ffe0ef)}
 #accountView,#menuView{z-index:12}
+/* ---------- patterns ---------- */
+.binder.plain.has-pat{background:linear-gradient(160deg,var(--a),var(--b))}
+.binder .b-pat{position:absolute;inset:0;pointer-events:none}
+.pat-sw button{width:64px!important;height:52px!important;border-radius:14px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0 0 4px}
+.pat-sw button span{font-family:Grandstander;font-weight:800;font-size:11px;color:var(--ink);background:rgba(255,255,255,.85);border-radius:99px;padding:1px 6px}
 </style>
 </head>
 <body>
@@ -972,6 +977,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
   <div class="sheet">
     <h2>🎨 Arka plan rengi</h2>
     <div class="field"><div class="lbl">Hazır renkler</div><div class="swatches" id="thSw"></div></div>
+    <div class="field"><div class="lbl">Deseni</div><div class="swatches pat-sw" id="thPats"></div></div>
     <div class="field"><label for="thCustom">Kendi rengin</label><input type="color" id="thCustom" class="th-custom"></div>
     <div class="sheet-foot"><span class="hint-txt">Gece yarısından sonra gece modu yine açılır 🌙</span><button class="btn" id="thClose">Tamam</button></div>
   </div>
@@ -1072,6 +1078,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
     <div class="b-preview" id="bPreview"></div>
     <div class="field"><label for="bName">İsmi</label><input class="txt" id="bName" maxlength="22" placeholder="İzmir'deki kediler"></div>
     <div class="field"><div class="lbl">Rengi</div><div class="swatches" id="bColors"></div></div>
+    <div class="field"><div class="lbl">Deseni</div><div class="swatches pat-sw" id="bPats"></div></div>
     <div class="field"><div class="lbl">Charm'lar <small>(en fazla 4)</small></div><div class="charm-pick" id="bCharms"></div></div>
     <div class="field"><div class="lbl">Sticker'lar <small>(en fazla 5 · rozet kazandıkça yenileri gelir)</small></div><div class="charm-pick" id="bStickers"></div></div>
     <div class="sheet-foot">
@@ -1610,7 +1617,9 @@ function coverHTML(b, pool = DB.cards){
   const first = cards[0];
   const img = first ? `<img class="${first.photo ? 'photo' : ''}" src="${artSrc(first)}" alt="">` : `<img src="${catURL('white')}" alt="" style="opacity:.35">`;
   const stk = (b.stickers||[]).slice(0, 5).map((id, i) => `<span class="stk" style="${STICKER_SPOTS[i]}">${BADGE[id]?.[1] || esc(id)}</span>`).join('');
-  return `<div class="binder ${COLORS[b.color]?.cls || ''}" style="${colorVars(b)}">
+  const pat = b.pattern && b.pattern !== 'dots' ? b.pattern : '';
+  return `<div class="binder ${COLORS[b.color]?.cls || 'plain'}${pat ? ' has-pat' : ''}" style="${colorVars(b)}">
+      ${pat && pat !== 'none' ? `<div class="b-pat" style="background:${patCSS(pat, 'rgba(255,255,255,.55)', '22cqw')}"></div>` : ''}
       <div class="spine"></div>
       <div class="heart"><div class="heart-out"></div><div class="heart-in">${img}</div></div>
       ${stk}
@@ -2166,12 +2175,32 @@ const THEMES = {
   night:  {name:'Gece', c:'#1d1840'},
   berry:  {name:'Böğürtlen', c:'#3a1030'}
 };
+// motifs drawn on a 48px tile, two per tile and offset, so the pattern looks scattered rather than gridded
+const MOTIF = {
+  hearts:'<path d="M20 33C9 25 5 20 5 14c0-5 4-8 8-8 3 0 5 2 7 5 2-3 4-5 7-5 4 0 8 3 8 8 0 6-4 11-15 19z"/>',
+  stars:'<path d="M20 4l4.7 10.5 11.3 1-8.5 7.5 2.5 11-10-5.7-10 5.7 2.5-11L4 15.5l11.3-1z"/>',
+  paws:'<ellipse cx="20" cy="27" rx="8" ry="7"/><circle cx="10" cy="16" r="3.6"/><circle cx="16.5" cy="10" r="3.6"/><circle cx="23.5" cy="10" r="3.6"/><circle cx="30" cy="16" r="3.6"/>',
+  flowers:'<circle cx="20" cy="9" r="6"/><circle cx="30.5" cy="16.5" r="6"/><circle cx="26.5" cy="29" r="6"/><circle cx="13.5" cy="29" r="6"/><circle cx="9.5" cy="16.5" r="6"/>',
+  moons:'<path d="M24 5a15 15 0 1 0 11 24A12 12 0 1 1 24 5z"/>',
+  fish:'<path d="M6 20c6-8 17-9 24-2l6-5v14l-6-5C23 29 12 28 6 20z"/>'
+};
+const PATTERNS = {dots:'Nokta', hearts:'Kalp', stars:'Yıldız', paws:'Pati', flowers:'Çiçek', moons:'Ay', fish:'Balık', stripes:'Çizgili', checks:'Kareli', none:'Düz'};
+function patCSS(k, col, size){   // a CSS background list for the pattern (empty for "none")
+  if (k === 'none') return '';
+  if (k === 'stripes') return `repeating-linear-gradient(135deg,${col} 0 .5em,transparent .5em 1.4em)`;
+  if (k === 'checks') return `linear-gradient(90deg,${col} 50%,transparent 0) 0 0/${size} ${size},linear-gradient(${col} 50%,transparent 0) 0 0/${size} ${size}`;
+  if (!MOTIF[k]) return `radial-gradient(circle,${col} 0 7%,transparent 8%) 0 0/${size} ${size}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="${col}"><g transform="translate(1 1) scale(.5)">${MOTIF[k]}</g><g transform="translate(25 25) scale(.5) rotate(15 20 20)">${MOTIF[k]}</g></svg>`;
+  return `url('data:image/svg+xml,${encodeURIComponent(svg)}') 0 0/${size} ${size}`;   // single quotes: this also goes inside style="…" attributes
+}
+const patSwatch = (k, bg) => `background:${[patCSS(k, 'rgba(255,255,255,.8)', '18px'), bg].filter(Boolean).join(',')}`;
 const isDark = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return .299*r + .587*g + .114*b < 140; };
 function applyTheme(){
   const t = DB.theme || '', c = THEMES[t]?.c || (/^#[0-9a-f]{6}$/i.test(t) ? t : THEMES[''].c), dark = isDark(c);
   const b = document.body;
-  if (!t) { b.removeAttribute('data-theme'); b.style.removeProperty('--page-bg'); }
-  else { b.dataset.theme = ''; b.style.setProperty('--page-bg', `radial-gradient(circle,rgba(255,255,255,${dark ? .12 : .6}) 0 3px,transparent 3.5px) 0 0/34px 34px,${c}`); }
+  const pat = DB.themePat || 'dots';
+  if (!t && pat === 'dots') { b.removeAttribute('data-theme'); b.style.removeProperty('--page-bg'); }
+  else { b.dataset.theme = ''; b.style.setProperty('--page-bg', [patCSS(pat, dark ? 'rgba(255,255,255,.12)' : 'rgba(255,140,190,.22)', '46px'), c].filter(Boolean).join(',')); }
   b.classList.toggle('dark-page', dark && !!t);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', c);
 }
@@ -2180,7 +2209,11 @@ function renderTheme(){
   $('#thSw').innerHTML = Object.entries(THEMES).map(([k, v]) =>
     `<button type="button" data-v="${k}" class="${k === t ? 'on' : ''}" title="${v.name}" aria-label="${v.name}" style="background:${v.c}"></button>`).join('');
   $('#thCustom').value = /^#/.test(t) ? t : (THEMES[t]?.c || '#fff7fb');
+  const c = THEMES[t]?.c || (/^#/.test(t) ? t : '#fff7fb'), dark = isDark(c);
+  $('#thPats').innerHTML = Object.entries(PATTERNS).map(([k, n]) =>
+    `<button type="button" data-v="${k}" class="${k === (DB.themePat || 'dots') ? 'on' : ''}" title="${n}" aria-label="${n}" style="background:${[patCSS(k, dark ? 'rgba(255,255,255,.3)' : 'rgba(255,140,190,.45)', '18px'), c].filter(Boolean).join(',')}"><span${dark ? ' class="lt"' : ''}>${n}</span></button>`).join('');
 }
+$('#thPats').onclick = e => { const b = e.target.closest('button'); if (!b) return; DB.themePat = b.dataset.v; persist(); applyTheme(); renderTheme(); };
 $('#themeBtn').onclick = () => { renderTheme(); show('#themeView'); };
 $('#thClose').onclick = () => hide('#themeView');
 $('#thSw').onclick = e => { const b = e.target.closest('button'); if (!b) return; DB.theme = b.dataset.v; persist(); applyTheme(); renderTheme(); questEvent('theme'); };
@@ -2455,6 +2488,9 @@ function renderBEditor(){
   $('#bPreview').innerHTML = charmsHTML(bDraft) + coverHTML(bDraft);
   $('#bColors').innerHTML = Object.entries(COLORS).map(([k, v]) =>
     `<button type="button" data-v="${k}" class="${k === bDraft.color ? 'on' : ''} ${colorOpen(k) ? '' : 'locked'}" style="background:${v.sw || `linear-gradient(160deg,${v.a},${v.b})`}" aria-label="${k}"></button>`).join('');
+  const bc = COLORS[bDraft.color] || COLORS.pink;
+  $('#bPats').innerHTML = Object.entries(PATTERNS).map(([k, n]) =>
+    `<button type="button" data-v="${k}" class="${k === (bDraft.pattern || 'dots') ? 'on' : ''}" title="${n}" aria-label="${n}" style="${patSwatch(k, `linear-gradient(160deg,${bc.a},${bc.b})`)}"><span>${n}</span></button>`).join('');
   $('#bCharms').innerHTML = Object.entries(CHARMS).map(([k, e]) =>
     `<button type="button" data-v="${k}" class="${bDraft.charms.includes(k) ? 'on' : ''} ${charmOpen(k) ? '' : 'locked'}">${e}</button>`).join('');
   const got = BADGES.filter(([id]) => DB.badges[id]).map(([id, e]) => [id, e]);
@@ -2470,6 +2506,7 @@ function openBinderEditor(b){
   renderBEditor(); show('#bEditor');
 }
 $('#bName').oninput = e => { bDraft.name = e.target.value; renderBEditor(); };
+$('#bPats').onclick = e => { const b = e.target.closest('button'); if (!b) return; bDraft.pattern = b.dataset.v; renderBEditor(); };
 $('#bColors').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (!colorOpen(b.dataset.v)) return notify(`🔒 ${COLORS[b.dataset.v].lock} kedide açılır`);
@@ -3232,7 +3269,7 @@ async function upsertCards(list, now){
 }
 // everything that is not a card or binder (badges, tokens, quests…) rides along on the profile
 const EXTRA = ['added','tokens','claimed','badges','unlocked','upgrades','rarities','streak','players','secrets','pets',
-  'questsDone','huntsWon','tradesDone','quests','theme','fog','sound','giftOpened','recovery'];
+  'questsDone','huntsWon','tradesDone','quests','theme','themePat','fog','sound','giftOpened','recovery'];
 const extraOf = () => Object.fromEntries(EXTRA.filter(k => DB[k] !== undefined).map(k => [k, DB[k]]));
 async function pushLocal(){
   const S = DB.sync, now = new Date().toISOString();
