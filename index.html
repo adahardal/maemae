@@ -16,7 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Grandstander:wght@600;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{ --ink:#3d2c3e; --soft:#f4e9f0; }
+:root{ --ink:#3d2c3e; --soft:#f4e9f0;
+  --heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M.5,.96 C.22,.76 0,.58 0,.32 C0,.13 .15,0 .3,0 C.4,0 .47,.06 .5,.13 C.53,.06 .6,0 .7,0 C.85,0 1,.13 1,.32 C1,.58 .78,.76 .5,.96 Z'/%3E%3C/svg%3E"); }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{
@@ -95,11 +96,13 @@ button{font:inherit;color:inherit}
 .binder .spine{position:absolute;left:0;top:0;bottom:0;width:11cqw;background:linear-gradient(90deg,rgba(0,0,0,.14),rgba(255,255,255,.3) 65%,rgba(0,0,0,.08))}
 .binder .gloss{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 42%,transparent 50%);pointer-events:none}
 .binder .heart{position:absolute;left:55%;top:40%;width:60cqw;aspect-ratio:1/.9;transform:translate(-50%,-50%)}
-.binder .heart-out,.binder .heart-in{position:absolute;clip-path:url(#heartClip)}
+/* heart window: a mask (not clip-path:url) so iPhone Safari keeps the photo inside the heart */
+.binder .heart-out,.binder .heart-in{position:absolute;overflow:hidden;
+  -webkit-mask:var(--heart) center/100% 100% no-repeat;mask:var(--heart) center/100% 100% no-repeat}
 .binder .heart-out{inset:0;background:#fff}
-.binder .heart-in{inset:6%;background:linear-gradient(#fff6fb,#ffe3f0);display:grid;place-items:center}
-.binder .heart-in img{width:62%;height:62%;object-fit:contain;margin-top:-6%}
-.binder .heart-in img.photo{width:100%;height:100%;object-fit:cover;margin:0}
+.binder .heart-in{inset:6%;background:linear-gradient(#fff6fb,#ffe3f0)}
+.binder .heart-in img{position:absolute;left:19%;top:13%;width:62%;height:62%;object-fit:contain}
+.binder .heart-in img.photo{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .binder .label{position:absolute;left:17cqw;right:7cqw;bottom:9cqw;background:#fff;border-radius:4cqw;padding:2.6cqw 3cqw 2cqw;text-align:center;transform:rotate(-2deg);box-shadow:0 1cqw 2cqw rgba(0,0,0,.12)}
 .binder .label b{display:block;font-family:Grandstander;font-weight:900;font-size:8cqw;line-height:1.05;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .binder .label span{font-size:5.2cqw;font-weight:700;opacity:.6}
@@ -680,6 +683,10 @@ label.btn input{display:none}
 <div class="overlay" id="editor">
   <div class="sheet">
     <h2 id="eTitle">Yeni kedi</h2>
+    <div class="field" id="eRarWrap">
+      <div class="lbl">Nadirlik</div>
+      <div class="seg" id="eRar"></div>
+    </div>
     <div class="field" id="eTokWrap">
       <div class="lbl">Özel hak kullan</div>
       <div class="seg" id="eTok"></div>
@@ -1525,13 +1532,18 @@ function renderEditor(){
   if (t.luck) toks.push(['luck', `🍀 Şans patisi ×${t.luck}`]);
   if (t.mythic) toks.push(['mythic', `🌙 Mythic garantisi ×${t.mythic}`]);
   if (t.legend) toks.push(['legend', `👑 Legendary ×${t.legend}`]);
-  $('#eTokWrap').classList.toggle('hidden', !isNew || toks.length === 1);
+  const rars = RAR.map(r => [r, LABEL[r][0] + LABEL[r].slice(1).toLowerCase()]);
+  if (draft.rarity === 'legendary') rars.push(['legendary', 'Legendary']);
+  $('#eRarWrap').classList.toggle('hidden', draft.note != null);
+  $('#eRar').innerHTML = segHTML(isNew ? [['', '🎲 Zar atsın'], ...rars] : rars, isNew ? draft._pick : draft.rarity);
+  $('#eSave').textContent = isNew ? (draft._pick ? '✨ Kaydet ve kartı aç' : '🎲 Kaydet ve kartı aç') : 'Kaydet';
+  $('#eTokWrap').classList.toggle('hidden', !isNew || !!draft._pick || toks.length === 1);
   $('#eTok').innerHTML = segHTML(toks, draft._tok || '');
 }
 function openEditor(c){
   isNew = !c;
   draft = c ? structuredClone(c) : {id:uid(), binderId:curBinder.id, photo:null, pixel:false, pixelSrc:null, name:'', place:'', gender:'?', ageCat:'?', age:'', stats:{}, comment:'', loc:null, seen:0, seenTotal:0,
-    demo:Object.keys(CATS)[Math.floor(Math.random()*5)], _tok:''};
+    demo:Object.keys(CATS)[Math.floor(Math.random()*5)], _tok:'', _pick:''};
   const isGift = draft.rarity === 'legendary' && draft.note != null;
   $('#eTitle').textContent = isNew ? 'Yeni kedi 🐾' : isGift ? 'Hediye kartı 💌' : 'Kartı düzenle';
   $('#eSave').textContent = isNew ? '🎲 Kaydet ve kartı aç' : 'Kaydet';
@@ -1577,6 +1589,7 @@ segClick('#eBy', b => draft.by = b.dataset.v);
 segClick('#eGender', b => draft.gender = b.dataset.v);
 segClick('#eAgeCat', b => draft.ageCat = b.dataset.v);
 segClick('#eTok', b => draft._tok = b.dataset.v);
+segClick('#eRar', b => { if (isNew) draft._pick = b.dataset.v; else draft.rarity = b.dataset.v; });
 segClick('#eStats', b => { const k = b.dataset.k, n = +b.dataset.n; draft.stats[k] = draft.stats[k] === n ? 0 : n; });
 $('#eLocHere').onclick = () => {
   if (!navigator.geolocation) return notify('Bu cihaz konum vermiyor, haritadan seçebilirsin');
@@ -1600,10 +1613,12 @@ $('#eSave').onclick = () => {
   draft.age = $('#eAge').value.trim();
   draft.comment = $('#eComment').value.trim();
   if (draft.note != null) { draft.note = $('#eNote').value; draft.from = $('#eFrom').value.trim(); }
-  const tok = draft._tok; delete draft._tok;
+  const pick = draft._pick, tok = pick ? '' : draft._tok;
+  delete draft._tok; delete draft._pick;
   if (isNew) {
     let r;
-    if (tok === 'legend') r = 'legendary';
+    if (pick) r = pick;
+    else if (tok === 'legend') r = 'legendary';
     else if (tok === 'mythic') r = 'mythic';
     else r = pickRarity(tok === 'luck' ? LUCK_ODDS : ODDS);
     if (tok) DB.tokens[tok]--;
