@@ -511,6 +511,24 @@ label.btn input{display:none}
 .q-opts button.wrong{background:#ffd0dc;color:#b0304f;animation:jiggle .12s linear 3}
 .p-names{display:flex;gap:8px}
 .p-names .txt{flex:1}
+
+/* trading */
+#friendView{z-index:9}
+#tradeView{z-index:12}
+#pickView{z-index:25}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#ff4f8b;color:#fff;font-size:12px;margin-left:4px;padding:0 5px}
+.my-code{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}
+.my-code b{font-family:Grandstander;font-weight:900;font-size:26px;letter-spacing:.12em;background:var(--soft);border-radius:12px;padding:4px 12px}
+.friend-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #f0e2ea}
+.friend-row b{font-family:Grandstander;font-weight:800;font-size:17px}
+.trow{padding:12px 0;border-bottom:1px dashed #f0e2ea}
+.trow:last-child{border:0}
+.t-cards{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px}
+.t-mini{width:96px;display:block}
+.t-arrow{font-size:26px}
+.trow p{font-size:14px;font-weight:600;margin:0 0 10px;text-align:center}
+.hist{font-size:13px;font-weight:600;padding:5px 0;opacity:.8}
+.pick-panel{width:min(94vw,470px);background:rgba(255,255,255,.78);border-radius:18px;padding:12px}
 </style>
 </head>
 <body>
@@ -541,6 +559,7 @@ label.btn input{display:none}
     <button class="btn soft small" id="fameBtn">🏆 En iyiler</button>
     <button class="btn soft small" id="awardsBtn">🏅 Ödüller</button>
     <button class="btn soft small" id="mapBtn">🗺️ Harita</button>
+    <button class="btn soft small" id="tradeBtn">🔄 Takas<span class="cnt hidden" id="tradeCnt"></span></button>
     <button class="btn soft small" id="quizBtn">❓ Bilmece</button>
     <button class="btn soft small" id="soundBtn">🔊</button>
   </div>
@@ -602,6 +621,28 @@ label.btn input{display:none}
   </div>
 </div>
 
+<!-- ===== TRADES ===== -->
+<div class="overlay" id="tradeView">
+  <div class="wide">
+    <div class="ov-head"><h2 class="ov-title">🔄 Takas</h2><button class="icon-btn" id="tradeClose" aria-label="Kapat">✕</button></div>
+    <div id="tradeBody"></div>
+  </div>
+</div>
+
+<!-- ===== FRIEND LIBRARY ===== -->
+<div class="overlay" id="friendView">
+  <div class="wide">
+    <div class="ov-head"><h2 class="ov-title" id="fvTitle"></h2><button class="icon-btn" id="fvClose" aria-label="Kapat">✕</button></div>
+    <div id="fvShelf"></div>
+  </div>
+</div>
+
+<!-- ===== CARD PICKER ===== -->
+<div class="overlay" id="pickView">
+  <div class="bv-head"><button class="icon-btn" id="pkClose" aria-label="Kapat">✕</button><h2 id="pkTitle"></h2><span style="width:44px"></span></div>
+  <div class="pick-panel"><div class="grid" id="pkGrid"></div></div>
+</div>
+
 <!-- ===== QUIZ ===== -->
 <div class="overlay" id="quiz">
   <div class="wide">
@@ -627,6 +668,8 @@ label.btn input{display:none}
       <button class="btn soft" id="vSeen">🐾 Yine gördük!</button>
       <button class="btn soft" id="vShare">📤 Paylaş</button>
       <button class="btn soft" id="vEdit">✏️ Düzenle</button>
+      <button class="btn soft hidden" id="vTrade">🔄 Takas et</button>
+      <button class="btn hidden" id="vAsk">🔄 Bunu iste</button>
       <button class="btn soft hidden" id="vGyro">📱 Eğerek oyna</button>
       <button class="btn" id="vClose">Kapat</button>
     </div>
@@ -736,6 +779,13 @@ const GIFT = {
   demo: 'calico'
 };
 
+/* Ortak kayıt yeri (Supabase): Project URL ve anon/publishable key.
+   Boş kalırsa uygulama sadece bu telefonda çalışır. */
+const CLOUD = {
+  url: 'https://xtelbnvbdhshyomfowae.supabase.co',
+  key: 'sb_publishable_BMd5OeHCGmTdrQaK52nXNw_7FBGz25K'
+};
+
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -813,7 +863,8 @@ const BADGES = [
   ['season','❄️','Mevsim kedisi','Özel mevsim kartı topla'],
   ['streak7','🔥','Kedi serisi','7 gün üst üste kedi gör'],
   ['quiz','🕵️','Kedi dedektifi','Bilmecede 10 doğru bil'],
-  ['team','🤝','Takım çalışması','Birlikte 100 kedi']
+  ['team','🤝','Takım çalışması','Birlikte 100 kedi'],
+  ['trade','🔄','Takasçı','İlk takasını yap']
 ];
 const BADGE = Object.fromEntries(BADGES.map(b => [b[0], b]));
 const CATS = {
@@ -917,7 +968,8 @@ const store = (() => {
   };
 })();
 let DB;
-const persist = () => store.set('data', DB);
+const saveLocal = () => store.set('data', DB);
+const persist = () => { saveLocal(); schedulePush(); };
 
 function seed(){
   const b1 = {id:uid(), name:'İzmir kedileri', color:'pink', charms:['clover','heart','bow'], stickers:[], sample:true};
@@ -957,6 +1009,7 @@ function migrate(){
   DB.upgrades ??= 0; DB.rarities ??= [];
   DB.streak ??= {count:0, best:0, last:null}; DB.players ??= ['Ben', 'O'];
   DB.sound ??= true; DB.quizRight ??= 0; DB.quizBest ??= 0;
+  DB.sync ??= {cards:{}, binders:{}}; DB.seenTrades ??= []; DB.tradesDone ??= 0;
   DB.cards.forEach(c => {
     c.seen ??= 0; c.seenTotal ??= 0;
     if (c.sample && !c.loc && SAMPLE_LOC[c.place]) c.loc = SAMPLE_LOC[c.place];
@@ -1022,8 +1075,8 @@ function charmsHTML(b){
     `<div class="charm" style="--t:${(1.6 + i*.37).toFixed(2)}s;--len:${10 + (i%2)*6 + i*2}cqw;animation-delay:${(-i*.4).toFixed(1)}s"><div class="chain"></div><span class="gem">${CHARMS[id]||''}</span></div>`).join('')}</div>`;
 }
 const STICKER_SPOTS = ['right:6cqw;top:6cqw;--r:12deg', 'left:14cqw;bottom:33cqw;--r:-10deg', 'right:6cqw;bottom:33cqw;--r:8deg'];
-function coverHTML(b){
-  const cards = DB.cards.filter(c => c.binderId === b.id);
+function coverHTML(b, pool = DB.cards){
+  const cards = pool.filter(c => c.binderId === b.id);
   const first = cards[0];
   const img = first ? `<img class="${first.photo ? 'photo' : ''}" src="${artSrc(first)}" alt="">` : `<img src="${catURL('white')}" alt="" style="opacity:.35">`;
   const stk = (b.stickers||[]).slice(0, 3).map((id, i) => `<span class="stk" style="${STICKER_SPOTS[i]}">${BADGE[id]?.[1] || ''}</span>`).join('');
@@ -1064,9 +1117,12 @@ function renderShelf(){
   $('#libStats').textContent = `${n} kedi · ${DB.binders.length} binder · ${Object.keys(DB.badges).length} rozet${m ? ` · ${m} mythic ✨` : ''}${st ? ` · 🔥 ${st} gün seri` : ''}`;
   $('#annivWrap').innerHTML = anniversaries().map(({c, t}) =>
     `<div class="anniv">🎂 <span><b>${esc(c.name || 'İsimsiz')}</b> ile tanışalı tam <b>${t}</b> oldu!</span><button class="btn small" data-anniv="${c.id}">Kutla</button></div>`).join('');
-  const cs = real(), by = [0, 1, 2].map(i => cs.filter(c => String(c.by ?? 2) === String(i)).length);
+  const cs = real(), by = [0, 0, 0];
+  cs.forEach(c => by[+(c.by ?? 2)]++);
+  friendLite.forEach(c => { const v = +(c.by ?? 2); by[v === 2 ? 2 : 1 - v]++; });
+  const together = cs.length + friendLite.length;
   $('#goalWrap').innerHTML = `<div class="goal">
-      <div class="g-top"><b>🤝 Birlikte ${GOAL} kedi</b><span>${cs.length}/${GOAL}</span></div>
+      <div class="g-top"><b>🤝 Birlikte ${GOAL} kedi</b><span>${together}/${GOAL}</span></div>
       <span class="gbar">${by.map((v, i) => `<i class="g${i}" style="width:${Math.min(100, v / GOAL * 100)}%"></i>`).join('')}</span>
       <span class="glegend"><i class="dot g0"></i>${esc(DB.players[0])} ${by[0]} · <i class="dot g1"></i>${esc(DB.players[1])} ${by[1]} · <i class="dot g2"></i>İkimiz ${by[2]}</span>
     </div>`;
@@ -1118,14 +1174,17 @@ const hide = id => $(id).classList.remove('show');
 const isOpen = id => $(id).classList.contains('show');
 
 /* ---------- binder view ---------- */
-let curBinder = null, page = 0;
-const binderCards = () => DB.cards.filter(c => c.binderId === curBinder.id);
-const pageCount = () => Math.max(1, Math.ceil((binderCards().length + 1) / 9));
-function openBinder(b){
+let curBinder = null, page = 0, bvSource = null, bvReadonly = false;
+const binderCards = () => (bvSource || DB.cards).filter(c => c.binderId === curBinder.id);
+const pageCount = () => Math.max(1, Math.ceil((binderCards().length + (bvReadonly ? 0 : 1)) / 9));
+function openBinder(b, opts = {}){
   curBinder = b; page = 0;
+  bvSource = opts.cards || null; bvReadonly = !!opts.readonly;
+  $('#bvEdit').classList.toggle('hidden', bvReadonly);
+  $('#addCard').classList.toggle('hidden', bvReadonly);
   $('#bvTitle').textContent = b.name;
   $('#page').style.cssText = colorVars(b);
-  $('#bvCover').innerHTML = coverHTML(b) + charmsHTML(b);
+  $('#bvCover').innerHTML = coverHTML(b, bvSource || DB.cards) + charmsHTML(b);
   renderPage();
   const book = $('#book');
   book.classList.remove('open');
@@ -1133,7 +1192,7 @@ function openBinder(b){
   setTimeout(() => book.classList.add('open'), 260);
 }
 function closeBinder(){
-  $('#bvCover').innerHTML = coverHTML(curBinder) + charmsHTML(curBinder);
+  $('#bvCover').innerHTML = coverHTML(curBinder, bvSource || DB.cards) + charmsHTML(curBinder);
   $('#book').classList.remove('open');
   setTimeout(() => { hide('#binderView'); renderShelf(); }, 900);
 }
@@ -1145,7 +1204,7 @@ function renderPage(){
   for (let i = page * 9; i < page * 9 + 9; i++) {
     const c = cards[i];
     if (c) html += `<button class="pocket" data-cid="${c.id}">${miniHTML(c)}</button>`;
-    else if (i === cards.length) html += `<button class="pocket add" data-add="1"><div><b>+</b>kedi ekle</div></button>`;
+    else if (i === cards.length && !bvReadonly) html += `<button class="pocket add" data-add="1"><div><b>+</b>kedi ekle</div></button>`;
     else html += `<div class="pocket empty"></div>`;
   }
   $('#grid').innerHTML = html;
@@ -1177,7 +1236,7 @@ $('#grid').addEventListener('click', e => {
   if (swiped) return;
   const p = e.target.closest('.pocket'); if (!p) return;
   if (p.dataset.add) return openEditor(null);
-  if (p.dataset.cid) openViewer(DB.cards.find(c => c.id === p.dataset.cid));
+  if (p.dataset.cid) openViewer(binderCards().find(c => c.id === p.dataset.cid), {readonly:bvReadonly});
 });
 
 /* ---------- card viewer ---------- */
@@ -1191,12 +1250,16 @@ function apply(){
   vCard.style.setProperty('--mx', clamp(50 + 70*Math.sin(ey*r), 0, 100) + '%');
   vCard.style.setProperty('--my', clamp(50 - 90*Math.sin(ex*r), 0, 100) + '%');
 }
+let viewOpts = {};
 function syncViewerButtons(){
-  const c = curCard;
-  $('#vSeen').classList.toggle('hidden', !!c.sample || c.rarity === 'legendary');
+  const c = curCard, ro = !!viewOpts.readonly;
+  $('#vSeen').classList.toggle('hidden', ro || !!c.sample || c.rarity === 'legendary');
+  $('#vEdit').classList.toggle('hidden', ro);
+  $('#vTrade').classList.toggle('hidden', ro || !sb || !friends.length || !!c.sample);
+  $('#vAsk').classList.toggle('hidden', !ro);
 }
 function openViewer(c, opts = {}){
-  curCard = c; rx = ry = tx = ty = 0;
+  curCard = c; viewOpts = opts; rx = ry = tx = ty = 0;
   vScene.innerHTML = cardHTML(c) + (opts.reveal ? `<div class="mystery"><svg class="m-logo"><use href="#logo"/></svg><div class="q">?</div><div class="tap">dokun!</div></div>` : '');
   vCard = vScene.querySelector('.card');
   apply(); syncViewerButtons();
@@ -1359,7 +1422,8 @@ function earnedBadges(){
   add('season', cs.some(c => c.season));
   add('streak7', (DB.streak.best || 0) >= 7);
   add('quiz', DB.quizRight >= 10);
-  add('team', cs.length >= GOAL);
+  add('team', cs.length + friendLite.length >= GOAL);
+  add('trade', DB.tradesDone > 0);
   return out;
 }
 function checkAwards(){
@@ -1401,7 +1465,7 @@ function renderAwards(){
     <div class="panel"><h3>🏅 Rozetler · ${Object.keys(DB.badges).length}/${BADGES.length}</h3><div class="badges">${badges}</div>
       <p style="margin-top:10px" class="hint-txt">Kazandığın rozetleri binder kapaklarına sticker olarak yapıştırabilirsin (binder ⚙️ ayarları).</p></div>
     <div class="panel"><h3>👫 İsimlerimiz</h3><p class="hint-txt">"Birlikte ${GOAL} kedi" hedefinde ve "Kim buldu?" kısmında görünür.</p>
-      <div class="p-names"><input class="txt" id="pName0" maxlength="12" value="${esc(DB.players[0])}"><input class="txt" id="pName1" maxlength="12" value="${esc(DB.players[1])}"></div></div>
+      <div class="p-names"><input class="txt" id="pName0" maxlength="12" value="${esc(DB.players[0])}"><input class="txt" id="pName1" maxlength="12" value="${esc(DB.players[1])}" ${friends.length ? 'disabled title="Arkadaşının kendi seçtiği isim"' : ''}></div></div>
     <div class="panel"><h3>⚙️ Diğer</h3><div class="row" style="justify-content:flex-start">
       ${GIFT.enabled ? '<button class="btn soft small" id="replayGift">🎁 Hediye açılışını tekrar oynat</button>' : ''}
       ${samples ? '<button class="btn soft small" id="clearSamples">🧹 Örnek kedileri sil</button>' : ''}
@@ -1411,7 +1475,8 @@ $('#awardsBtn').onclick = openAwards;
 $('#awardsClose').onclick = () => hide('#awards');
 $('#awardsBody').addEventListener('input', e => {
   const m = e.target.id?.match(/^pName(\d)$/); if (!m) return;
-  DB.players[+m[1]] = e.target.value.trim() || (m[1] === '0' ? 'Ben' : 'O');
+  if (m[1] === '0') return setMyName(e.target.value.trim());
+  DB.players[1] = e.target.value.trim() || 'O';
   persist(); renderShelf();
 });
 $('#awardsBody').addEventListener('click', e => {
@@ -1904,14 +1969,304 @@ $('#qNext').onclick = nextQuestion;
 $('#quizBtn').onclick = () => { quiz.streak = 0; quiz.cur = null; show('#quiz'); nextQuestion(); };
 $('#quizClose').onclick = () => hide('#quiz');
 
+/* ---------- cloud: shared collection & trading (Supabase) ---------- */
+let sb = null, me = null, myProfile = null, friends = [], friendLite = [], trades = [];
+let syncing = false, syncAgain = false, pushT = null, nameT = null, friendData = null, tradeCache = {};
+const INBOX = 'inbox';
+const stable = v => v && typeof v === 'object'
+  ? (Array.isArray(v) ? '[' + v.map(stable).join(',') + ']'
+    : '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}')
+  : JSON.stringify(v);
+function hcard(o){ const s = stable(o); let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + s.length; }
+const friendName = id => friends.find(f => f.id === id)?.name || 'Arkadaşın';
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); }); }
+function schedulePush(){ if (!sb) return; clearTimeout(pushT); pushT = setTimeout(refreshCloud, 1500); }
+function setMyName(v){
+  DB.players[0] = v || 'Ben'; saveLocal(); renderShelf();
+  if (!sb) return;
+  clearTimeout(nameT);
+  nameT = setTimeout(async () => { await sb.from('profiles').update({name:DB.players[0]}).eq('id', me); if (myProfile) myProfile.name = DB.players[0]; }, 700);
+}
+async function cloudInit(){
+  if (!CLOUD.url || !CLOUD.key) return;
+  try {
+    await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js');
+    const client = supabase.createClient(CLOUD.url, CLOUD.key, {auth:{persistSession:true, autoRefreshToken:true, storageKey:'maemae-auth'}});
+    let {data:{session}} = await client.auth.getSession();
+    if (!session) { const r = await client.auth.signInAnonymously(); if (r.error) throw r.error; session = r.data.session; }
+    sb = client; me = session.user.id;
+    await refreshCloud();
+    setInterval(() => { if (!document.hidden) refreshCloud(); }, 20000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCloud(); });
+  } catch (e) { console.warn('cloud', e); notify('☁️ Bağlanamadım, kartlar şimdilik sadece bu telefonda'); }
+}
+async function refreshCloud(){
+  if (!sb) return;
+  if (syncing) { syncAgain = true; return; }
+  syncing = true;
+  try {
+    await pushLocal();
+    const arrived = await pullMine();
+    await loadSocial();
+    saveLocal(); renderShelf(); renderTradeBadge();
+    if (isOpen('#tradeView')) renderTrades();
+    if (curBinder && isOpen('#binderView') && !bvReadonly) renderPage();
+    if (arrived.length) onArrived(arrived);
+  } catch (e) { console.warn('sync', e); }
+  finally { syncing = false; if (syncAgain) { syncAgain = false; refreshCloud(); } }
+}
+const syncedBinders = () => DB.binders.filter(b => !b.sample || DB.cards.some(c => c.binderId === b.id && !c.sample));
+async function upsertCards(list, now){
+  const S = DB.sync;
+  const row = c => ({id:c.id, owner:me, data:c, updated_at:now});
+  for (let i = 0; i < list.length; i += 8) {
+    const chunk = list.slice(i, i + 8);
+    const {error} = await sb.from('cards').upsert(chunk.map(row));
+    if (!error) { chunk.forEach(c => S.cards[c.id] = hcard(c)); continue; }
+    for (const c of chunk) {
+      const r = await sb.from('cards').upsert(row(c));
+      if (!r.error || r.error.code === '42501') S.cards[c.id] = hcard(c);   // 42501: card now belongs to someone else
+      else throw r.error;
+    }
+  }
+}
+async function pushLocal(){
+  const S = DB.sync, now = new Date().toISOString();
+  await upsertCards(DB.cards.filter(c => !c.sample && S.cards[c.id] !== hcard(c)), now);
+  const goneC = Object.keys(S.cards).filter(id => !DB.cards.some(c => c.id === id));
+  if (goneC.length) {
+    const {error} = await sb.from('cards').delete().eq('owner', me).in('id', goneC);
+    if (error) throw error;
+    goneC.forEach(id => delete S.cards[id]);
+  }
+  const bs = syncedBinders(), upB = bs.filter(b => S.binders[b.id] !== hcard(b));
+  if (upB.length) {
+    const {error} = await sb.from('binders').upsert(upB.map(b => ({owner:me, id:b.id, data:b, updated_at:now})));
+    if (error) throw error;
+    upB.forEach(b => S.binders[b.id] = hcard(b));
+  }
+  const goneB = Object.keys(S.binders).filter(id => !bs.some(b => b.id === id));
+  if (goneB.length) {
+    const {error} = await sb.from('binders').delete().eq('owner', me).in('id', goneB);
+    if (error) throw error;
+    goneB.forEach(id => delete S.binders[id]);
+  }
+}
+async function pullMine(){
+  const S = DB.sync;
+  const {data, error} = await sb.from('cards').select('id,data').eq('owner', me);
+  if (error) throw error;
+  const server = new Map(data.map(r => [r.id, r.data]));
+  const arrived = [];
+  for (const [id, sc] of server) {
+    const i = DB.cards.findIndex(c => c.id === id);
+    if (i < 0) { DB.cards.push(sc); S.cards[id] = hcard(sc); if (sc.binderId === INBOX) arrived.push(sc); }
+    else if (hcard(DB.cards[i]) === S.cards[id] && hcard(sc) !== S.cards[id]) { DB.cards[i] = sc; S.cards[id] = hcard(sc); }
+  }
+  const gone = DB.cards.filter(c => !c.sample && S.cards[c.id] && !server.has(c.id));
+  if (gone.length) {
+    DB.cards = DB.cards.filter(c => !gone.includes(c));
+    gone.forEach(c => delete S.cards[c.id]);
+  }
+  if (DB.cards.some(c => c.binderId === INBOX) && !DB.binders.some(b => b.id === INBOX))
+    DB.binders.unshift({id:INBOX, name:'📬 Takastan gelenler', color:'sky', charms:['💌','✨'], stickers:[]});
+  return arrived;
+}
+async function loadSocial(){
+  const p = await sb.from('profiles').select('id,name,code').eq('id', me).single();
+  if (p.error) throw p.error;
+  myProfile = p.data;
+  if (myProfile.name === 'Kedi sever' && DB.players[0] !== 'Ben') {
+    await sb.from('profiles').update({name:DB.players[0]}).eq('id', me); myProfile.name = DB.players[0];
+  } else if (myProfile.name !== 'Kedi sever' && !nameT) DB.players[0] = myProfile.name;
+  const fr = await sb.from('friends').select('friend_id');
+  if (fr.error) throw fr.error;
+  const ids = fr.data.map(r => r.friend_id);
+  friends = []; friendLite = [];
+  if (ids.length) {
+    const [ps, lc] = await Promise.all([
+      sb.from('profiles').select('id,name').in('id', ids),
+      sb.from('cards').select('id,owner,by:data->>by,gift:data->>gift').in('owner', ids)
+    ]);
+    friends = ps.data || [];
+    friendLite = (lc.data || []).filter(c => c.gift !== 'true');
+    if (friends[0]) DB.players[1] = friends[0].name;
+  }
+  const tr = await sb.from('trades').select('*').order('created_at', {ascending:false}).limit(40);
+  if (tr.error) throw tr.error;
+  trades = tr.data;
+  for (const t of trades) {
+    const key = t.id + ':' + t.status;
+    if (DB.seenTrades.includes(key)) continue;
+    DB.seenTrades.push(key);
+    if (t.status === 'pending' && t.to_user === me) {
+      notify(`🔄 ${esc(friendName(t.from_user))} ${t.want_card ? 'sana takas teklif etti!' : 'sana bir kart hediye etmek istiyor 🎁'}`, true); sfx.chime();
+    } else if (t.from_user === me && t.status === 'accepted') notify(`✅ ${esc(friendName(t.to_user))} teklifini kabul etti!`, true);
+    else if (t.from_user === me && t.status === 'declined') notify(`❌ ${esc(friendName(t.to_user))} teklifini reddetti`);
+  }
+  DB.seenTrades = DB.seenTrades.slice(-200);
+}
+function onArrived(list){
+  DB.tradesDone += list.length; saveLocal(); checkAwards();
+  notify(`📬 Takastan ${list.length} yeni kart geldi!`, true);
+  if (!isOpen('#editor')) openViewer(list[0], {reveal:true});
+}
+function renderTradeBadge(){
+  const n = trades.filter(t => t.status === 'pending' && t.to_user === me).length;
+  $('#tradeCnt').textContent = n; $('#tradeCnt').classList.toggle('hidden', !n);
+}
+async function openTrades(){
+  if (!sb) return notify(CLOUD.url ? '☁️ Bağlanıyor, birazdan tekrar dene' : '🔄 Takas için önce ortak kayıt yerini kurmamız lazım');
+  show('#tradeView'); renderTrades(); refreshCloud();
+}
+const tradeCard = id => DB.cards.find(c => c.id === id) || tradeCache[id];
+async function renderTrades(){
+  const pend = trades.filter(t => t.status === 'pending');
+  const need = [...new Set(pend.flatMap(t => [t.offer_card, t.want_card]).filter(id => id && !tradeCard(id)))];
+  if (need.length) { const {data} = await sb.from('cards').select('id,data').in('id', need); (data || []).forEach(r => tradeCache[r.id] = r.data); }
+  const mini = id => { const c = tradeCard(id); return c ? `<button class="pocket t-mini" data-view="${id}">${miniHTML(c)}</button>` : '<div class="pocket empty t-mini"></div>'; };
+  const nm = s => `<b>${esc(s || 'İsimsiz')}</b>`;
+  const row = (t, inc) => `<div class="trow">
+      <div class="t-cards">${mini(t.offer_card)}${t.want_card ? `<span class="t-arrow">⇄</span>${mini(t.want_card)}` : '<span class="t-arrow">🎁</span>'}</div>
+      <p>${inc
+        ? (t.want_card ? `${nm(friendName(t.from_user))} sana ${nm(t.offer_name)} kartını veriyor, karşılığında ${nm(t.want_name)} kartını istiyor`
+                       : `${nm(friendName(t.from_user))} sana ${nm(t.offer_name)} kartını hediye ediyor`)
+        : (t.want_card ? `Sen: ${nm(t.offer_name)} → ${nm(friendName(t.to_user))}: ${nm(t.want_name)} · cevap bekleniyor`
+                       : `${nm(t.offer_name)} hediyen ${nm(friendName(t.to_user))} için bekliyor`)}</p>
+      <div class="row">${inc
+        ? `<button class="btn" data-acc="${t.id}">${t.want_card ? '✓ Kabul et' : '💕 Teşekkürler, al!'}</button><button class="btn soft" data-dec="${t.id}">✕ Reddet</button>`
+        : `<button class="btn soft small" data-cancel="${t.id}">↩️ Geri al</button>`}</div></div>`;
+  const ICON = {accepted:'✅', declined:'❌', cancelled:'↩️', failed:'⚠️'};
+  const done = trades.filter(t => t.status !== 'pending').slice(0, 8);
+  const incoming = pend.filter(t => t.to_user === me), outgoing = pend.filter(t => t.from_user === me);
+  $('#tradeBody').innerHTML = `
+    <div class="panel"><h3>👫 Arkadaşlar</h3>
+      <div class="my-code">Senin kodun: <b>${esc(myProfile?.code || '…')}</b><button class="btn soft small" id="shareCode">📤 Gönder</button></div>
+      <div class="field" style="margin:12px 0 4px"><label for="myName">Adın <small>(arkadaşın böyle görecek)</small></label><input class="txt" id="myName" maxlength="12" value="${esc(myProfile?.name === 'Kedi sever' ? '' : DB.players[0])}" placeholder="Adını yaz"></div>
+      ${friends.map(f => `<div class="friend-row"><b>${esc(f.name)}</b><button class="btn small" data-friend="${f.id}">📚 Kütüphanesi</button></div>`).join('')
+        || '<p class="hint-txt" style="margin-top:8px">Henüz arkadaş yok. Kodunu arkadaşına gönder ya da onun kodunu yaz 👇</p>'}
+      <div class="p-names" style="margin-top:10px"><input class="txt" id="friendCode" maxlength="6" placeholder="Arkadaşının kodu" autocapitalize="characters" autocomplete="off"><button class="btn" id="addFriend">Ekle</button></div>
+    </div>
+    <div class="panel"><h3>📥 Gelen teklifler</h3>${incoming.map(t => row(t, true)).join('') || '<p class="hint-txt">Şu an gelen teklif yok</p>'}</div>
+    <div class="panel"><h3>📤 Gönderdiklerin</h3>${outgoing.map(t => row(t, false)).join('') || '<p class="hint-txt">Bekleyen teklifin yok. Bir kartını açıp "🔄 Takas et" de, ya da arkadaşının kütüphanesinden "🔄 Bunu iste" de!</p>'}</div>
+    ${done.length ? `<div class="panel"><h3>🕘 Geçmiş</h3>${done.map(t => `<div class="hist">${ICON[t.status]} ${esc(t.from_user === me ? 'Sen' : friendName(t.from_user))}: ${esc(t.offer_name || '?')}${t.want_card ? ` ⇄ ${esc(t.want_name || '?')}` : ' 🎁'}</div>`).join('')}</div>` : ''}`;
+}
+$('#tradeBtn').onclick = openTrades;
+$('#tradeClose').onclick = () => hide('#tradeView');
+$('#tradeBody').addEventListener('input', e => { if (e.target.id === 'myName') setMyName(e.target.value.trim()); });
+$('#tradeBody').addEventListener('click', async e => {
+  const t = e.target;
+  if (t.closest('#shareCode')) {
+    const text = `maemae arkadaş kodum: ${myProfile.code} 🐾 ${location.origin + location.pathname}`;
+    try { if (navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); notify('📋 Kod kopyalandı'); } } catch {}
+    return;
+  }
+  if (t.closest('#addFriend')) {
+    const code = $('#friendCode').value.trim(); if (!code) return;
+    const {error} = await sb.rpc('add_friend', {friend_code:code});
+    if (error) return notify('😿 ' + esc(error.message));
+    notify('👫 Arkadaş eklendi!', true); sfx.chime();
+    await refreshCloud(); return;
+  }
+  const v = t.closest('[data-view]');
+  if (v) { const c = tradeCard(v.dataset.view); if (c) openViewer(c, {readonly:!DB.cards.includes(c)}); return; }
+  const f = t.closest('[data-friend]'); if (f) return openFriend(f.dataset.friend);
+  const acc = t.closest('[data-acc]'), dec = t.closest('[data-dec]'), can = t.closest('[data-cancel]');
+  if (acc || dec) {
+    const id = (acc || dec).dataset[acc ? 'acc' : 'dec'];
+    const {data, error} = await sb.rpc('respond_trade', {trade_id:id, accept:!!acc});
+    if (error) notify('😿 ' + esc(error.message));
+    else if (data === 'failed') notify('⚠️ Kartlardan biri artık yok, takas iptal oldu');
+    else if (!acc) notify('Teklif reddedildi');
+    return refreshCloud();
+  }
+  if (can) { await sb.rpc('cancel_trade', {trade_id:can.dataset.cancel}); notify('↩️ Teklif geri alındı'); return refreshCloud(); }
+});
+
+async function loadFriendCards(fid){
+  const {data, error} = await sb.from('cards').select('data').eq('owner', fid);
+  if (error) { notify('😿 Arkadaşının kartları yüklenemedi'); return null; }
+  return data.map(r => r.data);
+}
+async function openFriend(fid){
+  const f = friends.find(x => x.id === fid); if (!f) return;
+  notify('📚 Kütüphane yükleniyor…');
+  const [cards, bs] = await Promise.all([loadFriendCards(fid), sb.from('binders').select('data').eq('owner', fid)]);
+  if (!cards || bs.error) return;
+  const binders = bs.data.map(r => r.data);
+  const orphans = cards.filter(c => !binders.some(b => b.id === c.binderId));
+  if (orphans.length) { binders.push({id:'__other', name:'Diğer kediler', color:'lilac', charms:[], stickers:[]}); orphans.forEach(c => c.binderId = '__other'); }
+  friendData = {f, cards, binders};
+  $('#fvTitle').textContent = `📚 ${f.name} · kütüphane`;
+  const per = innerWidth < 560 ? 2 : 3;
+  const tiles = binders.map(b => `<button class="binder-tile" data-bid="${esc(b.id)}">${charmsHTML(b)}${coverHTML(b, cards)}</button>`);
+  let html = '';
+  for (let i = 0; i < tiles.length; i += per) html += `<div class="shelf-row" style="--n:${per}">${tiles.slice(i, i + per).join('')}</div><div class="plank"></div>`;
+  $('#fvShelf').innerHTML = html || '<p class="empty-note">Henüz hiç kedisi yok 🐾</p>';
+  show('#friendView');
+}
+$('#fvClose').onclick = () => hide('#friendView');
+$('#fvShelf').addEventListener('click', e => {
+  const t = e.target.closest('.binder-tile'); if (!t || !friendData) return;
+  const b = friendData.binders.find(x => x.id === t.dataset.bid);
+  t.classList.add('shake');
+  setTimeout(() => { t.classList.remove('shake'); openBinder(b, {cards:friendData.cards, readonly:true}); }, 420);
+});
+
+let pickCbFn = null, pickPool = [];
+function openPicker(title, cards, withGift, cb){
+  pickCbFn = cb; pickPool = cards;
+  $('#pkTitle').textContent = title;
+  $('#pkGrid').innerHTML = (withGift ? `<button class="pocket add" data-gift="1"><div><b>🎁</b>Hiçbiri,<br>hediye et</div></button>` : '')
+    + cards.map(c => `<button class="pocket" data-cid="${c.id}">${miniHTML(c)}</button>`).join('')
+    || '<p class="hint-txt" style="grid-column:1/-1;text-align:center">Burada kart yok 🐾</p>';
+  show('#pickView');
+}
+$('#pkClose').onclick = () => hide('#pickView');
+$('#pkGrid').addEventListener('click', e => {
+  const p = e.target.closest('.pocket'); if (!p || !pickCbFn) return;
+  if (p.dataset.gift) return pickCbFn(null);
+  const c = pickPool.find(x => x.id === p.dataset.cid); if (c) pickCbFn(c);
+});
+const inPendingTrade = id => trades.some(t => t.status === 'pending' && (t.offer_card === id || t.want_card === id));
+async function sendTrade(to, offer, want){
+  await refreshCloud();
+  const {error} = await sb.from('trades').insert({from_user:me, to_user:to, offer_card:offer.id, want_card:want?.id || null,
+    offer_name:offer.name || 'İsimsiz', want_name:want ? (want.name || 'İsimsiz') : null});
+  if (error) return notify('😿 Teklif gönderilemedi: ' + esc(error.message));
+  notify(want ? '🔄 Takas teklifi gönderildi!' : '🎁 Hediye teklifi gönderildi!', true); sfx.sparkle(2);
+  hide('#pickView'); closeViewer();
+  await refreshCloud();
+}
+$('#vTrade').onclick = async () => {
+  const mine = curCard, f = friends[0]; if (!f) return;
+  if (inPendingTrade(mine.id)) return notify('Bu kart zaten bekleyen bir teklifte ⏳');
+  const theirs = await loadFriendCards(f.id); if (!theirs) return;
+  openPicker(`${f.name} kartlarından hangisini istiyorsun?`, theirs, true, want => {
+    const q = want ? `Takas teklifi:\nSen veriyorsun: ${mine.name || 'İsimsiz'}\nİstiyorsun: ${want.name || 'İsimsiz'}\n\nGönderilsin mi?`
+                   : `${mine.name || 'Bu kart'} ${f.name} için hediye olarak gönderilsin mi? 🎁`;
+    if (confirm(q)) sendTrade(f.id, mine, want);
+  });
+};
+$('#vAsk').onclick = () => {
+  const want = curCard, f = friendData?.f || friends.find(x => tradeCache[want.id]) || friends[0]; if (!f) return;
+  if (inPendingTrade(want.id)) return notify('Bu kart zaten bekleyen bir teklifte ⏳');
+  const mine = DB.cards.filter(c => !c.sample && !inPendingTrade(c.id));
+  openPicker(`${want.name || 'Bu kart'} için hangi kartını vereceksin?`, mine, false, offer => {
+    if (confirm(`Takas teklifi:\nSen veriyorsun: ${offer.name || 'İsimsiz'}\nİstiyorsun: ${want.name || 'İsimsiz'}\n\nGönderilsin mi?`)) sendTrade(f.id, offer, want);
+  });
+};
+
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  if (isOpen('#pickView')) return hide('#pickView');
   if (isOpen('#quiz')) return hide('#quiz');
   for (const id of ['#editor','#bEditor']) if (isOpen(id)) return hide(id);
   if (isOpen('#mapView') && $('#mapView').classList.contains('pick')) return hide('#mapView');
   if (isOpen('#viewer')) return closeViewer();
-  for (const id of ['#mapView','#fame','#awards']) if (isOpen(id)) return hide(id);
-  if (isOpen('#binderView')) closeBinder();
+  for (const id of ['#mapView','#fame','#awards','#tradeView']) if (isOpen(id)) return hide(id);
+  if (isOpen('#binderView')) return closeBinder();
+  if (isOpen('#friendView')) hide('#friendView');
 });
 
 (async () => {
@@ -1921,6 +2276,7 @@ addEventListener('keydown', e => {
   lastPer = innerWidth < 560 ? 2 : 3;
   renderShelf();
   if (GIFT.enabled && !DB.giftOpened) setTimeout(showGiftIntro, 400);
+  cloudInit();
 })();
 </script>
 </body>
