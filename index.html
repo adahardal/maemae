@@ -1,0 +1,1927 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>maemae</title>
+<meta name="theme-color" content="#fff7fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="maemae">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Grandstander:wght@600;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{ --ink:#3d2c3e; --soft:#f4e9f0; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:Quicksand,system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle,rgba(255,182,210,.35) 0 3px,transparent 3.5px) 0 0/34px 34px,
+    radial-gradient(circle at 15% 5%,#ffd9ea 0,transparent 40%),
+    radial-gradient(circle at 95% 40%,#d9ecff 0,transparent 45%),
+    #fff7fb;
+  min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* ---------- shared buttons ---------- */
+.btn{font-family:Grandstander;font-weight:800;font-size:16px;border:0;cursor:pointer;border-radius:99px;padding:11px 18px;background:var(--ink);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2);transition:transform .12s}
+.btn.soft{background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(61,44,62,.12)}
+.btn.danger{background:#fff;color:#d6456f;box-shadow:0 3px 0 rgba(214,69,111,.2)}
+.btn.small{font-size:14px;padding:8px 13px}
+.btn:active{transform:scale(.94)}
+.btn:disabled{opacity:.5}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 3px 0 rgba(61,44,62,.12);font-size:20px;cursor:pointer;display:grid;place-items:center;color:var(--ink);flex:none}
+.icon-btn:disabled{opacity:.45;cursor:default}
+#prevPage,#nextPage{font-size:30px;line-height:1;padding-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+
+/* ---------- library / shelf ---------- */
+.library{width:min(100%,680px);margin:0 auto;padding:18px 16px 60px}
+.lib-head{display:flex;align-items:center;justify-content:center}
+.logo-big{display:flex;align-items:center;gap:10px}
+.logo-big svg{width:46px;height:42px}
+.logo-big h1{font-family:Grandstander;font-weight:900;font-size:34px;margin:0;line-height:1}
+.logo-big p{margin:2px 0 0;font-weight:700;font-size:13px;opacity:.6}
+.toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.lib-stats{margin:12px 0 0;font-weight:700;font-size:14px;opacity:.7;text-align:center}
+.next-reward{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:min(100%,420px);margin:12px auto 0;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 3px 0 rgba(61,44,62,.1);font-weight:700;font-size:14px}
+.next-reward b{font-family:Grandstander;font-weight:800}
+.next-reward .bar{display:block;height:9px;border-radius:9px;background:var(--soft);margin:7px 0 4px;overflow:hidden}
+.next-reward .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff8fc0,#b58cff,#7fc8ff)}
+.next-reward small{opacity:.6}
+.shelf-row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:22px;align-items:end;padding:34px 18px 0}
+.plank{height:16px;margin:0 2px;border-radius:5px;background:linear-gradient(#f8e1cb,#ebc6a4);box-shadow:0 10px 16px -8px rgba(130,80,50,.45),inset 0 2px 0 rgba(255,255,255,.6)}
+.binder-tile{all:unset;display:block;position:relative;cursor:pointer;container-type:inline-size;transition:transform .2s}
+.binder-tile:hover{transform:translateY(-4px)}
+.binder-tile:active{transform:scale(.97)}
+.binder-tile .binder{aspect-ratio:.78}
+.add-tile{aspect-ratio:.78;border-radius:3cqw 6cqw 6cqw 3cqw;border:3px dashed #e5c9d8;display:grid;place-items:center;text-align:center;font-family:Grandstander;font-weight:800;font-size:9cqw;color:#c99bb4;background:rgba(255,255,255,.5)}
+.add-tile b{display:block;font-size:22cqw;line-height:1}
+
+/* ---------- binder cover ---------- */
+.binder{
+  position:relative;overflow:hidden;border-radius:3cqw 6cqw 6cqw 3cqw;
+  background:
+    radial-gradient(circle,rgba(255,255,255,.5) 0 1.3cqw,transparent 1.5cqw) 0 0/11cqw 11cqw,
+    radial-gradient(circle,rgba(255,255,255,.35) 0 .8cqw,transparent 1cqw) 5.5cqw 5.5cqw/11cqw 11cqw,
+    linear-gradient(160deg,var(--a),var(--b));
+  box-shadow:inset 0 0 0 .9cqw rgba(255,255,255,.4),0 5cqw 9cqw -4cqw rgba(90,30,90,.5);
+}
+.binder.clear{background:
+    radial-gradient(circle,rgba(255,255,255,.9) 0 .8cqw,transparent 1cqw) 0 0/9cqw 9cqw,
+    repeating-linear-gradient(120deg,rgba(255,170,220,.55) 0 8%,rgba(170,230,255,.55) 16%,rgba(210,255,200,.5) 24%,rgba(220,190,255,.55) 32%),
+    linear-gradient(#ffffffcc,#f1eaffcc)}
+.binder.gold{background:
+    radial-gradient(circle,rgba(255,255,255,.6) 0 1cqw,transparent 1.2cqw) 0 0/10cqw 10cqw,
+    linear-gradient(135deg,#fff3c4,#e8b84a 38%,#fff0b3 55%,#d39a2c 80%,#ffe08a)}
+.binder.galaxy{background:
+    radial-gradient(circle,#fff 0 .5cqw,transparent .7cqw) 0 0/13cqw 15cqw,
+    radial-gradient(circle,#ffd6f5 0 .4cqw,transparent .6cqw) 6cqw 8cqw/11cqw 12cqw,
+    radial-gradient(circle at 30% 30%,#8a5cff99,transparent 50%),
+    radial-gradient(circle at 70% 75%,#ff6fb599,transparent 50%),
+    linear-gradient(160deg,#2a1f5e,#0f0b2e)}
+.binder.bubble{background:
+    radial-gradient(circle,transparent 0 4cqw,rgba(255,255,255,.75) 4.2cqw 4.9cqw,transparent 5.1cqw) 3cqw 5cqw/20cqw 22cqw,
+    radial-gradient(circle,rgba(255,255,255,.9) 0 1cqw,transparent 1.2cqw) 0 0/14cqw 14cqw,
+    linear-gradient(160deg,#c9f2ff,#e8d6ff 50%,#ffd6ec)}
+.binder .spine{position:absolute;left:0;top:0;bottom:0;width:11cqw;background:linear-gradient(90deg,rgba(0,0,0,.14),rgba(255,255,255,.3) 65%,rgba(0,0,0,.08))}
+.binder .gloss{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 42%,transparent 50%);pointer-events:none}
+.binder .heart{position:absolute;left:55%;top:40%;width:60cqw;aspect-ratio:1/.9;transform:translate(-50%,-50%)}
+.binder .heart-out,.binder .heart-in{position:absolute;clip-path:url(#heartClip)}
+.binder .heart-out{inset:0;background:#fff}
+.binder .heart-in{inset:6%;background:linear-gradient(#fff6fb,#ffe3f0);display:grid;place-items:center}
+.binder .heart-in img{width:62%;height:62%;object-fit:contain;margin-top:-6%}
+.binder .heart-in img.photo{width:100%;height:100%;object-fit:cover;margin:0}
+.binder .label{position:absolute;left:17cqw;right:7cqw;bottom:9cqw;background:#fff;border-radius:4cqw;padding:2.6cqw 3cqw 2cqw;text-align:center;transform:rotate(-2deg);box-shadow:0 1cqw 2cqw rgba(0,0,0,.12)}
+.binder .label b{display:block;font-family:Grandstander;font-weight:900;font-size:8cqw;line-height:1.05;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.binder .label span{font-size:5.2cqw;font-weight:700;opacity:.6}
+.binder .stk{position:absolute;font-size:12cqw;line-height:1;transform:rotate(var(--r));z-index:2;
+  filter:drop-shadow(.9cqw 0 0 #fff) drop-shadow(-.9cqw 0 0 #fff) drop-shadow(0 .9cqw 0 #fff) drop-shadow(0 -.9cqw 0 #fff) drop-shadow(0 1cqw 1.2cqw rgba(0,0,0,.25))}
+
+/* charms */
+.charms{position:absolute;left:3cqw;top:-3cqw;z-index:3;display:flex;pointer-events:none}
+.charms::before{content:"";position:absolute;left:3cqw;top:0;width:7cqw;height:7cqw;border-radius:50%;border:1.3cqw solid #d4d4de;box-shadow:0 .5cqw 1cqw rgba(0,0,0,.2)}
+.charm{position:relative;transform-origin:50% 0;animation:swing var(--t) ease-in-out infinite alternate;margin-right:-2cqw;--amp:7deg}
+.charm .chain{width:1.4cqw;height:var(--len);margin:0 auto;background:radial-gradient(circle,#dcdce6 0 .6cqw,transparent .7cqw) 50% 0/1.4cqw 1.8cqw repeat-y}
+.charm .gem{display:block;font-size:13cqw;line-height:1;filter:drop-shadow(.9cqw 0 0 #fff) drop-shadow(-.9cqw 0 0 #fff) drop-shadow(0 .9cqw 0 #fff) drop-shadow(0 -.9cqw 0 #fff) drop-shadow(0 1.2cqw 1.4cqw rgba(0,0,0,.3))}
+@keyframes swing{from{transform:rotate(calc(var(--amp) * -1))}to{transform:rotate(var(--amp))}}
+.shake .charm{--amp:24deg;animation-duration:.22s!important}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:16px 16px 40px;background:rgba(70,45,80,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.overlay.show{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+#mapView{z-index:15}
+#mapView.pick{z-index:35}
+#viewer{z-index:20}
+#editor,#bEditor{z-index:30}
+#giftIntro{z-index:40;background:radial-gradient(circle at 50% 40%,#ffe0ef,#ffb3d4 60%,#ff8fc0);justify-content:center}
+
+/* notifications */
+#notify{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:min(92vw,420px)}
+.note{background:#fff;border-radius:16px;padding:10px 16px;font-weight:700;font-size:14px;box-shadow:0 10px 30px -10px rgba(60,20,70,.5);animation:noteIn .35s cubic-bezier(.2,1.4,.4,1);text-align:center}
+.note.big{font-family:Grandstander;font-weight:800;font-size:17px;background:linear-gradient(135deg,#fff,#fff1f8);border:2px solid #ffc4dd}
+.note.out{animation:noteOut .3s forwards}
+@keyframes noteIn{from{transform:translateY(-30px) scale(.8);opacity:0}}
+@keyframes noteOut{to{transform:translateY(-20px);opacity:0}}
+
+/* binder view */
+.bv-head{width:min(94vw,470px,calc((100dvh - 210px) / 1.3));min-width:min(94vw,300px);display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.bv-head h2,.ov-title{margin:0;font-family:Grandstander;font-weight:900;font-size:22px;color:#fff;text-shadow:0 2px 6px rgba(60,20,60,.35);text-align:center;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.book{position:relative;width:min(94vw,470px,calc((100dvh - 210px) / 1.3));min-width:min(94vw,300px);perspective:1800px}
+.page{position:relative;border-radius:10px 16px 16px 10px;padding:14px 12px 14px 40px;
+  background:
+    linear-gradient(115deg,transparent 40%,rgba(255,255,255,.5) 46%,transparent 52%),
+    linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,255,255,.7)),
+    linear-gradient(160deg,var(--a),var(--b));
+  box-shadow:0 18px 40px -14px rgba(60,20,70,.55);transform-origin:left center}
+.page::before{content:"";position:absolute;inset:6px 6px 6px 32px;border:2px dotted rgba(255,255,255,.95);border-radius:8px;pointer-events:none}
+.rings{position:absolute;left:6px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none}
+.rings i{display:block;width:24px;height:14px;border-radius:8px;background:linear-gradient(#fdfdff,#bfc2cf 60%,#e9eaf2);box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.pocket{all:unset;position:relative;aspect-ratio:5/7;border-radius:6px;background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),0 1px 3px rgba(80,40,80,.1);container-type:inline-size;cursor:pointer;padding:4%}
+.pocket::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,transparent 28%,rgba(255,255,255,.5) 36%,transparent 44%,transparent 62%,rgba(255,255,255,.28) 66%,transparent 72%)}
+.pocket.add{display:grid;place-items:center;text-align:center;font-family:Grandstander;font-weight:800;color:#b890a8;font-size:13px;border:2px dashed rgba(184,144,168,.5)}
+.pocket.add b{display:block;font-size:30px;line-height:1}
+.pocket.empty{cursor:default}
+.mini{position:relative;width:100%;height:100%;container-type:inline-size}
+.mini .card{width:100%;height:100%}
+.mini .face{box-shadow:0 1.5cqw 4cqw rgba(70,30,90,.25)}
+.cover{position:absolute;inset:0;z-index:5;transform-origin:left center;transition:transform .85s cubic-bezier(.55,.05,.3,1);backface-visibility:hidden;-webkit-backface-visibility:hidden;container-type:inline-size}
+.cover .binder{position:absolute;inset:0}
+.cover .charms{top:2cqw;left:2cqw}
+.cover .charm .gem{font-size:9cqw}
+.book.open .cover{transform:rotateY(-178deg);pointer-events:none}
+.bv-foot{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;color:#fff;font-family:Grandstander;font-weight:800}
+
+/* viewer */
+.v-scene-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+#toast{height:44px;display:flex;align-items:center;font-family:Grandstander;font-weight:900;font-size:28px;opacity:0;transform:scale(.6);transition:.35s cubic-bezier(.2,1.6,.4,1);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.25);text-align:center}
+#toast.show{opacity:1;transform:scale(1)}
+#toast.rare{color:#8fd6ff}
+#toast.epic{color:#f0b8ff}
+#toast.mythic,#toast.legendary{background:linear-gradient(90deg,#ff8ac6,#ffd36b,#86f5a4,#6ddcff,#c3a1ff,#ff8ac6);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:slide 2s linear infinite;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+#toast.legendary{background-image:linear-gradient(90deg,#fff,#ffd6e8,#ffe2a8,#fff)}
+.v-hint{font-size:13px;font-weight:700;color:#fff;opacity:.8;margin:14px 0 10px;text-align:center}
+.v-btns{max-width:420px}
+.zoomin{animation:zoomin .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes zoomin{from{transform:scale(.35) translateY(30%);opacity:0}}
+
+/* mystery card */
+.mystery{position:absolute;inset:0;z-index:8;border-radius:5cqw;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;color:#fff;
+  background:radial-gradient(circle,rgba(255,255,255,.35) 0 1cqw,transparent 1.2cqw) 0 0/9cqw 9cqw,linear-gradient(155deg,#ff9ed2,#b58cff 55%,#7fc8ff);
+  box-shadow:0 2.5cqw 7cqw rgba(70,30,90,.35),inset 0 0 0 2.4cqw rgba(255,255,255,.35)}
+.mystery::after{content:"";position:absolute;inset:-6cqw;border-radius:10cqw;background:radial-gradient(closest-side,var(--glow),transparent);opacity:0;z-index:-1;pointer-events:none}
+.mystery .m-logo{width:20cqw;height:18cqw;color:var(--ink)}
+.mystery .q{font-family:Grandstander;font-weight:900;font-size:42cqw;line-height:.9;text-shadow:0 1.5cqw 0 rgba(0,0,0,.12)}
+.mystery .tap{font-family:Grandstander;font-weight:800;font-size:6.5cqw;animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-1.5cqw)}}
+.mystery.charging{animation:jiggle .09s linear infinite}
+.mystery.charging::after{animation:glowup 1.1s forwards}
+@keyframes jiggle{0%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}100%{transform:rotate(-2.5deg)}}
+@keyframes glowup{to{opacity:var(--gi);transform:scale(1.35)}}
+.mystery.away{animation:away .24s ease-in forwards}
+@keyframes away{to{transform:rotateY(90deg) scale(1.08);opacity:0}}
+
+/* ---------- card ---------- */
+.scene{
+  width:min(78vw,340px,calc((100dvh - 260px) * .714));aspect-ratio:5/7;perspective:1100px;
+  container-type:inline-size;touch-action:none;cursor:grab;position:relative;
+  user-select:none;-webkit-user-select:none;
+}
+.scene.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.85)}100%{transform:scale(1)}}
+.card{
+  --rx:0deg;--ry:0deg;--mx:50%;--my:50%;
+  position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transform:rotateX(var(--rx)) rotateY(var(--ry));
+  transition:transform .8s cubic-bezier(.2,1.25,.35,1);
+}
+.card.dragging{transition:none}
+.card.hovering{transition:transform .15s ease-out}
+.face{
+  position:absolute;inset:0;border-radius:5cqw;overflow:hidden;isolation:isolate;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 2.5cqw 7cqw rgba(70,30,90,.28),0 .6cqw 1.5cqw rgba(70,30,90,.18);
+  background:var(--frame);padding:4.2cqw;
+}
+.back{transform:rotateY(180deg)}
+.card[data-r=mythic] .face,.card[data-r=legendary] .face{background-size:300% 300%;animation:foil 9s linear infinite}
+@keyframes foil{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes slide{to{background-position:300% 0}}
+
+.holo,.glitter,.glare{position:absolute;inset:0;pointer-events:none}
+.holo{
+  background-image:repeating-linear-gradient(115deg,#ff8ac6 0%,#ffd76e 6%,#9dff9a 12%,#6fe3ff 18%,#b79bff 24%,#ff8ac6 30%);
+  background-size:400% 400%;background-position:var(--mx) var(--my);
+  mix-blend-mode:color-dodge;
+}
+.frame-holo{opacity:var(--hf);z-index:1;mix-blend-mode:hard-light}
+.art-holo{opacity:var(--ha);z-index:4;mix-blend-mode:overlay}
+.glitter{
+  opacity:var(--gl);z-index:4;mix-blend-mode:screen;
+  background:
+    radial-gradient(circle,#fff 0 .3cqw,transparent .5cqw) 0 0/3.1cqw 3.1cqw,
+    radial-gradient(circle,#c9f6ff 0 .25cqw,transparent .42cqw) 1.3cqw 1.7cqw/4.3cqw 4.3cqw,
+    radial-gradient(circle,#ffe9a8 0 .32cqw,transparent .5cqw) .7cqw 2.6cqw/5.7cqw 5.7cqw;
+  -webkit-mask-image:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.25) 40%,transparent 70%);
+          mask-image:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.25) 40%,transparent 70%);
+}
+.glare{z-index:6;opacity:var(--glare);mix-blend-mode:soft-light;
+  background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.95),rgba(255,255,255,0) 55%)}
+
+.inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;gap:2cqw}
+.top{display:flex;align-items:center;justify-content:space-between;height:8cqw;padding:0 1cqw}
+.brand{display:flex;align-items:center;gap:1.3cqw;font-family:Grandstander;font-weight:800;font-size:4.4cqw;color:var(--brand-ink)}
+.brand svg{width:7.2cqw;height:6.5cqw}
+.badge{font-family:Grandstander;font-weight:900;font-size:3.3cqw;letter-spacing:.1em;padding:1cqw 2.8cqw;border-radius:99px;color:#fff;background:var(--badge);box-shadow:inset 0 -.5cqw 0 rgba(0,0,0,.15),0 .5cqw 1.2cqw rgba(0,0,0,.15)}
+.window{
+  position:relative;flex:1;overflow:hidden;border-radius:30cqw 30cqw 4cqw 4cqw;
+  background:var(--art);border:1.3cqw solid var(--win-border);
+  box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.5),inset 0 -3cqw 6cqw rgba(0,0,0,.08);
+}
+.twinkle{position:absolute;inset:0;display:none;
+  background:
+    radial-gradient(circle,#fff 0 .4cqw,transparent .6cqw) 0 0/11cqw 13cqw,
+    radial-gradient(circle,#fff 0 .3cqw,transparent .5cqw) 5cqw 7cqw/9cqw 10cqw;
+  animation:tw 2.4s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.35}to{opacity:1}}
+.moon,.bigheart{position:absolute;display:none;width:78%;left:11%;top:6%;filter:drop-shadow(0 0 3cqw rgba(255,220,130,.75))}
+.bigheart{width:86%;left:7%;top:8%;filter:drop-shadow(0 0 3cqw rgba(255,255,255,.8))}
+.cat{
+  position:absolute;left:50%;bottom:5%;width:74%;height:80%;object-fit:contain;z-index:3;
+  transform:translateX(-50%);
+  filter:drop-shadow(1.1cqw 0 0 #fff) drop-shadow(-1.1cqw 0 0 #fff) drop-shadow(0 1.1cqw 0 #fff) drop-shadow(0 -1.1cqw 0 #fff) drop-shadow(0 1.6cqw 1.6cqw rgba(40,20,60,.3));
+}
+.cat.photo{width:76%;height:68%;bottom:9%;object-fit:cover;border-radius:5cqw;transform:translateX(-50%) rotate(-3deg)}
+.cat.pixel{image-rendering:pixelated}
+.floaters{position:absolute;inset:0;z-index:5;display:none;pointer-events:none}
+.floaters span{position:absolute;color:#fff;font-size:var(--s);text-shadow:0 0 1.5cqw #fff,0 0 3cqw #ffe18a;animation:float 2.6s ease-in-out infinite;animation-delay:var(--d)}
+.floaters span::before{content:"✦"}
+@keyframes float{0%,100%{transform:translateY(0) scale(.6);opacity:.2}50%{transform:translateY(-3cqw) scale(1.1);opacity:1}}
+.plate{background:var(--plate);border-radius:4cqw;padding:1.8cqw 3cqw 1.4cqw;text-align:center;border:.9cqw solid var(--win-border);position:relative;z-index:2}
+.name{font-family:Grandstander;font-weight:900;font-size:7.6cqw;line-height:1.1;display:inline-block;padding:0 1cqw;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:3cqw;font-weight:700;color:var(--meta);margin-top:.4cqw}
+.meta .paws{font-size:2.8cqw;letter-spacing:.2cqw}
+
+.card[data-r=common]{
+  --frame:linear-gradient(160deg,#fffaf2,#fff0e6);
+  --win-border:#f1dfcb;--plate:#fff;--meta:#a08f84;--brand-ink:#8c7266;
+  --art:radial-gradient(circle,#ffdbe7 0 1.6cqw,transparent 1.8cqw) 0 0/9cqw 9cqw,linear-gradient(#fff8ef,#ffeef3);
+  --badge:#b8a79b;--star:#f2b84b;
+  --hf:0;--ha:0;--gl:0;--glare:.15;
+}
+.card[data-r=rare]{
+  --frame:linear-gradient(155deg,#8fd6ff,#c6f6e2 50%,#9cb9ff);
+  --win-border:#fff;--plate:rgba(255,255,255,.88);--meta:#4d86b5;--brand-ink:#2a5d8a;
+  --art:radial-gradient(circle at 22% 30%,#fff 0 6cqw,transparent 6.2cqw),radial-gradient(circle at 33% 26%,#fff 0 7cqw,transparent 7.2cqw),radial-gradient(circle at 80% 20%,#fff 0 4.5cqw,transparent 4.7cqw),radial-gradient(circle at 88% 23%,#fff 0 5cqw,transparent 5.2cqw),linear-gradient(#9fdcff,#e3f6ff 70%,#d4ffe8);
+  --badge:linear-gradient(90deg,#3aa6f4,#3fcfab);--star:#3aa6f4;
+  --hf:.4;--ha:0;--gl:.35;--glare:.3;
+}
+.card[data-r=epic]{
+  --frame:linear-gradient(155deg,#c28cff,#ff9bd6 50%,#90a3ff);
+  --win-border:#fff2fb;--plate:rgba(255,255,255,.9);--meta:#9558c9;--brand-ink:#6a2f9e;
+  --art:radial-gradient(circle at 50% 110%,#ffb3dc 0,transparent 60%),linear-gradient(#6a4ad6,#b86ee3 60%,#ff9fcf);
+  --badge:linear-gradient(90deg,#9a4dff,#ff5fb6);--star:#b04dff;
+  --hf:.65;--ha:.3;--gl:.6;--glare:.35;
+}
+.card[data-r=mythic]{
+  --frame:linear-gradient(135deg,#ffe38a,#ffb3a7,#d6b4ff,#9ff0ff,#b8ffc4,#ffe38a);
+  --win-border:#fff4c9;--plate:linear-gradient(#2b2264,#40308c);--meta:#ffe7a8;--brand-ink:#5c3796;
+  --art:radial-gradient(circle at 25% 30%,rgba(255,120,200,.5),transparent 40%),radial-gradient(circle at 78% 62%,rgba(90,220,255,.45),transparent 45%),linear-gradient(#1c1947,#382c78 60%,#6c4bb3);
+  --badge:linear-gradient(90deg,#ff6fb5,#ffb84d,#4fc6ff,#a98bff);--star:#ffb400;
+  --hf:.9;--ha:.45;--gl:1;--glare:.45;
+}
+.card[data-r=legendary]{
+  --frame:linear-gradient(135deg,#ffb6d5,#ff7aa8,#ffd1a8,#ff9ecf,#ffe0ef,#ffb6d5);
+  --win-border:#fff0f6;--plate:linear-gradient(#7a1f4a,#b02e6b);--meta:#ffd6e8;--brand-ink:#9c2a5c;
+  --art:radial-gradient(circle at 50% 45%,rgba(255,255,255,.55),transparent 55%),linear-gradient(#ff8fb8,#ffc2d6 60%,#ffe7ef);
+  --badge:linear-gradient(90deg,#ff4f8b,#ffb347,#ff4f8b);--star:#ff4f8b;
+  --hf:1;--ha:.5;--gl:1;--glare:.5;
+}
+.card[data-r=epic] .twinkle,.card[data-r=mythic] .twinkle,.card[data-r=legendary] .twinkle{display:block}
+.card[data-r=mythic] .moon,.card[data-r=legendary] .bigheart{display:block}
+.card[data-r=epic] .floaters,.card[data-r=mythic] .floaters,.card[data-r=legendary] .floaters{display:block}
+.card[data-r=epic] .floaters span:nth-child(n+5){display:none}
+.card[data-r=legendary] .floaters span{text-shadow:0 0 1.5cqw #fff,0 0 3cqw #ff8fb8}
+.card[data-r=legendary] .floaters span::before{content:"♥"}
+.card[data-r=mythic] .badge,.card[data-r=legendary] .badge{background-size:300% 100%;animation:slide 3s linear infinite}
+.card[data-r=common] .name{color:#5a4343}
+.card[data-r=rare] .name{background:linear-gradient(90deg,#2489dc,#22bf9f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card[data-r=epic] .name{background:linear-gradient(90deg,#8a4dff,#ff4fae,#8a4dff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 5s linear infinite}
+.card[data-r=mythic] .name{background:linear-gradient(90deg,#ff7cbf,#ffd36b,#86f5a4,#6ddcff,#c3a1ff,#ff7cbf);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 3s linear infinite;filter:drop-shadow(0 0 .9cqw rgba(255,255,255,.55))}
+.card[data-r=legendary] .name{background:linear-gradient(90deg,#ffd6e8,#fff,#ffe2a8,#ffd6e8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 3s linear infinite;filter:drop-shadow(0 0 .9cqw rgba(255,180,210,.8))}
+.card[data-r=mythic] .plate::before,.card[data-r=mythic] .plate::after,
+.card[data-r=legendary] .plate::before,.card[data-r=legendary] .plate::after{content:"✦";position:absolute;top:2cqw;color:#ffe7a8;font-size:4cqw}
+.card[data-r=legendary] .plate::before,.card[data-r=legendary] .plate::after{content:"♥";color:#ffd6e8}
+.card[data-r=mythic] .plate::before,.card[data-r=legendary] .plate::before{left:3cqw}
+.card[data-r=mythic] .plate::after,.card[data-r=legendary] .plate::after{right:3cqw}
+
+/* back */
+.back-inner{
+  position:relative;z-index:2;height:100%;border-radius:3.5cqw;
+  background:radial-gradient(circle,rgba(255,170,200,.22) 0 1.2cqw,transparent 1.4cqw) 0 0/8cqw 8cqw,#fffdf8;
+  border:1.3cqw solid var(--win-border);
+  display:flex;flex-direction:column;padding:3.2cqw 4cqw 2.6cqw;gap:1.2cqw;
+}
+.back-head{display:flex;align-items:center;gap:2.2cqw}
+.back-head svg{width:10cqw;height:9cqw;flex:none}
+.back-title{font-family:Grandstander;font-weight:900;font-size:5.8cqw;line-height:1.05}
+.back-sub{font-size:3.1cqw;font-weight:700;color:#9a8592}
+.sex{font-size:.9em}
+.sex.f{color:#ff5f9e}.sex.m{color:#3a9cf0}
+.stats{display:flex;flex-direction:column;justify-content:space-evenly;flex:1}
+.stat{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:3.15cqw;line-height:1.1}
+.bul{font-size:.6em;color:var(--star,#ff8fc0);margin-right:.6em;vertical-align:.15em}
+.stars{display:flex;letter-spacing:.2cqw;flex:none}
+.stars i{font-style:normal;font-size:4cqw;line-height:1;color:#ebe1d6}
+.stars i.on{color:var(--star)}
+.comment{font-size:3.1cqw;font-weight:600;line-height:1.3;background:rgba(255,230,240,.6);border-radius:2.5cqw;padding:1.6cqw 2.4cqw;font-style:italic;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.back-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:2cqw;font-size:3.1cqw;font-weight:700;border-top:.4cqw dashed #eadccf;padding-top:1.4cqw}
+.back-foot div:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.total{font-family:Grandstander;font-weight:900;font-size:4.8cqw;color:var(--star);white-space:nowrap}
+.letter{flex:1;overflow:auto;font-family:Caveat,cursive;font-weight:700;font-size:7cqw;line-height:8.8cqw;color:#8a2453;padding:1cqw 2cqw;
+  background:repeating-linear-gradient(transparent 0 8.4cqw,rgba(255,120,170,.28) 8.4cqw 8.8cqw)}
+.letter .sign{text-align:right;margin-top:1cqw}
+
+.burst{position:absolute;left:50%;top:50%;z-index:20;pointer-events:none;font-size:22px;color:#ffc94d;text-shadow:0 0 8px #fff;animation:burst .9s ease-out forwards}
+@keyframes burst{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--bx)),calc(-50% + var(--by))) scale(1.2) rotate(90deg);opacity:0}}
+
+/* ---------- forms (editors) ---------- */
+.sheet{background:#fffdfb;border-radius:26px;width:min(100%,470px);padding:20px 18px 22px;margin:auto 0;box-shadow:0 20px 50px -20px rgba(60,20,70,.6)}
+.sheet h2{margin:0 0 14px;font-family:Grandstander;font-weight:900;font-size:24px;text-align:center}
+.field{margin-bottom:16px}
+.field > label,.field > .lbl{display:block;font-family:Grandstander;font-weight:800;font-size:15px;margin-bottom:7px}
+.field small{font-weight:600;opacity:.6;font-family:Quicksand}
+.txt{width:100%;font:600 16px Quicksand,sans-serif;color:var(--ink);border:2px solid #f0e2ea;background:#fff;border-radius:14px;padding:10px 12px;outline:none}
+.txt:focus{border-color:#e5a9c8}
+textarea.txt{resize:vertical;min-height:70px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:0;cursor:pointer;border-radius:99px;padding:8px 13px;background:var(--soft);font-family:Grandstander;font-weight:800;font-size:14px}
+.seg button.on{background:var(--ink);color:#fff}
+.photo-row{display:flex;align-items:center;gap:14px}
+.ph{width:96px;height:96px;border-radius:22px;background:linear-gradient(#fff6fb,#ffe3f0);display:grid;place-items:center;overflow:hidden;flex:none;box-shadow:inset 0 0 0 3px #fff,0 2px 8px rgba(0,0,0,.08)}
+.ph img{width:80%;height:80%;object-fit:contain}
+.ph img.photo{width:100%;height:100%;object-fit:cover}
+.ph img.pixel{image-rendering:pixelated}
+.photo-btns{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+label.btn input{display:none}
+.dots{display:flex;gap:8px}
+.dots button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #eee;cursor:pointer}
+.dots button.on{box-shadow:0 0 0 3px var(--ink)}
+.estats{display:flex;flex-direction:column;gap:4px}
+.estat{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:15px}
+.estat .st{flex:none}
+.estat .st button{border:0;background:none;font-size:26px;line-height:1;padding:0 2px;cursor:pointer;color:#ebe1d6}
+.estat .st button.on{color:#ffb400}
+.loc-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.loc-state{font-weight:700;font-size:14px;width:100%;opacity:.75}
+.tok-note{font-weight:700;font-size:13px;opacity:.65;margin-top:6px}
+.sheet-foot{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:6px}
+.sheet-foot .grow{flex:1}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatches button{width:40px;height:40px;border-radius:12px;border:3px solid #fff;box-shadow:0 0 0 2px #eee;cursor:pointer;position:relative}
+.swatches button.on{box-shadow:0 0 0 3px var(--ink)}
+.charm-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:7px}
+.charm-pick button{aspect-ratio:1;border:0;border-radius:14px;background:var(--soft);font-size:24px;cursor:pointer;position:relative}
+.charm-pick button.on{background:#ffd6ea;box-shadow:0 0 0 3px #ff8fc0}
+.locked{opacity:.45}
+.locked::after{content:"🔒";position:absolute;right:-3px;bottom:-3px;font-size:13px}
+.b-preview{width:150px;margin:0 auto 18px;container-type:inline-size;padding-top:4cqw;position:relative}
+.b-preview .binder{aspect-ratio:.78}
+.hint-txt{font-size:13px;font-weight:700;opacity:.55}
+
+/* ---------- fame ---------- */
+.wide{width:min(100%,520px)}
+.ov-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.ov-head .ov-title{text-align:left;font-size:26px}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:end;margin:16px 0 18px}
+.pod{all:unset;cursor:pointer;text-align:center;color:#fff}
+.pod .pocket{display:block;width:100%;background:rgba(255,255,255,.25)}
+.pod .medal{font-size:30px;line-height:1;margin-bottom:4px;display:block}
+.pod .pts{font-family:Grandstander;font-weight:900;font-size:17px;margin-top:6px;display:block;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+.panel{background:#fffdfb;border-radius:22px;padding:14px 16px;margin-bottom:14px;box-shadow:0 10px 30px -14px rgba(60,20,70,.5)}
+.panel h3{margin:0 0 8px;font-family:Grandstander;font-weight:900;font-size:17px}
+.panel p{margin:0 0 8px;font-size:14px;font-weight:600}
+.rank{all:unset;display:flex;align-items:center;gap:10px;width:100%;padding:7px 0;border-bottom:1px dashed #f0e2ea;cursor:pointer;box-sizing:border-box}
+.rank:last-child{border:0}
+.rank .n{font-family:Grandstander;font-weight:900;width:26px;text-align:center;opacity:.6}
+.thumb{width:38px;height:38px;border-radius:12px;background:linear-gradient(#fff6fb,#ffe3f0);overflow:hidden;display:grid;place-items:center;flex:none}
+.thumb img{width:85%;height:85%;object-fit:contain}
+.thumb img.photo{width:100%;height:100%;object-fit:cover}
+.rank .who{flex:1;min-width:0}
+.rank .who b{display:block;font-family:Grandstander;font-weight:800;font-size:16px}
+.rank .who span{font-size:12px;font-weight:700;opacity:.55}
+.rank .pts{font-family:Grandstander;font-weight:900;color:#f0a400}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.champ{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px;padding:5px 0}
+.champ b{font-family:Grandstander;font-weight:800}
+.empty-note{text-align:center;color:#fff;font-weight:700;margin-top:30px}
+
+/* awards */
+.rw{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed #f0e2ea}
+.rw:last-child{border:0}
+.rw-ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--soft);flex:none;filter:grayscale(1);opacity:.55}
+.rw.done .rw-ic,.rw.next .rw-ic{filter:none;opacity:1}
+.rw.done .rw-ic{background:#ffe3f0}
+.rw.next .rw-ic{background:#fff3c4;box-shadow:0 0 0 3px #ffd768}
+.rw-t{flex:1;min-width:0}
+.rw-t b{display:block;font-family:Grandstander;font-weight:800;font-size:15px}
+.rw-t span{font-size:13px;font-weight:600;opacity:.7}
+.rw-s{font-family:Grandstander;font-weight:800;font-size:14px;color:#c99bb4;white-space:nowrap}
+.rw.done .rw-s{color:#3fbf8a}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.bdg{background:var(--soft);border-radius:18px;padding:10px 6px;text-align:center}
+.bdg i{display:block;font-style:normal;font-size:30px;line-height:1.1}
+.bdg b{display:block;font-family:Grandstander;font-weight:800;font-size:13px;margin-top:4px}
+.bdg span{display:block;font-size:11px;font-weight:600;opacity:.6;line-height:1.25;margin-top:2px}
+.bdg.off i{filter:grayscale(1);opacity:.35}
+.bdg.on{background:linear-gradient(160deg,#fff1f8,#f1e8ff);box-shadow:inset 0 0 0 2px #ffc4dd}
+.tokens{display:flex;flex-wrap:wrap;gap:8px}
+.tokens span{background:var(--soft);border-radius:99px;padding:6px 12px;font-family:Grandstander;font-weight:800;font-size:14px}
+
+/* map */
+.map-wrap{width:min(100%,680px);flex:1;display:flex;flex-direction:column;min-height:0}
+#map{flex:1;min-height:62vh;border-radius:22px;overflow:hidden;box-shadow:0 14px 40px -14px rgba(60,20,70,.6);background:#f3ecf2}
+.map-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.cat-pin{width:46px;height:46px;border-radius:50%;border:4px solid #fff;background:linear-gradient(#fff6fb,#ffe3f0);overflow:hidden;display:grid;place-items:center;box-shadow:0 4px 10px rgba(60,20,70,.35)}
+.cat-pin img{width:34px!important;height:34px!important;max-width:none!important;position:static!important;object-fit:contain}
+.cat-pin img.photo{width:38px!important;height:38px!important;object-fit:cover}
+.pick-pin{font-size:34px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.leaflet-container{font-family:Quicksand,sans-serif}
+
+/* gift intro */
+.gift-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;color:#fff}
+.gift-wrap h2{margin:0;font-family:Grandstander;font-weight:900;font-size:30px;text-shadow:0 3px 10px rgba(160,30,90,.35)}
+.gift-wrap p{margin:0;font-weight:700;opacity:.9}
+.giftbox{position:relative;width:170px;height:170px;animation:wob 1.6s ease-in-out infinite;cursor:pointer}
+@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-6px)}}
+.giftbox .body{position:absolute;left:10px;right:10px;bottom:0;height:110px;border-radius:14px;background:linear-gradient(90deg,transparent 42%,#fff 42% 58%,transparent 58%),linear-gradient(#ff6fa8,#ff4f8b);box-shadow:0 16px 30px -10px rgba(140,20,70,.5)}
+.giftbox .lid{position:absolute;left:0;right:0;top:34px;height:36px;border-radius:12px;background:linear-gradient(90deg,transparent 42%,#fff 42% 58%,transparent 58%),linear-gradient(#ff8fbd,#ff6fa8);box-shadow:0 6px 10px -4px rgba(140,20,70,.4);transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .7s}
+.giftbox .lid::before{content:"🎀";position:absolute;left:50%;top:-44px;transform:translateX(-50%);font-size:56px}
+.giftbox.opening{animation:none}
+.giftbox.opening .lid{transform:translateY(-140px) rotate(-25deg);opacity:0}
+
+/* seasons */
+.season{position:absolute;inset:0;z-index:4;pointer-events:none}
+.season span{position:absolute;top:0;font-size:var(--s);opacity:.9;animation:fall var(--du) linear infinite;animation-delay:var(--d)}
+@keyframes fall{from{transform:translateY(-10cqw) rotate(0)}to{transform:translateY(135cqw) rotate(260deg)}}
+.s-winter span::before{content:"❄";color:#fff;text-shadow:0 0 .4cqw #5fa8ff,0 0 1.4cqw #5fa8ff}
+.s-valentine span::before{content:"♥";color:#ff6fa8;text-shadow:0 0 1cqw #fff}
+.s-spring span::before{content:"🌸"}
+.s-summer span::before{content:"🫧"}
+.s-halloween span::before{content:"🦇"}
+.s-autumn span::before{content:"🍁"}
+.s-tag{position:absolute;left:3cqw;bottom:3cqw;z-index:6;font-family:Grandstander;font-weight:800;font-size:2.9cqw;color:var(--ink);background:rgba(255,255,255,.88);border-radius:99px;padding:.7cqw 1.8cqw;box-shadow:0 .5cqw 1cqw rgba(0,0,0,.12)}
+
+/* shelf widgets */
+.anniv{width:min(100%,420px);margin:12px auto 0;background:linear-gradient(135deg,#fff3c4,#ffe0ef);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;box-shadow:0 3px 0 rgba(61,44,62,.1)}
+.anniv span{flex:1}
+.goal{width:min(100%,420px);margin:12px auto 0;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 3px 0 rgba(61,44,62,.1);font-size:14px;font-weight:700}
+.goal .g-top{display:flex;justify-content:space-between}
+.goal .g-top b{font-family:Grandstander;font-weight:800}
+.gbar{display:flex;height:9px;border-radius:9px;background:var(--soft);margin:7px 0 5px;overflow:hidden}
+.g0{background:#7fc8ff}.g1{background:#ff8fc0}.g2{background:#b58cff}
+.gbar i{display:block;height:100%}
+.glegend{font-size:12px;opacity:.75}
+.glegend .dot{width:8px;height:8px}
+
+/* quiz */
+.quiz-card{background:#fffdfb;border-radius:26px;padding:18px;text-align:center;box-shadow:0 20px 50px -20px rgba(60,20,70,.6)}
+.q-score{font-family:Grandstander;font-weight:800;font-size:14px;opacity:.65}
+.q-pic{width:min(62vw,230px);aspect-ratio:1/1.05;margin:12px auto;border-radius:28px;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle,rgba(255,255,255,.6) 0 1.4%,transparent 1.6%) 0 0/9% 9%,linear-gradient(160deg,#ffe3f0,#e4d4ff)}
+.q-pic img{width:80%;height:80%;object-fit:contain;transition:filter .6s}
+.q-pic img.photo{width:100%;height:100%;object-fit:cover}
+.q-pic img.hidden-cat{filter:brightness(0) opacity(.8)}
+.q-pic img.hidden-cat.photo{filter:blur(18px) grayscale(1)}
+.q-ask{font-family:Grandstander;font-weight:900;font-size:22px;margin-bottom:12px}
+.q-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.q-opts button{border:0;cursor:pointer;border-radius:16px;padding:13px 8px;background:var(--soft);font-family:Grandstander;font-weight:800;font-size:16px;transition:transform .12s}
+.q-opts button:active{transform:scale(.95)}
+.q-opts button.right{background:#bff0d8;color:#1f7a52}
+.q-opts button.wrong{background:#ffd0dc;color:#b0304f;animation:jiggle .12s linear 3}
+.p-names{display:flex;gap:8px}
+.p-names .txt{flex:1}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <clipPath id="heartClip" clipPathUnits="objectBoundingBox">
+      <path d="M.5,.96 C.22,.76 0,.58 0,.32 C0,.13 .15,0 .3,0 C.4,0 .47,.06 .5,.13 C.53,.06 .6,0 .7,0 C.85,0 1,.13 1,.32 C1,.58 .78,.76 .5,.96 Z"/>
+    </clipPath>
+  </defs>
+  <symbol id="logo" viewBox="0 0 40 36">
+    <path d="M6 15 L6.5 3 L15 9.5 Q20 8 25 9.5 L33.5 3 L34 15 Q37 21 33 27.5 Q27.5 33.5 20 33.5 Q12.5 33.5 7 27.5 Q3 21 6 15 Z" fill="#fff" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M9.5 8.5 L10 13 L13 10.5 Z M30.5 8.5 L30 13 L27 10.5 Z" fill="#ff9fb8"/>
+    <circle cx="14" cy="19.5" r="2.1" fill="currentColor"/><circle cx="26" cy="19.5" r="2.1" fill="currentColor"/>
+    <ellipse cx="10.5" cy="24" rx="2.4" ry="1.4" fill="#ff9fb8" opacity=".8"/><ellipse cx="29.5" cy="24" rx="2.4" ry="1.4" fill="#ff9fb8" opacity=".8"/>
+    <path d="M17 23.5 q1.5 2.2 3 0 q1.5 2.2 3 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div id="notify"></div>
+
+<!-- ===== LIBRARY ===== -->
+<main class="library">
+  <div class="lib-head">
+    <div class="logo-big"><svg><use href="#logo"/></svg><div><h1>maemae</h1><p>kedi kütüphanemiz</p></div></div>
+  </div>
+  <div class="toolbar">
+    <button class="btn soft small" id="fameBtn">🏆 En iyiler</button>
+    <button class="btn soft small" id="awardsBtn">🏅 Ödüller</button>
+    <button class="btn soft small" id="mapBtn">🗺️ Harita</button>
+    <button class="btn soft small" id="quizBtn">❓ Bilmece</button>
+    <button class="btn soft small" id="soundBtn">🔊</button>
+  </div>
+  <div class="lib-stats" id="libStats"></div>
+  <div id="annivWrap"></div>
+  <div id="nextRewardWrap"></div>
+  <div id="goalWrap"></div>
+  <div id="shelf"></div>
+</main>
+
+<!-- ===== BINDER VIEW ===== -->
+<div class="overlay" id="binderView">
+  <div class="bv-head">
+    <button class="icon-btn" id="bvClose" aria-label="Kapat">✕</button>
+    <h2 id="bvTitle"></h2>
+    <button class="icon-btn" id="bvEdit" aria-label="Binder ayarları">⚙️</button>
+  </div>
+  <div class="book" id="book">
+    <div class="page" id="page">
+      <div class="rings"><i></i><i></i><i></i></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="cover" id="bvCover"></div>
+  </div>
+  <div class="bv-foot">
+    <button class="icon-btn" id="prevPage" aria-label="Önceki sayfa">‹</button>
+    <span id="pageNo"></span>
+    <button class="icon-btn" id="nextPage" aria-label="Sonraki sayfa">›</button>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="addCard">📷 Yeni kedi ekle</button></div>
+</div>
+
+<!-- ===== FAME ===== -->
+<div class="overlay" id="fame">
+  <div class="wide">
+    <div class="ov-head"><h2 class="ov-title">🏆 En iyiler</h2><button class="icon-btn" id="fameClose" aria-label="Kapat">✕</button></div>
+    <div id="fameBody"></div>
+  </div>
+</div>
+
+<!-- ===== AWARDS ===== -->
+<div class="overlay" id="awards">
+  <div class="wide">
+    <div class="ov-head"><h2 class="ov-title">🏅 Ödüller</h2><button class="icon-btn" id="awardsClose" aria-label="Kapat">✕</button></div>
+    <div id="awardsBody"></div>
+  </div>
+</div>
+
+<!-- ===== MAP ===== -->
+<div class="overlay" id="mapView">
+  <div class="map-wrap">
+    <div class="ov-head"><h2 class="ov-title" id="mapTitle">🗺️ Kedi haritası</h2><button class="icon-btn" id="mapClose" aria-label="Kapat">✕</button></div>
+    <div id="map"></div>
+    <div class="map-bar">
+      <button class="btn soft" id="mapHere">📍 Neredeyim?</button>
+      <button class="btn hidden" id="mapPickOk">Bu konumu kaydet</button>
+    </div>
+    <div class="v-hint" id="mapHint"></div>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div class="overlay" id="quiz">
+  <div class="wide">
+    <div class="ov-head"><h2 class="ov-title">❓ Kedi bilmecesi</h2><button class="icon-btn" id="quizClose" aria-label="Kapat">✕</button></div>
+    <div class="quiz-card">
+      <div class="q-score" id="qScore"></div>
+      <div class="q-pic" id="qPic"></div>
+      <div class="q-ask" id="qAsk">Bu hangi kedi?</div>
+      <div class="q-opts" id="qOpts"></div>
+      <div class="row"><button class="btn hidden" id="qNext">Sonraki →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CARD VIEWER ===== -->
+<div class="overlay" id="viewer">
+  <div class="v-scene-wrap">
+    <div id="toast"></div>
+    <div class="scene" id="vScene"></div>
+    <div class="v-hint">Sürükle → döndür · çift dokun → arkasını çevir</div>
+    <div class="row v-btns">
+      <button class="btn soft" id="vFlip">🔄 Çevir</button>
+      <button class="btn soft" id="vSeen">🐾 Yine gördük!</button>
+      <button class="btn soft" id="vShare">📤 Paylaş</button>
+      <button class="btn soft" id="vEdit">✏️ Düzenle</button>
+      <button class="btn soft hidden" id="vGyro">📱 Eğerek oyna</button>
+      <button class="btn" id="vClose">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CARD EDITOR ===== -->
+<div class="overlay" id="editor">
+  <div class="sheet">
+    <h2 id="eTitle">Yeni kedi</h2>
+    <div class="field" id="eTokWrap">
+      <div class="lbl">Özel hak kullan</div>
+      <div class="seg" id="eTok"></div>
+      <div class="tok-note">Ödüllerden kazandığın haklar 🎁</div>
+    </div>
+    <div class="field">
+      <div class="lbl">Fotoğraf</div>
+      <div class="photo-row">
+        <div class="ph"><img id="ePh" alt=""></div>
+        <div class="photo-btns">
+          <label class="btn soft">📷 Çek / seç<input type="file" accept="image/*" id="eFile"></label>
+          <button class="btn soft" id="ePixel">👾 Piksel</button>
+        </div>
+      </div>
+      <div id="eDemoWrap" style="margin-top:10px">
+        <small style="font-weight:700;opacity:.6">Fotoğraf yoksa çizim kedi:</small>
+        <div class="dots" id="eDemo" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div class="field"><label for="eName">İsmi</label><input class="txt" id="eName" maxlength="14" placeholder="Pamuk, Duman, Zeytin…"></div>
+    <div class="field"><label for="ePlace">Nerede bulduk?</label><input class="txt" id="ePlace" maxlength="24" placeholder="Alsancak, Kordon…"></div>
+    <div class="field">
+      <div class="lbl">Haritada yeri</div>
+      <div class="loc-row">
+        <span class="loc-state" id="eLocState"></span>
+        <button class="btn soft small" id="eLocHere">📍 Buradayım</button>
+        <button class="btn soft small" id="eLocMap">🗺️ Haritadan seç</button>
+        <button class="btn soft small hidden" id="eLocDel">✕ Kaldır</button>
+      </div>
+    </div>
+    <div id="eNoteWrap" class="hidden">
+      <div class="field"><label for="eNote">Not 💌</label><textarea class="txt" id="eNote" maxlength="400" rows="5"></textarea></div>
+      <div class="field"><label for="eFrom">Kimden?</label><input class="txt" id="eFrom" maxlength="24"></div>
+    </div>
+    <div id="eCatFields">
+      <div class="field"><div class="lbl">Kim buldu?</div><div class="seg" id="eBy"></div></div>
+      <div class="field"><div class="lbl">Dişi mi erkek mi?</div><div class="seg" id="eGender"></div></div>
+      <div class="field">
+        <div class="lbl">Yaşı</div>
+        <div class="seg" id="eAgeCat"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+          <input class="txt" id="eAge" type="number" inputmode="numeric" min="0" max="30" placeholder="—" style="width:84px">
+          <small style="font-weight:700;opacity:.6">yaş (biliyorsak)</small>
+        </div>
+      </div>
+      <div class="field"><div class="lbl">Puanlar</div><div class="estats" id="eStats"></div></div>
+      <div class="field"><label for="eComment">Yorum <small>(arkada görünür)</small></label><textarea class="txt" id="eComment" maxlength="120" placeholder="Simit verince peşimizden geldi…"></textarea></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn danger hidden" id="eDelete">🗑</button>
+      <button class="btn soft" id="eCancel">Vazgeç</button>
+      <button class="btn grow" id="eSave">🎲 Kaydet ve kartı aç</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BINDER EDITOR ===== -->
+<div class="overlay" id="bEditor">
+  <div class="sheet">
+    <h2 id="bTitle">Yeni binder</h2>
+    <div class="b-preview" id="bPreview"></div>
+    <div class="field"><label for="bName">İsmi</label><input class="txt" id="bName" maxlength="22" placeholder="İzmir'deki kediler"></div>
+    <div class="field"><div class="lbl">Rengi</div><div class="swatches" id="bColors"></div></div>
+    <div class="field"><div class="lbl">Charm'lar <small>(en fazla 4)</small></div><div class="charm-pick" id="bCharms"></div></div>
+    <div class="field"><div class="lbl">Rozet sticker'ları <small>(en fazla 3)</small></div><div class="charm-pick" id="bStickers"></div></div>
+    <div class="sheet-foot">
+      <button class="btn danger hidden" id="bDelete">🗑</button>
+      <button class="btn soft" id="bCancel">Vazgeç</button>
+      <button class="btn grow" id="bSave">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GIFT INTRO ===== -->
+<div class="overlay" id="giftIntro">
+  <div class="gift-wrap">
+    <h2>Sana bir hediye var 🎁</h2>
+    <div class="giftbox" id="giftBox"><div class="body"></div><div class="lid"></div></div>
+    <p>Kutuya dokun ve aç</p>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   HEDİYE AYARLARI — buradaki yazıları kendi notunla değiştir 💌
+   photo: aynı klasöre koyacağın bir fotoğrafın adı (ör. 'hediye.jpg'),
+          ya da null (o zaman çizim kedi kullanılır)
+   ===================================================================== */
+const GIFT = {
+  enabled: false,
+  binderName: '💌 Sadece senin için',
+  cardName: 'Bizim kedi',
+  place: 'Kalbimde',
+  note: 'Buraya sevgilin için yazacağın not gelecek.\nBana gönder, ben yerleştireyim 💕',
+  from: 'Sen',
+  photo: null,
+  demo: 'calico'
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- constants ---------- */
+const RAR = ['common','rare','epic','mythic'];
+const LABEL = {common:'COMMON', rare:'RARE', epic:'EPIC', mythic:'MYTHIC', legendary:'LEGENDARY'};
+const RCOLOR = {common:'#b8a79b', rare:'#3aa6f4', epic:'#b04dff', mythic:'#ffb400', legendary:'#ff4f8b'};
+const GLOW = {common:['#ffffff',.5], rare:['#8fd6ff',.8], epic:['#d08bff',.9], mythic:['#ffd36b',1], legendary:['#ff5f9e',1]};
+const ODDS = [['common',60],['rare',25],['epic',12],['mythic',3]];
+const LUCK_ODDS = [['rare',50],['epic',35],['mythic',15]];
+const STATS = [
+  ['sev','Sevimlilik'],['tuy','Tüylülük'],['bak','Bakım'],
+  ['kon','Konuşkanlık'],['ile','İletişim'],['sevgi','Sevgi'],
+  ['yar','Yaramazlık'],['buy','Büyüklük'],['uys','Uysallık'],
+  ['kac','Kaçma hızı'],['pat','Sokak patronluğu'],['miy','Miyav sesi yüksekliği'],['gob','Göbek gösterme']
+];
+const MAX = STATS.length * 5;
+const GENDERS = [['f','♀ Dişi'],['m','♂ Erkek'],['?','❓ Bilmiyoruz']];
+const AGES = [['baby','🍼 Bebek'],['young','🐱 Genç'],['adult','😺 Yetişkin'],['old','👵 Yaşlı'],['?','❓ Bilmiyoruz']];
+const AGE_TXT = {baby:'Bebek', young:'Genç', adult:'Yetişkin', old:'Yaşlı'};
+const COLORS = {
+  pink:  {a:'#ffc4dd', b:'#ff97c4', ink:'#b23c76'},
+  lilac: {a:'#e4d4ff', b:'#bea2ff', ink:'#6b45b0'},
+  mint:  {a:'#cbf6e4', b:'#86e0bf', ink:'#2b7d63'},
+  sky:   {a:'#d2eaff', b:'#96ccff', ink:'#2d6aa3'},
+  butter:{a:'#fff2b8', b:'#ffd768', ink:'#8a6a12'},
+  peach: {a:'#ffdccb', b:'#ffab88', ink:'#a2502c'},
+  night: {a:'#4a3f7d', b:'#231d47', ink:'#5c3796'},
+  clear: {a:'#ffffff', b:'#efe7ff', ink:'#6b5a7a', cls:'clear', sw:'linear-gradient(135deg,#ffd1ea,#c9efff,#e2ffd6,#e3d1ff)'},
+  gold:  {a:'#fff3c4', b:'#e8b84a', ink:'#8a5a00', cls:'gold', sw:'linear-gradient(135deg,#fff3c4,#e8b84a,#fff0b3,#d39a2c)', lock:10},
+  galaxy:{a:'#3a2a7a', b:'#120d33', ink:'#5c3796', cls:'galaxy', sw:'radial-gradient(circle at 30% 30%,#8a5cff,transparent 60%),linear-gradient(160deg,#2a1f5e,#0f0b2e)', lock:20},
+  bubble:{a:'#c9f2ff', b:'#ffd6ec', ink:'#5a5a9a', cls:'bubble', sw:'linear-gradient(160deg,#c9f2ff,#e8d6ff,#ffd6ec)', lock:75}
+};
+const CHARMS = Object.assign(
+  Object.fromEntries(['🍓','😭','🪩','✨','😼','🧚🏻‍♀️','🪼','🌷','🌸','🌻','🍁','🍄','🍤','🍭','🧋','🎸','🗽','🗿','🎠','💒','🪆','🎏','💌'].map(e => [e, e])),
+  {bow:'🎀', clover:'🍀', star:'⭐️', cherry:'🍒', bear:'🧸', heart:'💖', fish:'🐟', moon:'🌙', paw:'🐾', key:'🗝️', ball:'🎱', ghost:'👻'},
+  Object.fromEntries(['🐈','🌈','👑','🪐','🦄','💎'].map(e => [e, e]))
+);
+const CHARM_LOCK = {'🐈':1, '🌈':5, '👑':10, '🪐':20, '🦄':30, '💎':50};
+const REWARDS = [
+  {n:1,   icon:'🐈', text:'Minik kedi charm\'ı',               give:{charm:'🐈'}},
+  {n:3,   icon:'🍀', text:'1 Şans patisi',                    give:{luck:1}},
+  {n:5,   icon:'🌈', text:'Gökkuşağı charm\'ı',                give:{charm:'🌈'}},
+  {n:10,  icon:'🥇', text:'Altın binder rengi + 👑 charm',     give:{color:'gold', charm:'👑'}},
+  {n:15,  icon:'🍀', text:'2 Şans patisi',                    give:{luck:2}},
+  {n:20,  icon:'🌌', text:'Galaksi binder rengi + 🪐 charm',   give:{color:'galaxy', charm:'🪐'}},
+  {n:30,  icon:'🦄', text:'Unicorn charm\'ı + 3 Şans patisi',  give:{charm:'🦄', luck:3}},
+  {n:50,  icon:'💎', text:'Elmas charm + Mythic garantili kedi', give:{charm:'💎', mythic:1}},
+  {n:75,  icon:'🫧', text:'Köpük binder rengi',               give:{color:'bubble'}},
+  {n:100, icon:'👑', text:'Kendi Legendary kartını yapma hakkı', give:{legend:1}}
+];
+const BADGES = [
+  ['first','🐣','İlk kedi','İlk kartını yap'],
+  ['c5','🐾','5 kedi','5 kedi topla'],
+  ['c10','🎉','10 kedi','10 kedi topla'],
+  ['c25','🏅','25 kedi','25 kedi topla'],
+  ['c50','🏆','50 kedi','50 kedi topla'],
+  ['c100','👑','100 kedi','100 kedi topla'],
+  ['rare','💎','İlk Rare','Rare kart çıkar'],
+  ['epic','🔮','İlk Epic','Epic kart çıkar'],
+  ['mythic','🌙','İlk Mythic','Mythic kart çıkar'],
+  ['night','🌃','Gece kedisi','22:00–05:00 arası kedi ekle'],
+  ['day3','☀️','Kedi günü','Aynı gün 3 kedi ekle'],
+  ['loyal','💞','Sadık dost','Bir kediyi 5 kez gör'],
+  ['upgrade','⬆️','Terfi!','Bir kartın seviyesini yükselt'],
+  ['map5','🗺️','Gezgin','Haritaya 5 kedi işaretle'],
+  ['binders3','📚','Kütüphaneci','3 binder oluştur'],
+  ['star55','⭐','Yıldız kedi','Bir kediye 55+ yıldız ver'],
+  ['story','📝','Hikâyeci','5 kediye yorum yaz'],
+  ['photo','📸','Fotoğrafçı','10 kedi fotoğrafı yükle'],
+  ['gift','💌','Hediye','Hediyeni aç'],
+  ['season','❄️','Mevsim kedisi','Özel mevsim kartı topla'],
+  ['streak7','🔥','Kedi serisi','7 gün üst üste kedi gör'],
+  ['quiz','🕵️','Kedi dedektifi','Bilmecede 10 doğru bil'],
+  ['team','🤝','Takım çalışması','Birlikte 100 kedi']
+];
+const BADGE = Object.fromEntries(BADGES.map(b => [b[0], b]));
+const CATS = {
+  orange:{fur:'#ffb067', stripe:'#e8893a', belly:'#fff4e8', eye:'#3d2c3e'},
+  grey:  {fur:'#bcc2cf', stripe:'#8e95a6', belly:'#f5f6fa', eye:'#3d2c3e'},
+  black: {fur:'#4b4351', stripe:'#352f3a', belly:'#6a6170', eye:'#ffd84d'},
+  white: {fur:'#ffffff', stripe:'#efe3da', belly:'#fff6f0', eye:'#3d2c3e'},
+  calico:{fur:'#fff4e8', stripe:'#f0964a', belly:'#ffffff', eye:'#3d2c3e'}
+};
+const SAMPLE_LOC = {'Alsancak':{lat:38.4378,lng:27.1427}, 'Karşıyaka':{lat:38.4594,lng:27.1105}, 'Bornova':{lat:38.4663,lng:27.2187}, 'Göztepe':{lat:38.3961,lng:27.0857}, 'Fırın önü':{lat:38.4189,lng:27.1287}};
+
+function catSVG(k){
+  const c = CATS[k] || CATS.orange;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="220" viewBox="0 0 200 220">
+<g stroke="#3d2c3e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M138 196 C188 196 194 140 166 126" fill="none" stroke-width="22"/>
+<path d="M138 196 C188 196 194 140 166 126" fill="none" stroke="${c.fur}" stroke-width="12"/>
+<path d="M50 208 C42 150 64 116 100 116 C136 116 158 150 150 208 Z" fill="${c.fur}"/>
+<path d="M78 206 C76 170 86 148 100 148 C114 148 124 170 122 206 Z" fill="${c.belly}" stroke="none"/>
+<ellipse cx="78" cy="206" rx="17" ry="10" fill="${c.belly}"/><ellipse cx="122" cy="206" rx="17" ry="10" fill="${c.belly}"/>
+<path d="M46 80 L50 20 L94 50 Z" fill="${c.fur}"/><path d="M154 80 L150 20 L106 50 Z" fill="${c.fur}"/>
+<path d="M58 64 L60 36 L80 52 Z" fill="#ff9fb8" stroke="none"/><path d="M142 64 L140 36 L120 52 Z" fill="#ff9fb8" stroke="none"/>
+<ellipse cx="100" cy="88" rx="62" ry="50" fill="${c.fur}"/>
+${k === 'calico' ? '<path d="M44 80 C50 52 74 40 96 40 L92 70 C76 74 60 82 44 92 Z" fill="#f0964a" stroke="none"/><path d="M130 44 C146 50 158 64 160 80 L138 74 Z" fill="#4b4351" stroke="none"/>' : `<path d="M88 42 L90 56 M100 40 L100 57 M112 42 L110 56" fill="none" stroke="${c.stripe}" stroke-width="5"/>`}
+<ellipse cx="75" cy="90" rx="9" ry="11" fill="${c.eye}" stroke="${k==='black'?'#3d2c3e':'none'}" stroke-width="2"/><circle cx="78" cy="85.5" r="3.6" fill="#fff" stroke="none"/>
+<ellipse cx="125" cy="90" rx="9" ry="11" fill="${c.eye}" stroke="${k==='black'?'#3d2c3e':'none'}" stroke-width="2"/><circle cx="128" cy="85.5" r="3.6" fill="#fff" stroke="none"/>
+${k==='black'?'<ellipse cx="75" cy="91" rx="3" ry="7" fill="#3d2c3e" stroke="none"/><ellipse cx="125" cy="91" rx="3" ry="7" fill="#3d2c3e" stroke="none"/>':''}
+<ellipse cx="60" cy="107" rx="10" ry="5.5" fill="#ff8fab" opacity=".65" stroke="none"/><ellipse cx="140" cy="107" rx="10" ry="5.5" fill="#ff8fab" opacity=".65" stroke="none"/>
+<path d="M94.5 101 L105.5 101 L100 107.5 Z" fill="#ff7f9e" stroke-width="3"/>
+<path d="M100 107 Q94 116 87 110 M100 107 Q106 116 113 110" fill="none" stroke-width="3.5"/>
+<path d="M40 98 L20 94 M40 106 L20 110 M160 98 L180 94 M160 106 L180 110" fill="none" stroke-width="3"/>
+</g></svg>`;
+}
+const svgURL = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+const catURL = k => svgURL(catSVG(k));
+const MOON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" class="moon" viewBox="0 0 100 100"><path d="M64 8 A44 44 0 1 0 94 70 A36 36 0 1 1 64 8 Z" fill="#ffe7a3" stroke="#3d2c3e" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+const HEART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="184" class="bigheart" viewBox="0 0 100 92"><path d="M50 88 C22 68 4 52 4 30 C4 14 16 4 30 4 C40 4 46 10 50 17 C54 10 60 4 70 4 C84 4 96 14 96 30 C96 52 78 68 50 88Z" fill="#fff" fill-opacity=".5" stroke="#fff" stroke-width="3"/></svg>`;
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="72" viewBox="0 0 40 36"><path d="M6 15 L6.5 3 L15 9.5 Q20 8 25 9.5 L33.5 3 L34 15 Q37 21 33 27.5 Q27.5 33.5 20 33.5 Q12.5 33.5 7 27.5 Q3 21 6 15 Z" fill="#fff" stroke="#3d2c3e" stroke-width="2.6" stroke-linejoin="round"/><path d="M9.5 8.5 L10 13 L13 10.5 Z M30.5 8.5 L30 13 L27 10.5 Z" fill="#ff9fb8"/><circle cx="14" cy="19.5" r="2.1" fill="#3d2c3e"/><circle cx="26" cy="19.5" r="2.1" fill="#3d2c3e"/><ellipse cx="10.5" cy="24" rx="2.4" ry="1.4" fill="#ff9fb8" opacity=".8"/><ellipse cx="29.5" cy="24" rx="2.4" ry="1.4" fill="#ff9fb8" opacity=".8"/><path d="M17 23.5 q1.5 2.2 3 0 q1.5 2.2 3 0" fill="none" stroke="#3d2c3e" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const FLOATERS = Array.from({length:9}, () =>
+  `<span style="left:${(8+Math.random()*80).toFixed(1)}%;top:${(6+Math.random()*75).toFixed(1)}%;--s:${(3+Math.random()*4).toFixed(1)}cqw;--d:${(-Math.random()*2.6).toFixed(2)}s"></span>`).join('');
+
+const SEASONS = {
+  winter:   '❄️ Yılbaşı',
+  valentine:'💘 Sevgililer Günü',
+  spring:   '🌸 Bahar',
+  summer:   '🫧 Yaz',
+  halloween:'🎃 Cadılar Bayramı',
+  autumn:   '🍁 Sonbahar'
+};
+const SEASON_EMOJI = {winter:'❄', valentine:'♥', spring:'🌸', summer:'🫧', halloween:'🦇', autumn:'🍁'};
+function seasonOf(d = new Date()){
+  const md = (d.getMonth() + 1) * 100 + d.getDate();
+  if (md >= 1215 || md <= 115) return 'winter';
+  if (md >= 207 && md <= 221) return 'valentine';
+  if (md >= 320 && md <= 515) return 'spring';
+  if (md >= 701 && md <= 831) return 'summer';
+  if (md >= 1025 && md <= 1101) return 'halloween';
+  if (md >= 1001 && md <= 1130) return 'autumn';
+  return null;
+}
+const FLAKES = Array.from({length:12}, () =>
+  `<span style="left:${(Math.random()*92).toFixed(1)}%;--s:${(2.6+Math.random()*2.6).toFixed(1)}cqw;--du:${(5+Math.random()*5).toFixed(1)}s;--d:${(-Math.random()*10).toFixed(1)}s"></span>`).join('');
+const seasonHTML = c => c.season && SEASONS[c.season]
+  ? `<div class="season s-${c.season}">${FLAKES}</div><div class="s-tag">${SEASONS[c.season]} ${c.createdAt ? new Date(c.createdAt).getFullYear() : ''}</div>` : '';
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+const yesterdayKey = () => { const y = new Date(); y.setDate(y.getDate() - 1); return dayKey(y); };
+const GOAL = 100;
+
+const newSerial = () => '#' + String(Math.floor(Math.random()*999)+1).padStart(3,'0');
+const today = () => new Date().toLocaleDateString('tr-TR');
+const total = c => STATS.reduce((s, [k]) => s + (c.stats[k] || 0), 0);
+const artSrc = c => (c.pixel && c.pixelSrc) || c.photo || catURL(c.demo);
+const imgCls = c => (c.photo ? 'photo ' : '') + (c.pixel && c.pixelSrc ? 'pixel' : '');
+const real = () => DB.cards.filter(c => !c.sample && !c.gift);
+function pickRarity(odds = ODDS){
+  let r = Math.random() * odds.reduce((s, [, p]) => s + p, 0);
+  for (const [k, p] of odds) { if ((r -= p) < 0) return k; }
+  return odds[0][0];
+}
+
+/* ---------- storage (IndexedDB, falls back to memory) ---------- */
+const store = (() => {
+  let dbp = null; const mem = {};
+  const open = () => dbp ||= new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open('maemae', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  });
+  return {
+    async get(k){
+      try { const db = await open(); return await new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+      catch { return mem[k]; }
+    },
+    async set(k, v){
+      mem[k] = v;
+      try { const db = await open(); await new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+      catch {}
+    }
+  };
+})();
+let DB;
+const persist = () => store.set('data', DB);
+
+function seed(){
+  const b1 = {id:uid(), name:'İzmir kedileri', color:'pink', charms:['clover','heart','bow'], stickers:[], sample:true};
+  const b2 = {id:uid(), name:'Ev yolu', color:'mint', charms:['fish','star'], stickers:[], sample:true};
+  const mk = (binderId, o) => Object.assign({id:uid(), binderId, serial:newSerial(), date:today(), photo:null, pixel:false, place:'', gender:'?', ageCat:'?', age:'', stats:{}, comment:'', demo:'orange', sample:true, seen:0, seenTotal:0}, o);
+  return {v:2, binders:[b1, b2], cards:[
+    mk(b1.id, {rarity:'mythic', name:'Pamuk', demo:'white', place:'Alsancak', gender:'f', ageCat:'adult', age:'3',
+      stats:{sev:5,tuy:5,bak:5,kon:2,ile:4,sevgi:5,yar:2,buy:3,uys:5,kac:1,pat:3,miy:2,gob:5}, comment:"Kordon'da güneşlenirken bulduk, simit verince arkadaş olduk."}),
+    mk(b1.id, {rarity:'epic', name:'Duman', demo:'grey', place:'Karşıyaka', gender:'m', ageCat:'old', seen:3,
+      stats:{sev:4,tuy:4,bak:3,kon:5,ile:3,sevgi:4,yar:3,buy:5,uys:3,kac:2,pat:5,miy:5,gob:2}, comment:'Vapur iskelesinin patronu. Herkese miyavlıyor.'}),
+    mk(b1.id, {rarity:'rare', name:'Zeytin', demo:'black', place:'Bornova', gender:'f', ageCat:'young', seen:1,
+      stats:{sev:5,tuy:3,bak:4,kon:3,ile:2,sevgi:3,yar:5,buy:2,uys:1,kac:5,pat:2,miy:3,gob:1}}),
+    mk(b1.id, {rarity:'common', name:'Tarçın', demo:'orange', place:'Göztepe', gender:'m', ageCat:'baby', seen:4,
+      stats:{sev:5,tuy:2,bak:2,kon:4,ile:3,sevgi:4,yar:4,buy:1,uys:3,kac:4,pat:1,miy:4,gob:3}, comment:'Minicik, ayakkabı bağcığına saldırıyor.'}),
+    mk(b2.id, {rarity:'rare', name:'Benek', demo:'calico', place:'Fırın önü', gender:'f', ageCat:'adult',
+      stats:{sev:4,tuy:3,bak:4,kon:2,ile:4,sevgi:5,yar:2,buy:3,uys:4,kac:3,pat:3,miy:2,gob:4}})
+  ]};
+}
+function seedGift(){
+  const b = {id:uid(), name:GIFT.binderName, color:'pink', charms:['💌','bow','🌷'], stickers:[], special:true};
+  const c = {id:uid(), binderId:b.id, rarity:'legendary', name:GIFT.cardName, serial:'#1/1', date:today(), photo:GIFT.photo, pixel:false,
+    demo:GIFT.demo, place:GIFT.place, gender:'?', ageCat:'?', age:'', stats:{}, comment:'', note:GIFT.note, from:GIFT.from, gift:true, seen:0, seenTotal:0};
+  DB.binders.unshift(b); DB.cards.push(c);
+  Object.assign(DB, {giftSeeded:true, giftOpened:false, giftId:c.id});
+}
+function migrate(){
+  DB.v ??= 1;
+  if (DB.v < 2) {
+    const S = ['Pamuk','Duman','Zeytin','Tarçın','Benek'];
+    DB.cards.forEach(c => { if (!c.photo && c.demo && S.includes(c.name)) c.sample = true; });
+    DB.binders.forEach(b => { if (['İzmir kedileri','Ev yolu'].includes(b.name)) b.sample = true; });
+    DB.v = 2;
+  }
+  DB.added ??= DB.cards.filter(c => !c.sample && !c.gift).length;
+  DB.tokens ??= {luck:0, mythic:0, legend:0};
+  DB.claimed ??= []; DB.badges ??= {}; DB.unlocked ??= {charms:[], colors:[]};
+  DB.upgrades ??= 0; DB.rarities ??= [];
+  DB.streak ??= {count:0, best:0, last:null}; DB.players ??= ['Ben', 'O'];
+  DB.sound ??= true; DB.quizRight ??= 0; DB.quizBest ??= 0;
+  DB.cards.forEach(c => {
+    c.seen ??= 0; c.seenTotal ??= 0;
+    if (c.sample && !c.loc && SAMPLE_LOC[c.place]) c.loc = SAMPLE_LOC[c.place];
+  });
+  DB.binders.forEach(b => { b.stickers ??= []; });
+  if (GIFT.enabled && !DB.giftSeeded) seedGift();
+}
+
+/* ---------- card markup ---------- */
+function pawsHTML(c){
+  if (c.rarity === 'legendary') return '💖';
+  if (c.rarity === 'mythic') return c.seenTotal ? `🐾×${c.seenTotal}` : '';
+  const s = c.seen || 0;
+  return '🐾'.repeat(s) + '◦'.repeat(5 - s);
+}
+function frontHTML(c){
+  return `<div class="face front">
+    <div class="holo frame-holo"></div>
+    <div class="inner">
+      <div class="top"><div class="brand"><svg><use href="#logo"/></svg>maemae</div><div class="badge">${LABEL[c.rarity]}</div></div>
+      <div class="window"><div class="twinkle"></div>${MOON_SVG}${HEART_SVG}
+        <img class="cat ${imgCls(c)}" src="${artSrc(c)}" alt="" draggable="false">
+        <div class="holo art-holo"></div><div class="glitter"></div><div class="floaters">${FLOATERS}</div>${seasonHTML(c)}</div>
+      <div class="plate"><span class="name">${esc(c.name || 'İsimsiz')}</span><div class="meta"><span>${c.serial}</span><span class="paws">${pawsHTML(c)}</span><span>${c.date}</span></div></div>
+    </div>
+    <div class="glitter" style="z-index:1"></div><div class="glare"></div></div>`;
+}
+function ageText(c){
+  const p = [];
+  if (AGE_TXT[c.ageCat]) p.push(AGE_TXT[c.ageCat]);
+  if (c.age !== '' && c.age != null) p.push(c.age + ' yaş');
+  return p.join(' · ') || 'Yaşı gizem';
+}
+function backHTML(c){
+  if (c.rarity === 'legendary' && c.note) {
+    return `<div class="face back"><div class="holo frame-holo"></div>
+      <div class="back-inner">
+        <div class="back-head"><svg><use href="#logo"/></svg>
+          <div><div class="back-title">${esc(c.name || 'İsimsiz')}</div><div class="back-sub">Legendary · sadece 1 tane · ${c.date}</div></div></div>
+        <div class="letter">${esc(c.note).replace(/\n/g, '<br>')}${c.from ? `<div class="sign">— ${esc(c.from)} 💕</div>` : ''}</div>
+        <div class="back-foot"><div>📍 ${esc(c.place || 'Kalbimde')}</div><div class="total">💖 1/1</div></div>
+      </div><div class="glare"></div></div>`;
+  }
+  const sex = c.gender === 'f' ? '<span class="sex f">♀</span>' : c.gender === 'm' ? '<span class="sex m">♂</span>' : '';
+  return `<div class="face back"><div class="holo frame-holo"></div>
+    <div class="back-inner">
+      <div class="back-head"><svg><use href="#logo"/></svg>
+        <div><div class="back-title">${esc(c.name || 'İsimsiz')} ${sex}</div><div class="back-sub">${esc(ageText(c))} · ${c.serial}${c.seenTotal ? ` · 🐾 ${c.seenTotal} buluşma` : ''}</div></div></div>
+      <div class="stats">${STATS.map(([k, lab]) => `<div class="stat"><span><b class="bul">●</b>${lab}</span><span class="stars">${
+        [1,2,3,4,5].map(n => `<i class="${n <= (c.stats[k]||0) ? 'on' : ''}">★</i>`).join('')}</span></div>`).join('')}</div>
+      ${c.comment ? `<div class="comment">“${esc(c.comment)}”</div>` : ''}
+      <div class="back-foot"><div>📍 ${esc(c.place || 'Bilinmeyen sokak')}</div><div class="total">${total(c)}/${MAX} ★</div></div>
+    </div><div class="glare"></div></div>`;
+}
+const cardHTML = c => `<div class="card" data-r="${c.rarity}">${frontHTML(c)}${backHTML(c)}</div>`;
+const miniHTML = c => `<div class="mini"><div class="card" data-r="${c.rarity}">${frontHTML(c)}</div></div>`;
+const thumbHTML = c => `<span class="thumb"><img class="${c.photo ? 'photo' : ''}" src="${artSrc(c)}" alt=""></span>`;
+
+/* ---------- binder markup ---------- */
+function colorVars(b){ const k = COLORS[b.color] || COLORS.pink; return `--a:${k.a};--b:${k.b};--ink2:${k.ink}`; }
+function charmsHTML(b){
+  return `<div class="charms">${(b.charms||[]).map((id, i) =>
+    `<div class="charm" style="--t:${(1.6 + i*.37).toFixed(2)}s;--len:${10 + (i%2)*6 + i*2}cqw;animation-delay:${(-i*.4).toFixed(1)}s"><div class="chain"></div><span class="gem">${CHARMS[id]||''}</span></div>`).join('')}</div>`;
+}
+const STICKER_SPOTS = ['right:6cqw;top:6cqw;--r:12deg', 'left:14cqw;bottom:33cqw;--r:-10deg', 'right:6cqw;bottom:33cqw;--r:8deg'];
+function coverHTML(b){
+  const cards = DB.cards.filter(c => c.binderId === b.id);
+  const first = cards[0];
+  const img = first ? `<img class="${first.photo ? 'photo' : ''}" src="${artSrc(first)}" alt="">` : `<img src="${catURL('white')}" alt="" style="opacity:.35">`;
+  const stk = (b.stickers||[]).slice(0, 3).map((id, i) => `<span class="stk" style="${STICKER_SPOTS[i]}">${BADGE[id]?.[1] || ''}</span>`).join('');
+  return `<div class="binder ${COLORS[b.color]?.cls || ''}" style="${colorVars(b)}">
+      <div class="spine"></div>
+      <div class="heart"><div class="heart-out"></div><div class="heart-in">${img}</div></div>
+      ${stk}
+      <div class="label"><b>${esc(b.name || 'Binder')}</b><span>${cards.length} kedi</span></div>
+      <div class="gloss"></div>
+    </div>`;
+}
+
+/* ---------- notifications ---------- */
+const nq = []; let nBusy = false;
+function notify(html, big = false){ nq.push([html, big]); if (!nBusy) nextNote(); }
+function nextNote(){
+  const it = nq.shift();
+  if (!it) { nBusy = false; return; }
+  nBusy = true;
+  const el = document.createElement('div');
+  el.className = 'note' + (it[1] ? ' big' : ''); el.innerHTML = it[0];
+  $('#notify').append(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); nextNote(); }, 300); }, it[1] ? 3000 : 2200);
+}
+
+/* ---------- library ---------- */
+function renderShelf(){
+  const per = innerWidth < 560 ? 2 : 3;
+  const tiles = DB.binders.map(b => `<button class="binder-tile" data-bid="${b.id}">${charmsHTML(b)}${coverHTML(b)}</button>`);
+  tiles.push(`<button class="binder-tile" id="newBinder"><div class="add-tile"><div><b>+</b>Yeni binder</div></div></button>`);
+  let html = '';
+  for (let i = 0; i < tiles.length; i += per) {
+    html += `<div class="shelf-row" style="--n:${per}">${tiles.slice(i, i + per).join('')}</div><div class="plank"></div>`;
+  }
+  $('#shelf').innerHTML = html;
+  const n = real().length, m = DB.cards.filter(c => c.rarity === 'mythic').length;
+  const st = streakNow();
+  $('#libStats').textContent = `${n} kedi · ${DB.binders.length} binder · ${Object.keys(DB.badges).length} rozet${m ? ` · ${m} mythic ✨` : ''}${st ? ` · 🔥 ${st} gün seri` : ''}`;
+  $('#annivWrap').innerHTML = anniversaries().map(({c, t}) =>
+    `<div class="anniv">🎂 <span><b>${esc(c.name || 'İsimsiz')}</b> ile tanışalı tam <b>${t}</b> oldu!</span><button class="btn small" data-anniv="${c.id}">Kutla</button></div>`).join('');
+  const cs = real(), by = [0, 1, 2].map(i => cs.filter(c => String(c.by ?? 2) === String(i)).length);
+  $('#goalWrap').innerHTML = `<div class="goal">
+      <div class="g-top"><b>🤝 Birlikte ${GOAL} kedi</b><span>${cs.length}/${GOAL}</span></div>
+      <span class="gbar">${by.map((v, i) => `<i class="g${i}" style="width:${Math.min(100, v / GOAL * 100)}%"></i>`).join('')}</span>
+      <span class="glegend"><i class="dot g0"></i>${esc(DB.players[0])} ${by[0]} · <i class="dot g1"></i>${esc(DB.players[1])} ${by[1]} · <i class="dot g2"></i>İkimiz ${by[2]}</span>
+    </div>`;
+  $('#soundBtn').textContent = DB.sound ? '🔊' : '🔇';
+  const next = REWARDS.find(r => !DB.claimed.includes(r.n));
+  $('#nextRewardWrap').innerHTML = next ? `<button class="next-reward" id="nextReward">
+      🎁 Sonraki ödül: <b>${next.icon} ${next.text}</b>
+      <span class="bar"><i style="width:${Math.min(100, DB.added / next.n * 100)}%"></i></span>
+      <small>${DB.added}/${next.n} kedi</small></button>` : '';
+}
+$('#shelf').addEventListener('click', e => {
+  const t = e.target.closest('.binder-tile'); if (!t) return;
+  if (t.id === 'newBinder') return openBinderEditor(null);
+  const b = DB.binders.find(x => x.id === t.dataset.bid);
+  t.classList.add('shake');
+  setTimeout(() => { t.classList.remove('shake'); openBinder(b); }, 420);
+});
+$('#nextRewardWrap').addEventListener('click', () => openAwards());
+$('#annivWrap').addEventListener('click', e => {
+  const b = e.target.closest('[data-anniv]'); if (!b) return;
+  const c = DB.cards.find(x => x.id === b.dataset.anniv);
+  openViewer(c); setTimeout(() => celebrate(c.rarity, '🎂 İyi ki tanışmışız!'), 350);
+});
+function anniversaries(){
+  const day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
+  const now = day0(Date.now());
+  return real().filter(c => c.createdAt).map(c => {
+    const cd = new Date(c.createdAt), days = Math.round((now - day0(c.createdAt)) / 864e5);
+    let t = null;
+    if (days > 0 && cd.getMonth() === now.getMonth() && cd.getDate() === now.getDate()) t = `${now.getFullYear() - cd.getFullYear()} yıl`;
+    else if ([30, 100, 200, 500].includes(days)) t = `${days} gün`;
+    return t && {c, t};
+  }).filter(Boolean);
+}
+function streakNow(){ const s = DB.streak; return s.last === dayKey() || s.last === yesterdayKey() ? s.count : 0; }
+function bumpStreak(){
+  const s = DB.streak, t = dayKey();
+  if (s.last === t) return;
+  s.count = s.last === yesterdayKey() ? s.count + 1 : 1;
+  s.last = t; s.best = Math.max(s.best || 0, s.count);
+  if (s.count % 7 === 0) { DB.tokens.luck++; notify(`🔥 ${s.count} günlük kedi serisi! Ödül: 🍀 1 Şans patisi`, true); }
+  else if (s.count > 1) notify(`🔥 Kedi serisi: ${s.count} gün üst üste!`);
+}
+let lastPer = 0;
+addEventListener('resize', () => { const p = innerWidth < 560 ? 2 : 3; if (p !== lastPer) { lastPer = p; renderShelf(); } });
+
+const show = id => $(id).classList.add('show');
+const hide = id => $(id).classList.remove('show');
+const isOpen = id => $(id).classList.contains('show');
+
+/* ---------- binder view ---------- */
+let curBinder = null, page = 0;
+const binderCards = () => DB.cards.filter(c => c.binderId === curBinder.id);
+const pageCount = () => Math.max(1, Math.ceil((binderCards().length + 1) / 9));
+function openBinder(b){
+  curBinder = b; page = 0;
+  $('#bvTitle').textContent = b.name;
+  $('#page').style.cssText = colorVars(b);
+  $('#bvCover').innerHTML = coverHTML(b) + charmsHTML(b);
+  renderPage();
+  const book = $('#book');
+  book.classList.remove('open');
+  show('#binderView');
+  setTimeout(() => book.classList.add('open'), 260);
+}
+function closeBinder(){
+  $('#bvCover').innerHTML = coverHTML(curBinder) + charmsHTML(curBinder);
+  $('#book').classList.remove('open');
+  setTimeout(() => { hide('#binderView'); renderShelf(); }, 900);
+}
+function renderPage(){
+  if (!curBinder) return;
+  const cards = binderCards();
+  page = clamp(page, 0, pageCount() - 1);
+  let html = '';
+  for (let i = page * 9; i < page * 9 + 9; i++) {
+    const c = cards[i];
+    if (c) html += `<button class="pocket" data-cid="${c.id}">${miniHTML(c)}</button>`;
+    else if (i === cards.length) html += `<button class="pocket add" data-add="1"><div><b>+</b>kedi ekle</div></button>`;
+    else html += `<div class="pocket empty"></div>`;
+  }
+  $('#grid').innerHTML = html;
+  $('#pageNo').textContent = `Sayfa ${page + 1} / ${pageCount()}`;
+  $('#prevPage').disabled = page === 0;
+  $('#nextPage').disabled = page >= pageCount() - 1;
+}
+async function turn(dir){
+  const np = page + dir;
+  if (np < 0 || np >= pageCount()) return;
+  const el = $('#page');
+  await el.animate([{transform:'rotateY(0)'}, {transform:`rotateY(${dir > 0 ? -90 : 90}deg)`}], {duration:180, easing:'ease-in'}).finished;
+  page = np; renderPage();
+  await el.animate([{transform:`rotateY(${dir > 0 ? 90 : -90}deg)`}, {transform:'rotateY(0)'}], {duration:220, easing:'ease-out'}).finished;
+}
+$('#prevPage').onclick = () => turn(-1);
+$('#nextPage').onclick = () => turn(1);
+$('#bvClose').onclick = closeBinder;
+$('#bvEdit').onclick = () => openBinderEditor(curBinder);
+$('#addCard').onclick = () => openEditor(null);
+let swipeX = null, swiped = false;
+$('#page').addEventListener('pointerdown', e => { swipeX = e.clientX; swiped = false; });
+$('#page').addEventListener('pointerup', e => {
+  if (swipeX == null) return;
+  const dx = e.clientX - swipeX; swipeX = null;
+  if (Math.abs(dx) > 50) { swiped = true; turn(dx < 0 ? 1 : -1); }
+});
+$('#grid').addEventListener('click', e => {
+  if (swiped) return;
+  const p = e.target.closest('.pocket'); if (!p) return;
+  if (p.dataset.add) return openEditor(null);
+  if (p.dataset.cid) openViewer(DB.cards.find(c => c.id === p.dataset.cid));
+});
+
+/* ---------- card viewer ---------- */
+const vScene = $('#vScene');
+let vCard = null, curCard = null, rx = 0, ry = 0, tx = 0, ty = 0, drag = null, gyroOn = false;
+function apply(){
+  if (!vCard) return;
+  const ex = rx + ty, ey = ry + tx, r = Math.PI / 180;
+  vCard.style.setProperty('--rx', ex + 'deg');
+  vCard.style.setProperty('--ry', ey + 'deg');
+  vCard.style.setProperty('--mx', clamp(50 + 70*Math.sin(ey*r), 0, 100) + '%');
+  vCard.style.setProperty('--my', clamp(50 - 90*Math.sin(ex*r), 0, 100) + '%');
+}
+function syncViewerButtons(){
+  const c = curCard;
+  $('#vSeen').classList.toggle('hidden', !!c.sample || c.rarity === 'legendary');
+}
+function openViewer(c, opts = {}){
+  curCard = c; rx = ry = tx = ty = 0;
+  vScene.innerHTML = cardHTML(c) + (opts.reveal ? `<div class="mystery"><svg class="m-logo"><use href="#logo"/></svg><div class="q">?</div><div class="tap">dokun!</div></div>` : '');
+  vCard = vScene.querySelector('.card');
+  apply(); syncViewerButtons();
+  $('#toast').className = '';
+  show('#viewer');
+  vScene.classList.remove('zoomin'); void vScene.offsetWidth; vScene.classList.add('zoomin');
+  if (opts.reveal) setupReveal(c, opts.onDone);
+}
+function rerenderViewer(){
+  if (!vCard || !curCard) return;
+  vScene.innerHTML = cardHTML(curCard);
+  vCard = vScene.querySelector('.card');
+  vCard.classList.add('dragging'); apply();
+  requestAnimationFrame(() => vCard?.classList.remove('dragging'));
+  syncViewerButtons();
+}
+function setupReveal(c, onDone){
+  const m = vScene.querySelector('.mystery');
+  vCard.style.visibility = 'hidden';
+  m.style.setProperty('--glow', GLOW[c.rarity][0]);
+  m.style.setProperty('--gi', GLOW[c.rarity][1]);
+  m.onclick = async () => {
+    if (m.dataset.busy) return; m.dataset.busy = 1;
+    m.classList.add('charging');
+    const rank = ['common','rare','epic','mythic','legendary'].indexOf(c.rarity);
+    sfx.rumble(rank);
+    await wait(700 + rank * 260);
+    m.classList.add('away');
+    await wait(230);
+    m.remove();
+    vCard.style.visibility = '';
+    vCard.animate([{transform:'rotateY(-90deg) scale(.9)'}, {transform:'rotateY(0) scale(1)'}], {duration:420, easing:'cubic-bezier(.2,1.3,.4,1)'});
+    celebrate(c.rarity);
+    onDone?.();
+  };
+}
+function celebrate(r, text){
+  vScene.classList.remove('pop'); void vScene.offsetWidth; vScene.classList.add('pop');
+  const t = $('#toast');
+  t.textContent = text || ({mythic:'✨ MYTHIC!! ✨', legendary:'💖 LEGENDARY 💖', epic:'EPIC!'}[r] || LABEL[r]);
+  t.className = 'show ' + r;
+  burst({common:0, rare:8, epic:16, mythic:32, legendary:40}[r]);
+  sfx.sparkle(['common','rare','epic','mythic','legendary'].indexOf(r) + 1);
+  if (r === 'mythic' || r === 'legendary') setTimeout(sfx.meow, 380);
+}
+function closeViewer(){ hide('#viewer'); vCard = null; }
+$('#vClose').onclick = closeViewer;
+$('#vEdit').onclick = () => openEditor(curCard);
+$('#vShare').onclick = () => shareCard(curCard);
+$('#vSeen').onclick = () => seenAgain(curCard);
+function flip(){ if (!vCard) return; vCard.classList.remove('hovering','dragging'); ry += 180; apply(); }
+$('#vFlip').onclick = flip;
+const isUI = t => t.closest('button,input,textarea,.mystery');
+vScene.addEventListener('pointerdown', e => {
+  if (isUI(e.target) || !vCard) return;
+  drag = {x:e.clientX, y:e.clientY, rx, ry};
+  vCard.classList.remove('hovering'); vCard.classList.add('dragging');
+  vScene.setPointerCapture(e.pointerId);
+});
+vScene.addEventListener('pointermove', e => {
+  if (!vCard) return;
+  if (drag) {
+    ry = drag.ry + (e.clientX - drag.x) * .6;
+    rx = clamp(drag.rx - (e.clientY - drag.y) * .4, -40, 40);
+    apply();
+  } else if (e.pointerType === 'mouse' && !vScene.querySelector('.mystery')) {
+    const b = vScene.getBoundingClientRect();
+    tx = ((e.clientX - b.left) / b.width - .5) * 26;
+    ty = -((e.clientY - b.top) / b.height - .5) * 26;
+    vCard.classList.add('hovering'); apply();
+  }
+});
+function endDrag(){
+  if (!drag) return;
+  drag = null;
+  vCard?.classList.remove('dragging');
+  ry = Math.round(ry / 180) * 180; rx = 0; apply();
+}
+vScene.addEventListener('pointerup', endDrag);
+vScene.addEventListener('pointercancel', endDrag);
+vScene.addEventListener('pointerleave', () => {
+  if (drag || gyroOn || !vCard) return;
+  tx = ty = 0; vCard.classList.remove('hovering'); apply();
+});
+vScene.addEventListener('dblclick', e => { if (!isUI(e.target)) flip(); });
+
+if ('DeviceOrientationEvent' in window && matchMedia('(pointer:coarse)').matches) $('#vGyro').classList.remove('hidden');
+$('#vGyro').onclick = async () => {
+  try {
+    if (typeof DeviceOrientationEvent.requestPermission === 'function' &&
+        await DeviceOrientationEvent.requestPermission() !== 'granted') return;
+  } catch { return; }
+  if (gyroOn) return;
+  gyroOn = true; $('#vGyro').textContent = '📱 Eğme açık';
+  addEventListener('deviceorientation', e => {
+    if (drag || !vCard || e.gamma == null) return;
+    tx = clamp(e.gamma, -30, 30) * .8;
+    ty = -clamp(e.beta - 40, -30, 30) * .8;
+    vCard.classList.add('hovering'); apply();
+  });
+};
+function burst(n){
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.className = 'burst'; s.textContent = curCard?.rarity === 'legendary' ? '♥' : '✦';
+    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 120;
+    s.style.setProperty('--bx', Math.cos(a)*d + 'px');
+    s.style.setProperty('--by', Math.sin(a)*d + 'px');
+    s.style.color = ['#ffc94d','#ff7cbf','#6ddcff','#a98bff','#86f5a4'][i % 5];
+    vScene.append(s); setTimeout(() => s.remove(), 950);
+  }
+}
+
+/* ---------- seen again → upgrades ---------- */
+async function seenAgain(c){
+  if (c.lastSeen === today()) return notify('Bugün zaten gördünüz 💕 Yarın tekrar!');
+  c.lastSeen = today(); c.seenTotal = (c.seenTotal || 0) + 1;
+  sfx.meow(); bumpStreak();
+  const idx = RAR.indexOf(c.rarity);
+  if (idx >= 0 && idx < 3) {
+    c.seen = (c.seen || 0) + 1;
+    if (c.seen >= 5) {
+      const from = c.rarity;
+      c.seen = 0; c.rarity = RAR[idx + 1]; DB.upgrades++;
+      if (!DB.rarities.includes(c.rarity)) DB.rarities.push(c.rarity);
+      persist();
+      vCard.animate([{transform:'rotate(-3deg)'}, {transform:'rotate(3deg)'}], {duration:90, iterations:10});
+      await wait(900);
+      rerenderViewer();
+      celebrate(c.rarity, `${LABEL[from]} → ${LABEL[c.rarity]}!`);
+    } else {
+      persist(); rerenderViewer();
+      notify(`🐾 ${c.seen}/5 · ${5 - c.seen} buluşma daha ve kart yükselir!`);
+    }
+  } else {
+    persist(); rerenderViewer();
+    notify(`🐾 ${c.seenTotal}. buluşmanız!`);
+  }
+  renderPage(); renderShelf(); checkAwards();
+}
+
+/* ---------- awards ---------- */
+function earnedBadges(){
+  const cs = real(), n = DB.added, out = [];
+  const add = (id, ok) => ok && out.push(id);
+  add('first', n >= 1); add('c5', n >= 5); add('c10', n >= 10); add('c25', n >= 25); add('c50', n >= 50); add('c100', n >= 100);
+  add('rare', DB.rarities.includes('rare')); add('epic', DB.rarities.includes('epic')); add('mythic', DB.rarities.includes('mythic'));
+  add('night', cs.some(c => { if (!c.createdAt) return false; const h = new Date(c.createdAt).getHours(); return h >= 22 || h < 5; }));
+  const perDay = {};
+  cs.forEach(c => { if (c.createdAt) { const d = new Date(c.createdAt).toDateString(); perDay[d] = (perDay[d] || 0) + 1; } });
+  add('day3', Object.values(perDay).some(v => v >= 3));
+  add('loyal', cs.some(c => (c.seenTotal || 0) >= 5));
+  add('upgrade', DB.upgrades > 0);
+  add('map5', cs.filter(c => c.loc).length >= 5);
+  add('binders3', DB.binders.filter(b => !b.sample && !b.special).length >= 3);
+  add('star55', cs.some(c => total(c) >= 55));
+  add('story', cs.filter(c => c.comment).length >= 5);
+  add('photo', cs.filter(c => c.photo).length >= 10);
+  add('gift', !!DB.giftOpened);
+  add('season', cs.some(c => c.season));
+  add('streak7', (DB.streak.best || 0) >= 7);
+  add('quiz', DB.quizRight >= 10);
+  add('team', cs.length >= GOAL);
+  return out;
+}
+function checkAwards(){
+  let changed = false;
+  for (const id of earnedBadges()) {
+    if (DB.badges[id]) continue;
+    DB.badges[id] = today(); changed = true;
+    const b = BADGE[id];
+    notify(`🏅 Yeni rozet: ${b[1]} ${b[2]}`, true);
+  }
+  for (const r of REWARDS) {
+    if (DB.added < r.n || DB.claimed.includes(r.n)) continue;
+    DB.claimed.push(r.n); changed = true;
+    const g = r.give;
+    if (g.charm) DB.unlocked.charms.push(g.charm);
+    if (g.color) DB.unlocked.colors.push(g.color);
+    for (const k of ['luck','mythic','legend']) if (g[k]) DB.tokens[k] += g[k];
+    notify(`🎁 ${r.n}. kedi ödülü: ${r.icon} ${r.text}`, true);
+  }
+  if (changed) { sfx.chime(); persist(); renderShelf(); if (isOpen('#awards')) renderAwards(); }
+}
+function openAwards(){ renderAwards(); show('#awards'); }
+function renderAwards(){
+  const t = DB.tokens, next = REWARDS.find(r => !DB.claimed.includes(r.n));
+  const track = REWARDS.map(r => {
+    const done = DB.claimed.includes(r.n);
+    return `<div class="rw ${done ? 'done' : r === next ? 'next' : ''}"><span class="rw-ic">${r.icon}</span>
+      <span class="rw-t"><b>${r.n} kedi</b><span>${r.text}</span></span>
+      <span class="rw-s">${done ? '✓ alındı' : `${r.n - DB.added} kedi kaldı`}</span></div>`;
+  }).join('');
+  const badges = BADGES.map(([id, e, name, desc]) =>
+    `<div class="bdg ${DB.badges[id] ? 'on' : 'off'}"><i>${e}</i><b>${name}</b><span>${DB.badges[id] ? DB.badges[id] : desc}</span></div>`).join('');
+  const samples = DB.cards.some(c => c.sample) || DB.binders.some(b => b.sample);
+  $('#awardsBody').innerHTML = `
+    <div class="panel"><h3>🎁 Ödül yolu</h3><p>Şimdiye kadar <b>${DB.added}</b> kedi eklediniz. Her kedi sizi bir sonraki ödüle yaklaştırır!</p>${track}</div>
+    <div class="panel"><h3>🎟️ Hakların</h3>
+      <div class="tokens"><span>🍀 Şans patisi ×${t.luck}</span><span>🌙 Mythic garantisi ×${t.mythic}</span><span>👑 Legendary ×${t.legend}</span></div>
+      <p style="margin-top:10px" class="hint-txt">Yeni kedi eklerken kullanabilirsin. Şans patisi ile Common çıkmaz!</p></div>
+    <div class="panel"><h3>🏅 Rozetler · ${Object.keys(DB.badges).length}/${BADGES.length}</h3><div class="badges">${badges}</div>
+      <p style="margin-top:10px" class="hint-txt">Kazandığın rozetleri binder kapaklarına sticker olarak yapıştırabilirsin (binder ⚙️ ayarları).</p></div>
+    <div class="panel"><h3>👫 İsimlerimiz</h3><p class="hint-txt">"Birlikte ${GOAL} kedi" hedefinde ve "Kim buldu?" kısmında görünür.</p>
+      <div class="p-names"><input class="txt" id="pName0" maxlength="12" value="${esc(DB.players[0])}"><input class="txt" id="pName1" maxlength="12" value="${esc(DB.players[1])}"></div></div>
+    <div class="panel"><h3>⚙️ Diğer</h3><div class="row" style="justify-content:flex-start">
+      ${GIFT.enabled ? '<button class="btn soft small" id="replayGift">🎁 Hediye açılışını tekrar oynat</button>' : ''}
+      ${samples ? '<button class="btn soft small" id="clearSamples">🧹 Örnek kedileri sil</button>' : ''}
+    </div></div>`;
+}
+$('#awardsBtn').onclick = openAwards;
+$('#awardsClose').onclick = () => hide('#awards');
+$('#awardsBody').addEventListener('input', e => {
+  const m = e.target.id?.match(/^pName(\d)$/); if (!m) return;
+  DB.players[+m[1]] = e.target.value.trim() || (m[1] === '0' ? 'Ben' : 'O');
+  persist(); renderShelf();
+});
+$('#awardsBody').addEventListener('click', e => {
+  if (e.target.closest('#replayGift')) { hide('#awards'); showGiftIntro(); }
+  if (e.target.closest('#clearSamples')) {
+    if (!confirm('Örnek kediler ve örnek binder\'lar silinsin mi? Sizin eklediğiniz kediler kalır.')) return;
+    const keep = new Set(DB.binders.filter(b => !b.sample || DB.cards.some(c => c.binderId === b.id && !c.sample)).map(b => b.id));
+    DB.cards = DB.cards.filter(c => !c.sample);
+    DB.binders = DB.binders.filter(b => keep.has(b.id));
+    persist(); renderShelf(); renderAwards();
+    notify('🧹 Örnekler silindi');
+  }
+});
+
+/* ---------- card editor ---------- */
+let draft = null, isNew = false;
+function segHTML(opts, val){ return opts.map(([k, l]) => `<button type="button" data-v="${k}" class="${k === val ? 'on' : ''}">${l}</button>`).join(''); }
+function renderEditor(){
+  const ph = $('#ePh');
+  ph.src = artSrc(draft); ph.className = imgCls(draft);
+  $('#ePixel').textContent = draft.pixel ? '👾 Piksel: açık' : '👾 Piksel';
+  $('#eDemoWrap').classList.toggle('hidden', !!draft.photo);
+  $('#eDemo').innerHTML = Object.entries(CATS).map(([k, v]) =>
+    `<button type="button" data-v="${k}" class="${k === draft.demo ? 'on' : ''}" style="background:${v.fur}" aria-label="${k}"></button>`).join('');
+  $('#eBy').innerHTML = segHTML([['0', DB.players[0]], ['1', DB.players[1]], ['2', '💞 İkimiz']], String(draft.by ?? 2));
+  $('#eGender').innerHTML = segHTML(GENDERS, draft.gender);
+  $('#eAgeCat').innerHTML = segHTML(AGES, draft.ageCat);
+  $('#eStats').innerHTML = STATS.map(([k, lab]) => `<div class="estat"><span><b class="bul">●</b>${lab}</span><span class="st">${
+    [1,2,3,4,5].map(n => `<button type="button" data-k="${k}" data-n="${n}" class="${n <= (draft.stats[k]||0) ? 'on' : ''}" aria-label="${lab} ${n}">★</button>`).join('')}</span></div>`).join('');
+  $('#eLocState').textContent = draft.loc ? '📍 Haritada işaretli ✓' : 'Henüz haritada yok';
+  $('#eLocDel').classList.toggle('hidden', !draft.loc);
+  const t = DB.tokens;
+  const toks = [['', '🎲 Normal zar']];
+  if (t.luck) toks.push(['luck', `🍀 Şans patisi ×${t.luck}`]);
+  if (t.mythic) toks.push(['mythic', `🌙 Mythic garantisi ×${t.mythic}`]);
+  if (t.legend) toks.push(['legend', `👑 Legendary ×${t.legend}`]);
+  $('#eTokWrap').classList.toggle('hidden', !isNew || toks.length === 1);
+  $('#eTok').innerHTML = segHTML(toks, draft._tok || '');
+}
+function openEditor(c){
+  isNew = !c;
+  draft = c ? structuredClone(c) : {id:uid(), binderId:curBinder.id, photo:null, pixel:false, pixelSrc:null, name:'', place:'', gender:'?', ageCat:'?', age:'', stats:{}, comment:'', loc:null, seen:0, seenTotal:0,
+    demo:Object.keys(CATS)[Math.floor(Math.random()*5)], _tok:''};
+  const isGift = draft.rarity === 'legendary' && draft.note != null;
+  $('#eTitle').textContent = isNew ? 'Yeni kedi 🐾' : isGift ? 'Hediye kartı 💌' : 'Kartı düzenle';
+  $('#eSave').textContent = isNew ? '🎲 Kaydet ve kartı aç' : 'Kaydet';
+  $('#eDelete').classList.toggle('hidden', isNew);
+  $('#eNoteWrap').classList.toggle('hidden', !isGift);
+  $('#eCatFields').classList.toggle('hidden', isGift);
+  $('#eName').value = draft.name; $('#ePlace').value = draft.place;
+  $('#eAge').value = draft.age; $('#eComment').value = draft.comment;
+  $('#eNote').value = draft.note || ''; $('#eFrom').value = draft.from || '';
+  renderEditor();
+  show('#editor'); $('#editor').scrollTop = 0;
+}
+function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+async function pixelate(src){
+  const i = await loadImg(src);
+  const w = 44, h = Math.round(w * i.height / i.width);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  cv.getContext('2d').drawImage(i, 0, 0, w, h);
+  return cv.toDataURL();
+}
+async function refreshPixel(){
+  draft.pixelSrc = null;
+  if (draft.pixel) { try { draft.pixelSrc = await pixelate(draft.photo || catURL(draft.demo)); } catch { draft.pixel = false; } }
+  renderEditor();
+}
+$('#eFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f);
+  try {
+    const i = await loadImg(url);
+    const s = Math.min(1, 700 / Math.max(i.width, i.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(i.width * s); cv.height = Math.round(i.height * s);
+    cv.getContext('2d').drawImage(i, 0, 0, cv.width, cv.height);
+    draft.photo = cv.toDataURL('image/jpeg', .85);
+  } finally { URL.revokeObjectURL(url); e.target.value = ''; }
+  refreshPixel();
+};
+const segClick = (sel, fn) => { $(sel).onclick = e => { const b = e.target.closest('button'); if (b) { fn(b); renderEditor(); } }; };
+$('#ePixel').onclick = () => { draft.pixel = !draft.pixel; refreshPixel(); };
+$('#eDemo').onclick = e => { const b = e.target.closest('button'); if (!b) return; draft.demo = b.dataset.v; refreshPixel(); };
+segClick('#eBy', b => draft.by = b.dataset.v);
+segClick('#eGender', b => draft.gender = b.dataset.v);
+segClick('#eAgeCat', b => draft.ageCat = b.dataset.v);
+segClick('#eTok', b => draft._tok = b.dataset.v);
+segClick('#eStats', b => { const k = b.dataset.k, n = +b.dataset.n; draft.stats[k] = draft.stats[k] === n ? 0 : n; });
+$('#eLocHere').onclick = () => {
+  if (!navigator.geolocation) return notify('Bu cihaz konum vermiyor, haritadan seçebilirsin');
+  notify('📍 Konum alınıyor…');
+  navigator.geolocation.getCurrentPosition(
+    p => { draft.loc = {lat:p.coords.latitude, lng:p.coords.longitude}; renderEditor(); notify('📍 Konum eklendi'); },
+    () => notify('Konum alınamadı 😿 Haritadan seçebilirsin'),
+    {enableHighAccuracy:true, timeout:10000});
+};
+$('#eLocMap').onclick = () => openMap('pick', draft.loc, ll => { draft.loc = ll; renderEditor(); });
+$('#eLocDel').onclick = () => { draft.loc = null; renderEditor(); };
+$('#eCancel').onclick = () => hide('#editor');
+$('#eDelete').onclick = () => {
+  if (!confirm(`${draft.name || 'Bu kedi'} kartı silinsin mi? Geri alınamaz.`)) return;
+  DB.cards = DB.cards.filter(c => c.id !== draft.id);
+  persist(); hide('#editor'); closeViewer(); renderPage(); renderShelf();
+};
+$('#eSave').onclick = () => {
+  draft.name = $('#eName').value.trim();
+  draft.place = $('#ePlace').value.trim();
+  draft.age = $('#eAge').value.trim();
+  draft.comment = $('#eComment').value.trim();
+  if (draft.note != null) { draft.note = $('#eNote').value; draft.from = $('#eFrom').value.trim(); }
+  const tok = draft._tok; delete draft._tok;
+  if (isNew) {
+    let r;
+    if (tok === 'legend') r = 'legendary';
+    else if (tok === 'mythic') r = 'mythic';
+    else r = pickRarity(tok === 'luck' ? LUCK_ODDS : ODDS);
+    if (tok) DB.tokens[tok]--;
+    Object.assign(draft, {rarity:r, serial:newSerial(), date:today(), createdAt:Date.now(), season:seasonOf()});
+    bumpStreak();
+    if (RAR.includes(r) && !DB.rarities.includes(r)) DB.rarities.push(r);
+    DB.cards.push(draft); DB.added++;
+  } else {
+    DB.cards[DB.cards.findIndex(c => c.id === draft.id)] = draft;
+  }
+  persist(); hide('#editor');
+  if (curBinder && isOpen('#binderView')) {
+    if (isNew) page = Math.floor((binderCards().length - 1) / 9);
+    renderPage();
+  }
+  renderShelf();
+  if (isOpen('#fame')) renderFame();
+  if (isNew) openViewer(draft, {reveal:true, onDone:checkAwards});
+  else { openViewer(draft); checkAwards(); }
+};
+
+/* ---------- binder editor ---------- */
+let bDraft = null, bIsNew = false;
+const colorOpen = k => !COLORS[k].lock || DB.unlocked.colors.includes(k);
+const charmOpen = k => !CHARM_LOCK[k] || DB.unlocked.charms.includes(k);
+function renderBEditor(){
+  $('#bPreview').innerHTML = charmsHTML(bDraft) + coverHTML(bDraft);
+  $('#bColors').innerHTML = Object.entries(COLORS).map(([k, v]) =>
+    `<button type="button" data-v="${k}" class="${k === bDraft.color ? 'on' : ''} ${colorOpen(k) ? '' : 'locked'}" style="background:${v.sw || `linear-gradient(160deg,${v.a},${v.b})`}" aria-label="${k}"></button>`).join('');
+  $('#bCharms').innerHTML = Object.entries(CHARMS).map(([k, e]) =>
+    `<button type="button" data-v="${k}" class="${bDraft.charms.includes(k) ? 'on' : ''} ${charmOpen(k) ? '' : 'locked'}">${e}</button>`).join('');
+  const got = BADGES.filter(([id]) => DB.badges[id]);
+  $('#bStickers').innerHTML = got.length ? got.map(([id, e]) =>
+    `<button type="button" data-v="${id}" class="${bDraft.stickers.includes(id) ? 'on' : ''}">${e}</button>`).join('')
+    : '<span class="hint-txt" style="grid-column:1/-1">Rozet kazandıkça burada açılacak 🏅</span>';
+}
+function openBinderEditor(b){
+  bIsNew = !b;
+  bDraft = b ? structuredClone(b) : {id:uid(), name:'', color:'lilac', charms:['heart','star'], stickers:[]};
+  $('#bTitle').textContent = bIsNew ? 'Yeni binder' : 'Binder ayarları';
+  $('#bDelete').classList.toggle('hidden', bIsNew);
+  $('#bName').value = bDraft.name;
+  renderBEditor(); show('#bEditor');
+}
+$('#bName').oninput = e => { bDraft.name = e.target.value; renderBEditor(); };
+$('#bColors').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (!colorOpen(b.dataset.v)) return notify(`🔒 ${COLORS[b.dataset.v].lock} kedide açılır`);
+  bDraft.color = b.dataset.v; renderBEditor();
+};
+function toggleIn(arr, k, max){ const i = arr.indexOf(k); if (i >= 0) arr.splice(i, 1); else if (arr.length < max) arr.push(k); else notify(`En fazla ${max} tane seçebilirsin`); }
+$('#bCharms').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (!charmOpen(b.dataset.v)) return notify(`🔒 ${CHARM_LOCK[b.dataset.v]} kedide açılır`);
+  toggleIn(bDraft.charms, b.dataset.v, 4); renderBEditor();
+};
+$('#bStickers').onclick = e => { const b = e.target.closest('button'); if (!b) return; toggleIn(bDraft.stickers, b.dataset.v, 3); renderBEditor(); };
+$('#bCancel').onclick = () => hide('#bEditor');
+$('#bDelete').onclick = () => {
+  const n = DB.cards.filter(c => c.binderId === bDraft.id).length;
+  if (!confirm(`"${bDraft.name}" binder'ı${n ? ` ve içindeki ${n} kart` : ''} silinsin mi? Geri alınamaz.`)) return;
+  DB.binders = DB.binders.filter(b => b.id !== bDraft.id);
+  DB.cards = DB.cards.filter(c => c.binderId !== bDraft.id);
+  persist(); hide('#bEditor'); hide('#binderView'); renderShelf();
+};
+$('#bSave').onclick = () => {
+  bDraft.name = $('#bName').value.trim() || 'Yeni binder';
+  if (bIsNew) DB.binders.push(bDraft);
+  else DB.binders[DB.binders.findIndex(b => b.id === bDraft.id)] = bDraft;
+  persist(); hide('#bEditor'); renderShelf(); checkAwards();
+  if (!bIsNew && curBinder?.id === bDraft.id) {
+    curBinder = bDraft;
+    $('#bvTitle').textContent = bDraft.name;
+    $('#page').style.cssText = colorVars(bDraft);
+    $('#bvCover').innerHTML = coverHTML(bDraft) + charmsHTML(bDraft);
+  }
+};
+
+/* ---------- hall of fame ---------- */
+function renderFame(){
+  const pool = DB.cards.filter(c => !c.gift);
+  const all = pool.map(c => ({c, t:total(c)})).sort((a, b) => b.t - a.t);
+  if (!all.length) { $('#fameBody').innerHTML = '<p class="empty-note">Henüz kedi yok 🐾</p>'; return; }
+  const bName = id => DB.binders.find(b => b.id === id)?.name || '';
+  const pod = (x, medal) => x ? `<button class="pod" data-cid="${x.c.id}"><span class="medal">${medal}</span><span class="pocket">${miniHTML(x.c)}</span><span class="pts">${x.t} ★</span></button>` : '<div></div>';
+  const champs = STATS.map(([k, lab]) => {
+    const best = Math.max(...pool.map(c => c.stats[k] || 0));
+    if (!best) return '';
+    const who = pool.filter(c => (c.stats[k] || 0) === best).map(c => esc(c.name || 'İsimsiz'));
+    return `<div class="champ"><span><b class="bul">●</b>${lab}</span><span><b>${who.slice(0, 3).join(', ')}${who.length > 3 ? '…' : ''}</b> · ${best}★</span></div>`;
+  }).join('');
+  $('#fameBody').innerHTML = `
+    <div class="podium">${pod(all[1], '🥈')}${pod(all[0], '🥇')}${pod(all[2], '🥉')}</div>
+    <div class="panel"><h3>Sıralama</h3>${all.map((x, i) => `<button class="rank" data-cid="${x.c.id}">
+      <span class="n">${i + 1}</span>${thumbHTML(x.c)}
+      <span class="who"><b>${esc(x.c.name || 'İsimsiz')}</b><span><i class="dot" style="background:${RCOLOR[x.c.rarity]}"></i>${LABEL[x.c.rarity]} · ${esc(bName(x.c.binderId))}</span></span>
+      <span class="pts">${x.t}/${MAX} ★</span></button>`).join('')}</div>
+    <div class="panel"><h3>Kategori şampiyonları</h3>${champs}</div>`;
+}
+$('#fameBtn').onclick = () => { renderFame(); show('#fame'); };
+$('#fameClose').onclick = () => hide('#fame');
+$('#fameBody').onclick = e => {
+  const b = e.target.closest('[data-cid]'); if (!b) return;
+  openViewer(DB.cards.find(c => c.id === b.dataset.cid));
+};
+
+/* ---------- map ---------- */
+let leafletP = null, map = null, mapMode = 'browse', pickMarker = null, pickCb = null, markerLayer = null, meMarker = null;
+function loadLeaflet(){
+  return leafletP ||= new Promise((res, rej) => {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+    document.head.append(css);
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    s.onload = res; s.onerror = () => { leafletP = null; rej(); };
+    document.head.append(s);
+  });
+}
+const pinHTML = c => `<div class="cat-pin" style="border-color:${RCOLOR[c.rarity]}"><img class="${c.photo ? 'photo' : ''}" src="${artSrc(c)}" alt=""></div>`;
+function setPick(ll){
+  if (!pickMarker) pickMarker = L.marker(ll, {icon:L.divIcon({className:'', html:'<div class="pick-pin">🐾</div>', iconSize:[44,44], iconAnchor:[22,38]})}).addTo(map);
+  else pickMarker.setLatLng(ll);
+}
+async function openMap(mode = 'browse', start = null, cb = null){
+  mapMode = mode; pickCb = cb;
+  $('#mapView').classList.toggle('pick', mode === 'pick');
+  $('#mapTitle').textContent = mode === 'pick' ? '📍 Kedinin yerini seç' : '🗺️ Kedi haritası';
+  $('#mapPickOk').classList.toggle('hidden', mode !== 'pick');
+  $('#mapHint').textContent = mode === 'pick' ? 'Haritada kediyi bulduğunuz yere dokun' : '';
+  show('#mapView');
+  try { await loadLeaflet(); }
+  catch { $('#mapHint').textContent = 'Harita yüklenemedi 😿 İnternet bağlantısını kontrol et.'; return; }
+  if (!map) {
+    map = L.map('map', {zoomControl:false}).setView([38.43, 27.14], 12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+    markerLayer = L.layerGroup().addTo(map);
+    map.on('click', e => { if (mapMode === 'pick') setPick(e.latlng); });
+  }
+  setTimeout(() => map.invalidateSize(), 60);
+  markerLayer.clearLayers();
+  if (pickMarker) { pickMarker.remove(); pickMarker = null; }
+  if (mode === 'browse') {
+    const pts = [];
+    DB.cards.filter(c => c.loc).forEach(c => {
+      markerLayer.addLayer(L.marker([c.loc.lat, c.loc.lng], {icon:L.divIcon({className:'', html:pinHTML(c), iconSize:[54,54], iconAnchor:[27,27]})})
+        .on('click', () => openViewer(c)));
+      pts.push([c.loc.lat, c.loc.lng]);
+    });
+    if (pts.length) setTimeout(() => map.fitBounds(pts, {padding:[50,50], maxZoom:15}), 80);
+    $('#mapHint').textContent = pts.length ? `${pts.length} kedi haritada · kediye dokun, kartı açılsın` : 'Henüz haritada kedi yok. Kedi eklerken "Haritada yeri"ni işaretle 📍';
+  } else if (start) {
+    map.setView([start.lat, start.lng], 16); setPick(start);
+  }
+}
+$('#mapBtn').onclick = () => openMap('browse');
+$('#mapClose').onclick = () => hide('#mapView');
+$('#mapHere').onclick = () => {
+  if (!navigator.geolocation || !map) return notify('Konum alınamadı 😿');
+  navigator.geolocation.getCurrentPosition(p => {
+    const ll = [p.coords.latitude, p.coords.longitude];
+    map.setView(ll, 16);
+    if (mapMode === 'pick') setPick({lat:ll[0], lng:ll[1]});
+    else { meMarker?.remove(); meMarker = L.circleMarker(ll, {radius:9, color:'#fff', weight:3, fillColor:'#ff5f9e', fillOpacity:1}).addTo(map); }
+  }, () => notify('Konum alınamadı 😿 Haritaya dokunarak seçebilirsin'), {enableHighAccuracy:true, timeout:10000});
+};
+$('#mapPickOk').onclick = () => {
+  if (!pickMarker) return notify('Önce haritada bir yere dokun 🐾');
+  const ll = pickMarker.getLatLng();
+  pickCb?.({lat:ll.lat, lng:ll.lng});
+  hide('#mapView');
+};
+
+/* ---------- share card as image ---------- */
+const CV = {
+  common:   {frame:['#fffaf2','#fff0e6'], win:'#f1dfcb', art:['#fff8ef','#ffeef3'], plate:['#ffffff'], name:['#5a4343'], meta:'#a08f84', brand:'#8c7266', badge:['#b8a79b'], holo:0},
+  rare:     {frame:['#8fd6ff','#c6f6e2','#9cb9ff'], win:'#ffffff', art:['#9fdcff','#e3f6ff','#d4ffe8'], plate:['#ffffff'], name:['#2489dc','#22bf9f'], meta:'#4d86b5', brand:'#2a5d8a', badge:['#3aa6f4','#3fcfab'], holo:.25, clouds:true},
+  epic:     {frame:['#c28cff','#ff9bd6','#90a3ff'], win:'#fff2fb', art:['#6a4ad6','#b86ee3','#ff9fcf'], plate:['#ffffff'], name:['#8a4dff','#ff4fae'], meta:'#9558c9', brand:'#6a2f9e', badge:['#9a4dff','#ff5fb6'], holo:.35, stars:true},
+  mythic:   {frame:['#ffe38a','#ffb3a7','#d6b4ff','#9ff0ff','#b8ffc4'], win:'#fff4c9', art:['#1c1947','#382c78','#6c4bb3'], plate:['#2b2264','#40308c'], name:['#ff7cbf','#ffd36b','#86f5a4','#6ddcff','#c3a1ff'], meta:'#ffe7a8', brand:'#5c3796', badge:['#ff6fb5','#ffb84d','#4fc6ff','#a98bff'], holo:.45, stars:true, moon:true},
+  legendary:{frame:['#ffb6d5','#ff7aa8','#ffd1a8','#ff9ecf'], win:'#fff0f6', art:['#ff8fb8','#ffc2d6','#ffe7ef'], plate:['#7a1f4a','#b02e6b'], name:['#ffd6e8','#ffffff','#ffe2a8'], meta:'#ffd6e8', brand:'#9c2a5c', badge:['#ff4f8b','#ffb347'], holo:.45, stars:true, heart:true}
+};
+function grad(x, x0, y0, x1, y1, stops){
+  if (stops.length === 1) return stops[0];
+  const g = x.createLinearGradient(x0, y0, x1, y1);
+  stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s));
+  return g;
+}
+function sticker(img, w, h, o){
+  const cv = document.createElement('canvas'); cv.width = w + o*2; cv.height = h + o*2;
+  const x = cv.getContext('2d');
+  const sil = document.createElement('canvas'); sil.width = w; sil.height = h;
+  const s = sil.getContext('2d');
+  s.drawImage(img, 0, 0, w, h); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#fff'; s.fillRect(0, 0, w, h);
+  for (let a = 0; a < 16; a++) { const t = a / 16 * Math.PI * 2; x.drawImage(sil, o + Math.cos(t)*o, o + Math.sin(t)*o); }
+  x.drawImage(img, o, o, w, h);
+  return cv;
+}
+async function cardPNG(c){
+  await Promise.all(['900 66px Grandstander','800 34px Grandstander','700 24px Quicksand'].map(f => document.fonts.load(f))).catch(() => {});
+  const T = CV[c.rarity], W = 750, H = 1050;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  x.beginPath(); x.roundRect(0, 0, W, H, 44); x.clip();
+  x.fillStyle = grad(x, 0, 0, W, H, T.frame); x.fillRect(0, 0, W, H);
+  if (T.holo) {
+    x.globalAlpha = T.holo; x.globalCompositeOperation = 'soft-light';
+    x.fillStyle = grad(x, 0, 0, W, H, ['#ff8ac6','#ffd76e','#9dff9a','#6fe3ff','#b79bff','#ff8ac6']); x.fillRect(0, 0, W, H);
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  }
+  // top bar
+  x.drawImage(await loadImg(svgURL(LOGO_SVG)), 42, 34, 54, 49);
+  x.textBaseline = 'middle';
+  x.font = '800 34px Grandstander'; x.fillStyle = T.brand; x.fillText('maemae', 106, 60);
+  const bt = LABEL[c.rarity]; x.font = '900 24px Grandstander';
+  const bw = x.measureText(bt).width + 44;
+  x.fillStyle = grad(x, W-42-bw, 0, W-42, 0, T.badge); x.beginPath(); x.roundRect(W-42-bw, 38, bw, 46, 23); x.fill();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(bt, W-42-bw/2, 62); x.textAlign = 'left';
+  // window
+  const wx = 40, wy = 108, ww = W - 80, wh = 738, arch = [ww/2, ww/2, 30, 30];
+  x.save(); x.beginPath(); x.roundRect(wx, wy, ww, wh, arch); x.clip();
+  x.fillStyle = grad(x, 0, wy, 0, wy + wh, T.art); x.fillRect(wx, wy, ww, wh);
+  if (c.rarity === 'common') { x.fillStyle = '#ffdbe7'; for (let yy = wy + 30; yy < wy + wh; yy += 60) for (let xx = wx + 30; xx < wx + ww; xx += 60) { x.beginPath(); x.arc(xx, yy, 11, 0, 7); x.fill(); } }
+  if (T.clouds) { x.fillStyle = '#fff'; [[.22,.22,44],[.33,.2,52],[.8,.14,34],[.88,.17,38]].forEach(([a, b, r]) => { x.beginPath(); x.arc(wx + ww*a, wy + wh*b, r, 0, 7); x.fill(); }); }
+  if (T.stars) { x.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 80; i++) { x.beginPath(); x.arc(wx + Math.random()*ww, wy + Math.random()*wh, Math.random()*2.6 + .6, 0, 7); x.fill(); } }
+  if (c.season && SEASON_EMOJI[c.season]) {
+    x.font = '30px serif'; x.textAlign = 'center';
+    x.fillStyle = c.season === 'winter' ? '#ffffff' : c.season === 'valentine' ? '#ff6fa8' : '#000';
+    for (let i = 0; i < 16; i++) x.fillText(SEASON_EMOJI[c.season], wx + 30 + Math.random()*(ww - 60), wy + 60 + Math.random()*(wh - 120));
+    x.textAlign = 'left';
+  }
+  if (T.moon || T.heart) {
+    const m = await loadImg(svgURL(T.moon ? MOON_SVG : HEART_SVG));
+    x.shadowColor = T.moon ? 'rgba(255,220,130,.85)' : 'rgba(255,255,255,.9)'; x.shadowBlur = 40;
+    const mw = ww * (T.moon ? .78 : .86);
+    x.drawImage(m, wx + (ww - mw)/2, wy + wh*.06, mw, mw * (T.moon ? 1 : .92));
+    x.shadowBlur = 0;
+  }
+  const img = await loadImg(artSrc(c));
+  x.imageSmoothingEnabled = !(c.pixel && c.pixelSrc);
+  if (c.photo) {
+    const pw = ww * .76, ph = wh * .68;
+    x.save(); x.translate(wx + ww/2, wy + wh - wh*.09 - ph/2); x.rotate(-3 * Math.PI / 180);
+    x.shadowColor = 'rgba(40,20,60,.3)'; x.shadowBlur = 24; x.shadowOffsetY = 12;
+    x.fillStyle = '#fff'; x.beginPath(); x.roundRect(-pw/2 - 12, -ph/2 - 12, pw + 24, ph + 24, 44); x.fill();
+    x.shadowColor = 'transparent';
+    x.beginPath(); x.roundRect(-pw/2, -ph/2, pw, ph, 34); x.clip();
+    const s = Math.max(pw / img.width, ph / img.height);
+    x.drawImage(img, -img.width*s/2, -img.height*s/2, img.width*s, img.height*s);
+    x.restore();
+  } else {
+    const s = Math.min(ww*.74 / img.width, wh*.8 / img.height), dw = img.width*s, dh = img.height*s;
+    x.shadowColor = 'rgba(40,20,60,.3)'; x.shadowBlur = 20; x.shadowOffsetY = 10;
+    x.drawImage(sticker(img, Math.round(dw), Math.round(dh), 12), wx + (ww - dw)/2 - 12, wy + wh - wh*.05 - dh - 12);
+    x.shadowColor = 'transparent';
+  }
+  x.restore();
+  x.lineWidth = 12; x.strokeStyle = T.win; x.beginPath(); x.roundRect(wx, wy, ww, wh, arch); x.stroke();
+  // name plate
+  const py = 866, ph = 146;
+  x.fillStyle = grad(x, 0, py, 0, py + ph, T.plate); x.beginPath(); x.roundRect(wx, py, ww, ph, 30); x.fill();
+  x.lineWidth = 9; x.strokeStyle = T.win; x.stroke();
+  const nm = c.name || 'İsimsiz';
+  x.font = '900 66px Grandstander'; x.textAlign = 'center';
+  const tw = Math.min(x.measureText(nm).width, ww - 60);
+  x.fillStyle = grad(x, W/2 - tw/2, 0, W/2 + tw/2, 0, T.name);
+  x.fillText(nm, W/2, py + 60, ww - 60);
+  x.font = '700 24px Quicksand'; x.fillStyle = T.meta;
+  x.textAlign = 'left'; x.fillText(c.serial, wx + 28, py + 118);
+  x.textAlign = 'right'; x.fillText(c.date, wx + ww - 28, py + 118);
+  const g = x.createRadialGradient(W*.3, H*.18, 0, W*.3, H*.18, W*.8);
+  g.addColorStop(0, 'rgba(255,255,255,.28)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  return new Promise(r => cv.toBlob(r, 'image/png'));
+}
+async function shareCard(c){
+  notify('📸 Kart resmi hazırlanıyor…');
+  try {
+    const blob = await cardPNG(c);
+    const file = new File([blob], `maemae-${(c.name || 'kedi').toLocaleLowerCase('tr')}.png`, {type:'image/png'});
+    if (navigator.canShare?.({files:[file]})) await navigator.share({files:[file], title:'maemae'});
+    else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+  } catch (e) { if (e?.name !== 'AbortError') notify('Resim oluşturulamadı 😿'); }
+}
+
+/* ---------- gift ---------- */
+function showGiftIntro(){ $('#giftBox').classList.remove('opening'); show('#giftIntro'); }
+$('#giftBox').onclick = async () => {
+  const box = $('#giftBox');
+  if (box.classList.contains('opening')) return;
+  box.classList.add('opening');
+  sfx.chime();
+  await wait(800);
+  hide('#giftIntro');
+  const c = DB.cards.find(x => x.id === DB.giftId);
+  if (!c) return;
+  DB.giftOpened = true; persist();
+  openViewer(c, {reveal:true, onDone:() => { checkAwards(); renderShelf(); }});
+};
+
+/* ---------- sounds (made with Web Audio, no files) ---------- */
+const sfx = (() => {
+  let ac = null;
+  const ctx = () => {
+    if (!DB?.sound) return null;
+    try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+    catch { return null; }
+  };
+  function tone(f, t0, dur, type = 'sine', vol = .15){
+    const a = ctx(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .05);
+  }
+  return {
+    sparkle(level = 1){ const n = [1568, 2093, 2637, 3136, 3520, 4186, 5274]; for (let i = 0; i < 2 + level; i++) tone(n[i % n.length], i * .07, .35, 'sine', .1); },
+    chime(){ [880, 1109, 1319, 1760].forEach((f, i) => tone(f, i * .09, .5, 'triangle', .12)); },
+    boop(){ tone(260, 0, .2, 'square', .05); tone(190, .12, .3, 'square', .05); },
+    rumble(rank = 0){ for (let i = 0; i < 6 + rank * 3; i++) tone(320 + i * 35, i * .07, .09, 'triangle', .04); },
+    meow(){
+      const a = ctx(); if (!a) return;
+      const t = a.currentTime, o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+      o.type = 'sawtooth'; f.type = 'bandpass'; f.Q.value = 5;
+      o.frequency.setValueAtTime(540, t); o.frequency.linearRampToValueAtTime(860, t + .17); o.frequency.linearRampToValueAtTime(470, t + .55);
+      f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(1900, t + .2); f.frequency.linearRampToValueAtTime(1000, t + .55);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.32, t + .06); g.gain.setValueAtTime(.32, t + .33); g.gain.exponentialRampToValueAtTime(.001, t + .6);
+      o.connect(f).connect(g).connect(a.destination); o.start(t); o.stop(t + .65);
+    }
+  };
+})();
+$('#soundBtn').onclick = () => { DB.sound = !DB.sound; persist(); renderShelf(); if (DB.sound) sfx.meow(); };
+
+/* ---------- quiz ---------- */
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const quiz = {streak:0, cur:null, done:false};
+function quizPool(){ const seen = new Set(); return DB.cards.filter(c => !c.gift && c.name && !seen.has(c.name) && seen.add(c.name)); }
+function nextQuestion(){
+  const pool = quizPool();
+  $('#qScore').textContent = `🔥 Seri: ${quiz.streak} · En iyi: ${DB.quizBest} · Toplam doğru: ${DB.quizRight}`;
+  $('#qNext').classList.add('hidden');
+  if (pool.length < 4) {
+    $('#qPic').innerHTML = ''; $('#qOpts').innerHTML = '';
+    $('#qAsk').textContent = 'Bilmece için en az 4 isimli kedi lazım 🐾';
+    return;
+  }
+  let ans; do { ans = pool[Math.floor(Math.random() * pool.length)]; } while (ans === quiz.cur);
+  quiz.cur = ans; quiz.done = false;
+  $('#qPic').innerHTML = `<img class="hidden-cat ${ans.photo ? 'photo' : ''}" src="${artSrc(ans)}" alt="">`;
+  $('#qAsk').textContent = 'Bu hangi kedi?';
+  $('#qOpts').innerHTML = shuffle([ans, ...shuffle(pool.filter(c => c !== ans)).slice(0, 3)])
+    .map(c => `<button type="button" data-cid="${c.id}">${esc(c.name)}</button>`).join('');
+}
+$('#qOpts').onclick = e => {
+  const b = e.target.closest('button'); if (!b || quiz.done) return;
+  quiz.done = true;
+  $('#qPic img').classList.remove('hidden-cat');
+  const ok = b.dataset.cid === quiz.cur.id;
+  $(`#qOpts [data-cid="${quiz.cur.id}"]`).classList.add('right');
+  if (ok) {
+    quiz.streak++; DB.quizRight++; DB.quizBest = Math.max(DB.quizBest, quiz.streak);
+    $('#qAsk').textContent = `Doğru! Bu ${quiz.cur.name} 🎉`; sfx.sparkle(3);
+  } else {
+    b.classList.add('wrong'); quiz.streak = 0;
+    $('#qAsk').textContent = `Bu ${quiz.cur.name} 🙈`; sfx.boop();
+  }
+  $('#qScore').textContent = `🔥 Seri: ${quiz.streak} · En iyi: ${DB.quizBest} · Toplam doğru: ${DB.quizRight}`;
+  $('#qNext').classList.remove('hidden');
+  persist(); checkAwards();
+};
+$('#qNext').onclick = nextQuestion;
+$('#quizBtn').onclick = () => { quiz.streak = 0; quiz.cur = null; show('#quiz'); nextQuestion(); };
+$('#quizClose').onclick = () => hide('#quiz');
+
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (isOpen('#quiz')) return hide('#quiz');
+  for (const id of ['#editor','#bEditor']) if (isOpen(id)) return hide(id);
+  if (isOpen('#mapView') && $('#mapView').classList.contains('pick')) return hide('#mapView');
+  if (isOpen('#viewer')) return closeViewer();
+  for (const id of ['#mapView','#fame','#awards']) if (isOpen(id)) return hide(id);
+  if (isOpen('#binderView')) closeBinder();
+});
+
+(async () => {
+  DB = await store.get('data');
+  if (!DB) DB = seed();
+  migrate(); persist();
+  lastPer = innerWidth < 560 ? 2 : 3;
+  renderShelf();
+  if (GIFT.enabled && !DB.giftOpened) setTimeout(showGiftIntro, 400);
+})();
+</script>
+</body>
+</html>
