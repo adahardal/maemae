@@ -1,0 +1,102 @@
+# maemae 🐾
+
+Sokakta gördüğümüz kedileri fotoğraflayıp koleksiyon kartına dönüştürdüğümüz, binder'larda biriktirip birbirimizle takas ettiğimiz küçük bir iPhone uygulaması.
+
+**Canlı adres:** https://adahardal.github.io/maemae/
+(iPhone'da Safari'de aç → Paylaş → **Ana Ekrana Ekle**)
+
+---
+
+## Neler var?
+
+- **Kartlar:** Common · Rare · Epic · Mythic · Legendary. Nadirlik arttıkça hologram, parıltı ve süs artıyor. 3D döndürülüyor, arkasında 13 özellik için yıldız puanı, cinsiyet, yaş ve yorum var.
+- **Kart açma:** nadirlik zarla belirleniyor (%60 / %25 / %12 / %3) ya da elle seçiliyor. Kart önce gizemli "?" kartı olarak geliyor.
+- **Kütüphane:** rafta binder'lar, sallanan charm'lar, rozet sticker'ları. İçinde sayfa başına 9 kart.
+- **🐾 Yine gördük:** aynı kediyi 5 farklı günde görünce kart bir üst nadirliğe çıkıyor.
+- **🗺️ Harita** (Leaflet + OpenStreetMap), **🏆 En iyiler**, **🏅 Ödüller** (rozetler, kedi sayısına göre ödül yolu, şans patisi), **❓ Bilmece**, **🔥 seri**, **🎂 yıl dönümleri**, **🎄 mevsim çerçeveleri**, **🔊 sesler**, **📤 kartı resim olarak paylaşma**.
+- **🔄 Takas:** arkadaş kodu ile eşleşme, birbirinin kütüphanesine bakma, takas ya da hediye teklifi, kabul/ret.
+
+## Dosyalar
+
+| Dosya | Ne işe yarar |
+|---|---|
+| `index.html` | **Uygulamanın tamamı.** HTML + CSS + JavaScript tek dosyada. Framework yok, derleme yok. |
+| `supabase.sql` | Veritabanı: tablolar, güvenlik kuralları (RLS), takas fonksiyonları. |
+| `manifest.webmanifest`, `apple-touch-icon.png`, `icon-512.png`, `icon.svg` | Ana ekrana eklenince görünen isim ve ikon. |
+
+### `index.html` içinde nerede ne var?
+
+Dosyada bölümler `/* ---------- isim ---------- */` başlıklarıyla ayrılmış. Editörde bu başlıkları aratarak hızlıca bulabilirsin.
+
+- **CSS:** `library / shelf`, `binder cover`, `overlays`, `card` (nadirlik temaları `.card[data-r=...]`), `forms`, `fame`, sonra mevsim, bilmece ve takas stilleri.
+- **HTML:** her ekran bir `<div class="overlay" id="...">` (binderView, viewer, editor, tradeView…). `.show` sınıfı eklenince açılıyor.
+- **JS:**
+  - `GIFT` / `CLOUD`: hediye kartı ayarı ve Supabase adresi/anahtarı (en üstte)
+  - `constants`: nadirlikler, `STATS` (kartın arkasındaki puanlar), `CHARMS`, `REWARDS`, `BADGES`, binder renkleri, çizim kediler
+  - `storage`: yerel kayıt (IndexedDB), `seed()` örnek veriler, `migrate()` eski veriyi yeni alanlara uyarlama
+  - `card markup`: `frontHTML` / `backHTML`, kartın önü ve arkası
+  - `card viewer`: 3D döndürme, hareket (gyro) modu, gizemli kart açılışı
+  - `card editor`, `binder editor`, `awards`, `map`, `share card as image` (canvas ile PNG çizimi), `sounds` (Web Audio, ses dosyası yok), `quiz`
+  - `cloud`: Supabase senkronizasyonu ve takas
+
+## Bilgisayarda çalıştırma
+
+```bash
+git clone https://github.com/adahardal/maemae.git
+cd maemae
+python3 -m http.server 5173
+```
+
+Sonra `http://localhost:5173` adresini aç. (Dosyayı çift tıklayıp `file://` ile açınca bazı şeyler çalışmaz, küçük bir sunucu gerekiyor.)
+
+İpuçları:
+- Telefon gibi görmek için tarayıcının geliştirici araçlarında mobil görünümü aç.
+- Yerel veriyi sıfırlamak için konsola `await store.set('data', undefined); location.reload()` yaz.
+- Kamera, konum ve hareket sensörü sadece **https** adreslerde (canlı site) ya da `localhost`'ta çalışıyor. Telefonda ev Wi-Fi'ı üzerinden `http://<bilgisayar-ip>:5173` ile açınca bunlar çalışmaz.
+
+## Yayınlama
+
+Site **GitHub Pages** ile `main` dalından yayınlanıyor. `main`'e push edilen her değişiklik **1–2 dakika içinde ikimizin telefonuna gidiyor.**
+
+Bu yüzden:
+1. Yeni bir şey denerken **ayrı bir dal** aç: `git checkout -b yeni-ozellik`
+2. Bilgisayarda dene.
+3. Çalışınca `main`'e birleştir (Pull Request ile ya da `git merge`).
+
+iPhone bazen eski hali bir süre aklında tutuyor. Güncelleme görünmezse uygulamayı tamamen kapatıp yeniden aç.
+
+## Veriler nasıl saklanıyor?
+
+- **Telefonda:** her şey IndexedDB'de (`store.get/set('data')`). Uygulama internet olmadan da çalışıyor.
+- **Bulutta (Supabase):** her telefon şifresiz, **anonim** bir hesapla giriyor. Kartlar ve binder'lar `cards` / `binders` tablolarına JSON olarak yükleniyor (`data` sütunu). Senkronizasyon şöyle çalışıyor:
+  - `persist()` her değişiklikten 1,5 sn sonra `refreshCloud()`'u çağırıyor. Uygulama açıkken ayrıca her 20 saniyede bir ve uygulamaya geri dönünce de çalışıyor.
+  - `pushLocal()`: değişen kartları ve binder'ları yüklüyor. Hangisinin değiştiğini kartın içeriğinden hesaplanan bir özetle (`DB.sync`) anlıyor.
+  - `pullMine()`: sunucuda bana ait kartları çekiyor. Takasla gelen kart eklenir, takasla giden kart silinir.
+  - Örnek kediler (`sample: true`) buluta yüklenmez.
+- **Güvenlik (RLS):** herkes sadece kendi kartlarını değiştirebilir. Arkadaşının kartlarını görebilir ama değiştiremez. Takası sadece `respond_trade` fonksiyonu yapıyor ve kartların sahibini tek seferde değiştiriyor.
+- ⚠️ Hesap telefona bağlı. Uygulama ana ekrandan silinirse ya da Safari verisi temizlenirse o hesaba geri dönülemiyor. Safari'den ve ana ekrandan açılan uygulama da **ayrı hesap** gibi davranıyor.
+
+### Veritabanını değiştirmek
+
+`supabase.sql` dosyası tekrar tekrar çalıştırılabilecek şekilde yazıldı. Değişikliği dosyaya ekleyip Supabase panelinde **SQL Editor**'de çalıştır. Panele erişim için proje sahibinin seni **Organization → Team** kısmından davet etmesi gerekiyor.
+
+Koddaki `sb_publishable_...` anahtarı gizli değil, tarayıcıda durması normal. **`service_role` / `secret` anahtarı asla koda ya da repoya konmamalı.**
+
+## Sık yapılacak değişiklikler
+
+- **Kartın arkasına yeni puan eklemek:** `STATS` listesine `['anahtar', 'Görünen ad']` ekle.
+- **Yeni charm:** `CHARMS` içine emoji ekle. Kilitli olsun istersen `CHARM_LOCK` ve `REWARDS`'a da ekle.
+- **Yeni rozet:** `BADGES`'e ekle, kazanılma koşulunu `earnedBadges()` içine yaz.
+- **Nadirlik şansları:** `ODDS` ve `LUCK_ODDS`.
+- **Nadirlik görünümü:** CSS'te `.card[data-r=epic]` gibi bloklar. Paylaşılan resimdeki karşılığı JS'te `CV` içinde.
+- **Hediye kartı:** `GIFT` ayarını doldurup `enabled: true` yap. Uygulamayı ilk açan kişi hediye kutusunu görür.
+
+## Kullanılan dış kaynaklar
+
+- Yazı tipleri: Google Fonts (Grandstander, Quicksand, Caveat)
+- Harita: [Leaflet](https://leafletjs.com) 1.9.4 (cdnjs) + OpenStreetMap
+- Bulut: [Supabase](https://supabase.com) (`@supabase/supabase-js` 2.110.0, jsDelivr)
+
+---
+
+Sevgiyle yapıldı 💕 · Claude Code ile birlikte yazıldı
