@@ -26,7 +26,9 @@ export async function layOut(html){
   return host;
 }
 
-export async function paintFace(host, side, c, kit, parts){
+/* look (card3d-looks.js): own pictures, and whether a fourth canvas is needed that says which part of the card each spot is:
+   red = frame (inside the plate: letters of the name), green = inner border (on the frame: badge), blue = plate / paper of the back */
+export async function paintFace(host, side, c, kit, parts, look, needPart){
   const {CV, BGS, grad, loadImg, svgURL, fxOff, fxOn} = kit;
   const face = host.querySelector('.' + side), base = face.getBoundingClientRect(), W = TW, H = Math.round(base.height), q = W / 100;   // q = 1cqw
   const T = CV[c.rarity] || CV.common, shiny = !!T.flat, B = BGS[c.bg]?.stops ? BGS[c.bg] : null;
@@ -36,6 +38,10 @@ export async function paintFace(host, side, c, kit, parts){
   const zx = zone.getContext('2d'); zx.fillStyle = '#000'; zx.fillRect(0, 0, W, H); zx.scale(.5, .5);
   const silhouette = (img, w, h, fill) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.drawImage(img, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; g.fillStyle = fill; g.fillRect(0, 0, w, h); return cv; };
   const color = make(), mask = make(), x = color.getContext('2d'), m = mask.getContext('2d');
+  const part = needPart ? make() : null, pt = part?.getContext('2d'), pics = look?.images || {}; if (pt) { pt.fillStyle = '#f00'; pt.fillRect(0, 0, W, H); }
+  const spot = (r, fill, rad = 0) => { if (!pt) return; pt.fillStyle = fill; pt.beginPath(); pt.roundRect(r.x, r.y, r.w, r.h, Math.min(rad, r.h / 2)); pt.fill(); };
+  const cover = async (src, r) => { const im = await loadImg(src), s = Math.max(r.w / im.width, r.h / im.height); x.drawImage(im, r.x + (r.w - im.width * s) / 2, r.y + (r.h - im.height * s) / 2, im.width * s, im.height * s); };
+  const drawing = async () => { if (!pics.over) return; const im = await loadImg(pics.over); x.drawImage(im, 0, 0, W, H); m.drawImage(silhouette(im, W, H, code(parts.paper)), 0, 0); if (pt) pt.drawImage(silhouette(im, W, H, '#000'), 0, 0); };
   const at = el => { const r = el.getBoundingClientRect(); return {x:r.left - base.left, y:r.top - base.top, w:r.width, h:r.height}; };
   const $ = s => face.querySelector(s);
   const both = (fn, fill, part) => { x.fillStyle = fill; fn(x); m.fillStyle = code(part); fn(m); };
@@ -45,7 +51,8 @@ export async function paintFace(host, side, c, kit, parts){
   // ---- the coloured body
   const full = {x:0, y:0, w:W, h:H}, foilFrame = on('frame');
   box(full, grad(x, W * .1, 0, W * .9, H, foilFrame ? parts.bodyColor[c.rarity] : T.flat || T.frame), foilFrame ? parts.body[c.rarity] : fxOn(c, 'lam') ? parts.lam : parts.satin);
-  if (foilFrame && T.brush) {
+  if (pics.frame) await cover(pics.frame, full);
+  if (foilFrame && T.brush && !pics.frame) {
     x.save(); x.globalCompositeOperation = 'overlay'; x.globalAlpha = .3; x.drawImage(kit.TEX().brushed, 0, 0, W, H); x.restore();
   }
   const rimW = 1.0 * q;   // a thin polished line around the outside
@@ -60,7 +67,7 @@ export async function paintFace(host, side, c, kit, parts){
     const wf = at($('.winframe')), w = at($('.window')), pl = at($('.plate'));
     areas.win = w; areas.boxes = [wf, pl]; zx.fillStyle = '#fff'; zx.fillRect(w.x, w.y, w.w, w.h);
     // ---- picture window
-    box(wf, winFill, winPart); if (edgeOn) line(wf);
+    box(wf, winFill, winPart); spot(wf, '#0f0'); spot(w, '#000'); if (edgeOn) line(wf);
     const artPart = on('art') ? parts.art[c.rarity] : parts.paper;
     x.save(); m.save(); for (const g of [x, m]) { g.beginPath(); g.rect(w.x, w.y, w.w, w.h); g.clip(); }
     box(w, grad(x, 0, w.y, 0, w.y + w.h, B ? B.stops : T.art), artPart);
@@ -69,6 +76,7 @@ export async function paintFace(host, side, c, kit, parts){
       g.addColorStop(0, T.core[0]); g.addColorStop(.55, T.core[1]); g.addColorStop(1, T.core[1] + '00');
       x.fillStyle = g; x.fillRect(w.x, w.y, w.w, w.h);
     }
+    if (pics.art) await cover(pics.art, w);
     const dots = (list, r) => { x.beginPath(); for (const [a, b, k = 1] of list) { x.moveTo(a + r * k, b); x.arc(a, b, r * k, 0, 7); } x.fill(); };
     if (B?.dots) { x.fillStyle = B.dots; const l = []; for (let yy = 4.5 * q; yy < w.h; yy += 9 * q) for (let xx = 4.5 * q; xx < w.w; xx += 9 * q) l.push([w.x + xx, w.y + yy]); dots(l, 1.5 * q); }
     if (B ? B.clouds : T.clouds) { x.fillStyle = '#fff'; dots([[w.x + w.w * .22, w.y + w.h * .3, 6], [w.x + w.w * .33, w.y + w.h * .26, 7], [w.x + w.w * .8, w.y + w.h * .2, 4.5]], q); }
@@ -80,6 +88,7 @@ export async function paintFace(host, side, c, kit, parts){
       x.save(); x.shadowColor = s === '.moon' ? 'rgba(255,220,130,.75)' : 'rgba(255,255,255,.8)'; x.shadowBlur = 3 * q; x.drawImage(img, r.x, r.y, r.w, r.h); x.restore();
       zx.drawImage(silhouette(img, Math.round(r.w), Math.round(r.h), '#0ff'), r.x, r.y);
     }
+    x.restore(); m.restore(); await drawing(); x.save(); m.save(); for (const g of [x, m]) { g.beginPath(); g.rect(w.x, w.y, w.w, w.h); g.clip(); }
     // ---- the cat: a paper sticker, never foil, so it stays readable
     const el = $('.cat'), img = await loadImg(kit.artSrc(c)), bw = el.offsetWidth, bh = el.offsetHeight, cx = w.x + w.w / 2, cy = w.y + el.offsetTop + bh / 2;
     const catPart = c.shinyCat ? parts.shinyCat : parts.cat, rainbow = (g, a, b, w, h) => grad(g, a, b, a + w, b + h, ['#ffb0d8', '#ffe3a0', '#b9f5c0', '#a8e4ff', '#d3b8ff', '#ffb0d8']), drop = () => { x.shadowColor = 'rgba(40,20,60,.35)'; x.shadowBlur = 1.8 * q; x.shadowOffsetY = 1.6 * q; };
@@ -108,16 +117,18 @@ export async function paintFace(host, side, c, kit, parts){
     if (wa.display !== 'none') { const r = inset(w, 2.05 * q); x.lineWidth = .5 * q; x.strokeStyle = wa.borderTopColor; x.strokeRect(r.x, r.y, r.w, r.h); }
     // ---- name plate
     box(pl, winFill, winPart); if (edgeOn) line(pl);
-    const pi = inset(pl, (edgeOn ? 1.4 : .9) * q); box(pi, grad(x, 0, pi.y, 0, pi.y + pi.h, T.plate), parts.plate); if (edgeOn) line(pi);
+    const pi = inset(pl, (edgeOn ? 1.4 : .9) * q); box(pi, grad(x, 0, pi.y, 0, pi.y + pi.h, T.plate), parts.plate); spot(pl, '#0f0'); spot(pi, '#00f'); if (edgeOn) line(pi);
     // ---- rarity badge
     const bd = at($('.badge')), flat = fxOff(c, 'name') && shiny;
     box(bd, flat ? getComputedStyle($('.badge')).backgroundColor : grad(x, bd.x, 0, bd.x + bd.w, 0, T.badge), on('name') ? parts.badge : parts.paper, 99 * q);
+    spot(bd, '#0f0', 99 * q);
     const lg = at($('.brand svg')); x.drawImage(await loadImg(svgURL(kit.LOGO_SVG)), lg.x, lg.y, lg.w, lg.h);
+    if (pt) pt.drawImage(silhouette(await loadImg(svgURL(kit.LOGO_SVG)), Math.round(lg.w), Math.round(lg.h), '#000'), lg.x, lg.y);
     if (foilFrame) m.drawImage(silhouette(await loadImg(svgURL(kit.LOGO_SVG)), Math.round(lg.w), Math.round(lg.h), code(parts.paper)), lg.x, lg.y);
   } else {
     const bi = at($('.back-inner')); areas.boxes = [bi];
     box(bi, winFill, winPart); if (edgeOn) line(bi);
-    const p = inset(bi, (edgeOn ? 1.7 : 1.3) * q); box(p, '#fffdf8', parts.paper); if (edgeOn) line(p);
+    const p = inset(bi, (edgeOn ? 1.7 : 1.3) * q); box(p, '#fffdf8', parts.paper); spot(bi, '#0f0'); spot(p, '#00f'); if (edgeOn) line(p);
     x.fillStyle = 'rgba(255,170,200,.2)'; x.beginPath();
     for (let yy = p.y + 4 * q; yy < p.y + p.h - q; yy += 8 * q) for (let xx = p.x + 4 * q; xx < p.x + p.w - q; xx += 8 * q) { x.moveTo(xx + 1.2 * q, yy); x.arc(xx, yy, 1.2 * q, 0, 7); }
     x.fill();
@@ -129,11 +140,11 @@ export async function paintFace(host, side, c, kit, parts){
   for (const el of face.querySelectorAll('.s-tag,.wx-tag,.comment')) {
     const s = getComputedStyle(el), r = at(el);
     x.fillStyle = s.backgroundColor; x.beginPath(); x.roundRect(r.x, r.y, r.w, r.h, Math.min(parseFloat(s.borderRadius) || 0, r.h / 2)); x.fill();
-    zx.fillStyle = '#000'; zx.beginPath(); zx.roundRect(r.x, r.y, r.w, r.h, r.h / 2); zx.fill();
+    zx.fillStyle = '#000'; zx.beginPath(); zx.roundRect(r.x, r.y, r.w, r.h, r.h / 2); zx.fill(); spot(r, '#000', r.h / 2);
   }
   drawText();
   const cq = r => r && {x:r.x / q, y:r.y / q, w:r.w / q, h:r.h / q};
-  return {color, mask, zone, areas:{win:cq(areas.win), boxes:areas.boxes.map(cq)}, w:W, h:H};
+  return {color, mask, zone, part, areas:{win:cq(areas.win), boxes:areas.boxes.map(cq)}, w:W, h:H};
 
   function drawText(){
     const put = (g, str, r, s, fill) => {
@@ -157,14 +168,16 @@ export async function paintFace(host, side, c, kit, parts){
       const name = el.classList.contains('name'), foilName = name && on('name');
       const clip = el.closest('.name,.comment,.letter,.back-foot div'), cr = clip && at(clip);
       const print = foilFrame && el.closest('.brand,.badge');   // printed over the foil
-      for (const g of name || print ? [x, m] : [x]) {
+      for (const g of [x, ...(name || print ? [m] : []), ...(pt ? [pt] : [])]) {
         g.save();
         if (cr) { g.beginPath(); g.rect(cr.x - q, cr.y - q, cr.w + q * 2, cr.h + q * 2); g.clip(); }
         for (const l of lines) {
           if (cr && l.y + l.h * .6 > cr.y + cr.h) continue;   // a line the CSS card hides as well
           let fill = s.color;
-          if (g === m) fill = code(foilName ? parts.name[c.rarity] : name ? parts.plate : parts.paper);
+          if (g === pt) fill = name ? '#f00' : '#000';
+          else if (g === m) fill = code(foilName ? parts.name[c.rarity] : name ? parts.plate : parts.paper);
           else if (name) fill = foilName ? T.metal ? grad(x, 0, cr.y, 0, cr.y + cr.h, T.name) : grad(x, cr.x, 0, cr.x + cr.w, 0, T.name) : T.flatName || T.name[0];
+          else if (look?.colors?.brand && el.closest('.brand')) fill = look.colors.brand;
           else if (el.classList.contains('badge') && T.badgeInk) fill = T.badgeInk;
           if (g === x && name && T.metal) { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = .3 * q; g.shadowOffsetY = .35 * q; }
           if (g === x && foilName) {   // foil letters stand on a soft glow of their own colour

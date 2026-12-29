@@ -4,6 +4,7 @@
    Particles   - snow, rain, season petals, twinkling stars and sparkles that really float in front of the picture
    Coordinates are in "cqw" like the CSS: the card is 100 wide and 140 tall, y goes down. */
 import * as THREE from 'three';
+import { MAT_HEAD, MAT_MAIN, PARTS, MATS, matNo } from './card3d-mats.js?v=9';
 
 /* how strong the shiny parts are. A part only gets its effect when the card rolled it (card.fxOff / card.fx) */
 /* tone mapping that leaves every printed colour exactly as it is and only lets light brighter than white bleach out softly */
@@ -25,18 +26,18 @@ const SHINY = ['epic', 'mythic', 'legendary'], TOP = ['mythic', 'legendary'];
 const LOCAL = 'vec3(q.x / 100. - .5, .7 - q.y / 100., z)';   // cqw → card units
 
 /* which effects a card has: the same rules as the CSS */
-export function effectsOf(c, kit){
-  const shiny = SHINY.includes(c.rarity), top = TOP.includes(c.rarity), on = k => shiny && !kit.fxOff(c, k), w = kit.WX[c.weather?.k] ? c.weather.k : '';
-  const holo = {common:.1, uncommon:.12, rare:.16}[c.rarity] || 0, pow = k => POWER[k][c.rarity] || 0;
+export function effectsOf(c, kit, look){
+  const shiny = SHINY.includes(c.rarity), top = TOP.includes(c.rarity), on = k => shiny && !kit.fxOff(c, k), w = !kit.noWx && kit.WX[c.weather?.k] ? c.weather.k : '';
+  const holo = {common:.1, uncommon:.12, rare:.16}[c.rarity] || 0, own = look?.power || {}, pow = k => own[k] ?? (POWER[k][c.rarity] || 0);
   const e = {
     rays: top && on('art') ? 1 : 0, foil: top && on('art') ? 1 : 0,
-    rainbowArt: on('art') ? pow('holoArt') : holo * .8, rainbowFrame: on('frame') ? pow('holoFrame') : holo,
+    rainbowArt: on('art') ? pow('holoArt') : own.holoArt ?? holo * .8, rainbowFrame: on('frame') ? pow('holoFrame') : own.holoFrame ?? holo,
     metal: pow('metal'), reflect: pow('reflect'), edge: on('edge') ? pow('edge') : 0, name: on('name') ? pow('name') : 0, paper: pow('paper') * (kit.fxOn(c, 'lam') ? POWER.paperLam : 1),
-    pearl: c.rarity === 'legendary' && on('frame') ? 1 : 0, sweep: top && on('frame') ? 1 : 0, rim: top && on('glow') ? POWER.rim : 0, hue: c.shinyCat ? 1 : 0,
+    pearl: c.rarity === 'legendary' && on('frame') ? 1 : 0, sweep: top && on('frame') ? 1 : 0, rim: top && on('glow') ? own.rim ?? POWER.rim : 0, hue: c.shinyCat ? 1 : 0,
     sun: w === 'sun' ? 1 : w === 'partly' ? .8 : 0, cloud: w === 'cloud' ? 1 : w === 'partly' ? .6 : 0, fog: w === 'fog' ? 1 : 0, night: w === 'night' ? 1 : 0, storm: w === 'storm' ? 1 : 0,
     stars: top && on('art') ? 45 : 0, sparkle: top && on('art') ? 30 : c.rarity === 'rare' || on('art') && c.rarity === 'epic' ? 26 : 0,
     floaters: top && on('art') || c.gift || c.magic || c.shinyCat ? 11 : 0,
-    season: kit.SEASON_EMOJI[c.season] ? 16 : 0, snow: w === 'snow' ? 70 : 0, rain: w === 'rain' ? 80 : w === 'storm' ? 110 : 0,
+    season: !kit.noSeason && kit.SEASON_EMOJI[c.season] ? 16 : 0, snow: w === 'snow' ? 70 : 0, rain: w === 'rain' ? 80 : w === 'storm' ? 110 : 0,
     flakesFrame: on('frame') || kit.fxOn(c, 'glitter'), flakesArt: on('art')
   };
   // anything that moves by itself? Otherwise the card is only drawn while it is touched
@@ -59,6 +60,11 @@ float fxBox(vec4 r, vec2 p){ vec2 e = abs(p - r.xy - r.zw * .5) - r.zw * .5; ret
 float fxBands(float t){ return .5 + .28 * sin(t) + .16 * sin(t * 2.3 + 1.1) + .06 * sin(t * 5.1 + .4); }   // what a room looks like in polished metal
 float fxGrain(vec2 p){ return fxNoise(p * 2.1) * .5 + fxNoise(p * vec2(.9, 4.2) + 9.) * .25 + fxNoise(p.yx * vec2(1.1, 4.6) + 31.) * .25; }   // pulp and short fibres
 vec3 fxTurnHue(vec3 c, float a){ const vec3 k = vec3(.57735); return c * cos(a) + cross(k, c) * sin(a) + k * dot(k, c) * (1. - cos(a)); }`;
+const SURFACE_END = `
+#ifdef FX_LOOK
+${MAT_HEAD}
+#endif
+`;
 const SURFACE_MAIN = `
 if (fxD.w > 0.) {                                                         // paper: tiny bumps that catch the light, and a little tone
   vec2 g = vec2(vMapUv.x * 100., (1. - vMapUv.y) * 140.); float h = fxGrain(g);
@@ -107,6 +113,9 @@ if (fxOn > .5) {
     vec3 pearl = fxPearl(s + t * .22);
     float bevel = clamp(.5 + (1. - 2. * t) * -side * .5, 0., 1.), shine = pow(.5 + .5 * sin(6.2832 * (along / 58. - fxL.x * 1.5 + fxL.y * 1.2 + side * .2)), 10.);
     vec3 body = fxGold > .5 ? mix(vec3(.66, .36, .04), vec3(1., .84, .36), smoothstep(.1, .8, bevel)) * (.82 + .3 * pearl) : mix(vec3(.92, .84, .95), pearl, .5) * mix(.74, 1.08, bevel);
+#ifdef FX_LOOK
+    if (uEdOn > .5) body = mix(sqrt(uEd) * mix(.72, 1.1, bevel), pearl, .14);
+#endif
     vec3 g = body * body; diffuseColor.rgb = mix(diffuseColor.rgb, g, ridge); totalEmissiveRadiance = mix(totalEmissiveRadiance, g * .72, ridge);
     add += (vec3(1.) * shine * .7 + pearl * shine * .35) * ridge * smoothstep(0., .35, t) * smoothstep(1., .65, t); fxEdge = ridge;
   }
@@ -116,6 +125,9 @@ if (fxOn > .5) {
     if (fxGold > .5) f = mix(vec3(.72, .3, .02), vec3(1., .9, .5), smoothstep(.35, .65, b)) + r * vec3(.2, .08, .22);
     else if (fxHoloC.y < .7) f = mix(vec3(1., .5, .62), vec3(1.), .35 * b) * .45 + r * .6;
     else { f = mix(vec3(.16, .02, .6), vec3(.6, .05, .8), b) * .7 + r * vec3(.38, .1, .3); lit = vec3(.38, .0, .3); }
+#ifdef FX_LOOK
+    if (uNmOn > .5) f = mix(uNm0, uNm1, smoothstep(.25, .75, b)) + (r - .4) * .12;
+#endif
     float glint = smoothstep(.13, 0., abs(n.x + n.y * .16 - .08 - (fxL.x * 1.5 - .25))) + .45 * smoothstep(.04, 0., abs(n.x + n.y * .16 + .1 - (fxL.x * 1.5 - .25)));
     diffuseColor.rgb = mix(base, f, ink * .85); totalEmissiveRadiance = mix(totalEmissiveRadiance, f * .5, ink * .85); add += lit * glint * ink * .75;   // on a white plate the glint stays violet, so the name can always be read
   }
@@ -126,6 +138,9 @@ if (fxOn > .5) {
     float a = fract(atan(p.x - 50., 70. - p.y) / 6.2832 - fxT / 3.2);
     add += (vec3(1.) * smoothstep(.10, .0, abs(a - .62)) + fxRimC * smoothstep(.09, .0, abs(a - .7)) + vec3(.2, .7, 1.) * smoothstep(.08, .0, abs(a - .77)) + vec3(1., .3, .7) * smoothstep(.09, .0, abs(a - .84))) * ring * 1.3;
   }
+#ifdef FX_LOOK
+${MAT_MAIN}
+#endif
   // weather over the picture: c = colour, k = how much it covers
   vec3 c; float k;
   if (fxC.x > 0.) { float l = length((w - vec2(.86, .08)) * vec2(1., fxWin.w / fxWin.z)), b = .85 + .15 * sin(fxT * 2.1); add += (vec3(1., .82, .35) * smoothstep(.62 * b, 0., l) * .5 + vec3(1., .95, .7) * smoothstep(.16 * b, .02, l) * .7) * z.b * fxC.x; }
@@ -137,7 +152,18 @@ if (fxOn > .5) {
   totalEmissiveRadiance += add;
 }`;
 const RAY = {mythic:[.62, .11, .09], legendary:[.8, .72, .5]}, RIM = {mythic:[1, .05, .1], legendary:[1, .65, .08]};
-export function surfaceUniforms(shared, zone, areas, e, r){
+/* does this look need the extra shader code? */
+export const lookCode = look => !!(look && (Object.values(look.mats || {}).some(m => matNo(m.id)) || look.colors?.name || look.colors?.edge));
+function lookUniforms(look, part, back){
+  const col = h => { const c = new THREE.Color(h); return new THREE.Vector3(c.r, c.g, c.b); }, slots = PARTS.map(([k]) => look.mats?.[k] || {}), base = m => MATS[matNo(m.id) - 1] || [], cs = look.colors || {}, nm = cs.name;
+  return {
+    fxPart:{value:part}, fxBack:{value:back ? 1 : 0},
+    uM:{value:slots.map(m => new THREE.Vector4(matNo(m.id), m.size || 1, m.power ?? 1, m.relief ?? 1))}, uMx:{value:slots.map(m => new THREE.Vector2(m.holo ?? .3, m.shine ?? .5))},
+    uMa:{value:slots.map(m => col(m.a || base(m)[2] || '#fff'))}, uMb:{value:slots.map(m => col(m.b || base(m)[3] || '#fff'))},
+    uNmOn:{value:nm ? 1 : 0}, uNm0:{value:col(nm?.at(-1) || '#fff')}, uNm1:{value:col(nm?.[0] || '#fff')}, uEdOn:{value:cs.edge ? 1 : 0}, uEd:{value:col(cs.edge || '#fff')}
+  };
+}
+export function surfaceUniforms(shared, zone, areas, e, r, look, part, back){
   const v = a => new THREE.Vector4(a.x, a.y, a.w, a.h), none = {x:0, y:0, w:1, h:1};
   return {
     fxT:shared.t, fxL:shared.light, fxZone:{value:zone}, fxOn:{value:e ? 1 : 0},
@@ -145,7 +171,8 @@ export function surfaceUniforms(shared, zone, areas, e, r){
     fxA:{value:new THREE.Vector4(e?.rays || 0, e?.foil || 0, e?.rainbowArt || 0, e?.edge || 0)}, fxB:{value:new THREE.Vector4(e?.rainbowFrame || 0, e?.pearl || 0, e?.sweep || 0, e?.rim || 0)}, fxC:{value:new THREE.Vector4(e?.sun || 0, e?.cloud || 0, e?.fog || 0, e?.night || 0)},
     fxD:{value:new THREE.Vector4(e?.metal || 0, e?.reflect || 0, e?.name || 0, e?.paper || 0)}, fxHoloC:{value:new THREE.Vector3(1, r === 'mythic' ? .55 : .85, 1.05)}, fxShiny:{value:SHINY.includes(r) ? 1 : 0},
     fxHue:{value:e?.hue || 0}, fxStorm:{value:e?.storm || 0}, fxGold:{value:r === 'legendary' ? 1 : 0},
-    fxRay:{value:new THREE.Vector3(...RAY[r] || [1, 1, 1])}, fxRimC:{value:new THREE.Vector3(...RIM[r] || [1, 1, 1])}
+    fxRay:{value:new THREE.Vector3(...RAY[r] || [1, 1, 1])}, fxRimC:{value:new THREE.Vector3(...RIM[r] || [1, 1, 1])},
+    ...(lookCode(look) ? lookUniforms(look, part, back) : {})
   };
 }
 /* Three reads the same picture once per property and works out a diffuse light that is replaced below anyway. Same result, less work per pixel:
@@ -159,7 +186,7 @@ const LEAN = {
 };
 export function surface(shader){   // used as onBeforeCompile: one function for all cards, so they share one program
   Object.assign(shader.uniforms, this.userData.fx);
-  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + SURFACE).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + SURFACE_MAIN)
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + SURFACE + SURFACE_END).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + SURFACE_MAIN)
     .replace(/#include <(\w+)>/g, (all, k) => LEAN[k] || all)
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n
 { // printed parts show exactly the colour of the artwork; the light only adds highlights, never a grey haze

@@ -2,8 +2,10 @@
    a card is opened. If anything here fails, index.html simply keeps showing the CSS card. */
 import * as THREE from 'three';
 import { HDRLoader } from './vendor/three/HDRLoader.js';
-import { layOut, paintFace } from './card3d-paint.js?v=8';
-import { effectsOf, surface, surfaceUniforms, flakeMaterial, flakeGeometry, particleMaterial, particleGeometry, atlasTexture } from './card3d-fx.js?v=8';
+import { layOut, paintFace } from './card3d-paint.js?v=9';
+import { effectsOf, surface, surfaceUniforms, lookCode, flakeMaterial, flakeGeometry, particleMaterial, particleGeometry, atlasTexture } from './card3d-fx.js?v=9';
+import { makeSleeve, SLEEVE_SCALE } from './card3d-sleeve.js?v=9';
+import { LOOKS } from './card3d-looks.js?v=9';
 
 /* ---------- everything worth tuning ---------- */
 export const CONFIG = {
@@ -139,42 +141,57 @@ const blankTexture = () => dataTexture(new Uint8Array([128, 128, 255, 255]), 1, 
 function dataTexture(d, w, h){
   const t = new THREE.DataTexture(d, w, h); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 }
-function faceMaterial(s, t, coat, fx){
+function faceMaterial(s, t, coat, fx, look){
   const m = new THREE.MeshPhysicalMaterial({
     map:t.map, emissive:0xffffff, emissiveMap:t.map, emissiveIntensity:CONFIG.selfLight,
     roughness:1, metalness:1, roughnessMap:t.mask, metalnessMap:t.mask,   // the mask decides
     iridescence:CONFIG.iridescence, iridescenceMap:t.mask, iridescenceIOR:CONFIG.iridescenceIOR, iridescenceThicknessMinimum:CONFIG.iridescenceThickness[0], iridescenceThicknessMaximum:CONFIG.iridescenceThickness[1], iridescenceThicknessMap:s.film,
     clearcoat:CONFIG.clearcoat[coat], clearcoatRoughness:CONFIG.clearcoatRoughness[coat]
   });
-  m.userData.fx = fx; m.onBeforeCompile = surface; return m;
+  m.userData.fx = fx; m.onBeforeCompile = surface; if (lookCode(look)) m.defines = {...m.defines, FX_LOOK:''}; polish(m, coat, look); return m;
 }
-const sideMaterial = r => new THREE.MeshPhysicalMaterial({color:CONFIG.sideColor[r] || '#fff', roughness:.35, metalness:['mythic', 'legendary'].includes(r) ? .85 : .1, clearcoat:.5, clearcoatRoughness:.2});
+function polish(m, coat, look){   // settings of a look that need no new pictures
+  const f = look?.finish || {}; m.clearcoat = f.coat ?? CONFIG.clearcoat[coat]; m.clearcoatRoughness = f.coatRough ?? CONFIG.clearcoatRoughness[coat]; m.iridescence = f.film ?? CONFIG.iridescence; m.emissiveIntensity = f.selfLight ?? CONFIG.selfLight;
+}
+/* the standard colours and parts with those of a look on top */
+function withLook(kit, r, look){
+  const P = CONFIG.parts, cs = look?.colors, own = look?.parts || {}, T = kit.CV[r]; if (!look) return {kit, parts:P, side:CONFIG.sideColor[r]};
+  const cv = {...T}; if (cs) { if (cs.frame) cv[T.flat ? 'flat' : 'frame'] = cs.frame; if (cs.art) { cv.art = cs.art; cv.core = null; } if (cs.plate) cv.plate = cs.plate; if (cs.name) { cv.name = cs.name; cv.flatName = cs.name[0]; } if (cs.badge) cv.badge = cs.badge; if (cs.win) cv.win = cs.win; }
+  const parts = {...P}; for (const [k, v] of Object.entries(own)) parts[k] = Array.isArray(P[k]) || !P[k] ? v : {...P[k], [r]:v};
+  if (cs?.frame) parts.bodyColor = {...P.bodyColor, [r]:cs.frame}; if (cs?.edge) { parts.edgeColor = {...P.edgeColor, [r]:cs.edge}; if (!T.flat) cv.win = cs.edge; }
+  return {kit:{...kit, CV:{...kit.CV, [r]:cv}}, parts, side:cs?.side || CONFIG.sideColor[r]};
+}
+const sideMaterial = (r, color = CONFIG.sideColor[r]) => new THREE.MeshPhysicalMaterial({color:color || '#fff', roughness:.35, metalness:['mythic', 'legendary'].includes(r) ? .85 : .1, clearcoat:.5, clearcoatRoughness:.2});
 
 const breathe = () => new Promise(r => setTimeout(r));   // let the page draw between the heavy steps
 
 /* Shows card c in 3D inside `scene` (the .scene element that already holds the CSS card).
-   o: {scene, card, html, kit, pose(), current(), onReady(), onPose(rx, ry), onLost()} → controller, or null when closed meanwhile */
+   o: {scene, card, html, kit, sleeve, look, quiet, pose(), current(), onReady(), onPose(rx, ry), onLost()}
+   look: used instead of LOOKS (workshop), quiet: replaces the card on screen without a fade or a nudge → controller, or null when closed meanwhile */
 export async function mount(o){
   const s = await getStage(); if (!o.current()) return null;
-  current?.unmount();
-  const {renderer, canvas, scene, camera, group} = s, c = o.card, textures = [], materials = [], shapes = [], extras = [];
+  if (!o.quiet) current?.unmount();
+  let look = o.look || LOOKS[o.card.rarity]; const styled = withLook(o.kit, o.card.rarity, look), needPart = lookCode(look);
+  const {renderer, canvas, scene, camera, group} = s, c = o.card, textures = [], materials = [], shapes = [], extras = [], retune = [];
   const free = () => { textures.forEach(t => t.dispose()); materials.forEach(m => m.dispose()); shapes.forEach(g => g.dispose()); };
-  const shiny = ['epic', 'mythic', 'legendary'].includes(c.rarity), e = effectsOf(c, o.kit), still = matchMedia('(prefers-reduced-motion:reduce)').matches, alive3d = e.alive && !still;
+  const shiny = ['epic', 'mythic', 'legendary'].includes(c.rarity), e = effectsOf(c, o.kit, look), still = matchMedia('(prefers-reduced-motion:reduce)').matches, alive3d = e.alive && !still;
   const host = await layOut(o.html); let frontZone;
   try {
     const coat = c.fx?.includes('lam') && !shiny ? 'lam' : shiny ? 'shiny' : 'plain';
     for (const side of ['front', 'back']) {
-      const f = await paintFace(host, side, c, o.kit, CONFIG.parts); await breathe();
-      const map = new THREE.CanvasTexture(f.color), mask = new THREE.CanvasTexture(f.mask), zone = new THREE.CanvasTexture(f.zone), front = side === 'front';
+      const f = await paintFace(host, side, c, styled.kit, styled.parts, look, needPart); await breathe();
+      const map = new THREE.CanvasTexture(f.color), mask = new THREE.CanvasTexture(f.mask), zone = new THREE.CanvasTexture(f.zone), part = f.part && new THREE.CanvasTexture(f.part), front = side === 'front', maps = part ? [map, mask, zone, part] : [map, mask, zone];
       const flakes = [];
       if (e.flakesFrame || front && e.flakesArt) flakes.push(new THREE.Points(glitter(s, f.areas, !!e.flakesFrame, front && !!e.flakesArt), s.flakes));
       if (front) frontZone = zone;
       map.colorSpace = THREE.SRGBColorSpace;
-      for (const t of [map, mask, zone]) { t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); textures.push(t); }
+      for (const t of maps) { t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); textures.push(t); }
       await breathe(); if (!o.current() || s.dead) { free(); return null; }
-      for (const t of [map, mask, zone]) renderer.initTexture(t);
-      f.color.width = f.mask.width = f.zone.width = 0;   // the graphics chip has them now; phones are short on canvas memory
-      materials.push(faceMaterial(s, {map, mask}, coat, surfaceUniforms(s.shared, zone, f.areas, front ? e : shiny ? {metal:e.metal, reflect:e.reflect, edge:e.edge, rainbowFrame:e.rainbowFrame, pearl:e.pearl, sweep:e.sweep, rim:e.rim} : {paper:e.paper}, c.rarity)));
+      for (const t of maps) renderer.initTexture(t);
+      f.color.width = f.mask.width = f.zone.width = 0; if (f.part) f.part.width = 0;   // the graphics chip has them now; phones are short on canvas memory
+      const values = () => surfaceUniforms(s.shared, zone, f.areas, front ? e : shiny ? {metal:e.metal, reflect:e.reflect, edge:e.edge, rainbowFrame:e.rainbowFrame, pearl:e.pearl, sweep:e.sweep, rim:e.rim} : {paper:e.paper}, c.rarity, look, part, !front);
+      const face = faceMaterial(s, {map, mask}, coat, values(), look); materials.push(face);
+      retune.push(() => { for (const [k, u] of Object.entries(values())) face.userData.fx[k].value = u.value; polish(face, coat, look); });
       const g = front && particleGeometry(c, e);
       if (g) {
         const atlas = atlasTexture(o.kit.SEASON_EMOJI[c.season]); textures.push(atlas); shapes.push(g); flakes.push(new THREE.Mesh(g, s.bits));
@@ -182,15 +199,30 @@ export async function mount(o){
       }
       flakes.forEach(m => { m.frustumCulled = false; }); extras.push(flakes); await breathe();
     }
-    materials.push(sideMaterial(c.rarity));
+    materials.push(sideMaterial(c.rarity, styled.side));
   } catch (e) { free(); throw e; } finally { host.remove(); }
   if (!o.current() || s.dead) { free(); return null; }
+  current?.unmount();
 
   const z = CONFIG.thickness / 2 + .0004, front = new THREE.Mesh(s.face, materials[0]), back = new THREE.Mesh(s.face, materials[1]);
   front.position.z = z; back.position.z = -z; back.rotation.y = Math.PI;
   extras[0].forEach(m => front.add(m)); extras[1].forEach(m => back.add(m));
   const fu = s.flakes.uniforms; fu.uZone.value = frontZone; fu.uPal.value = o.kit.FLAKE[c.rarity].map(p => new THREE.Vector3(...p).divideScalar(255)); fu.uGain.value = shiny ? 1.4 : 2.4; fu.uCover.value = shiny ? 0 : 1;
   group.clear(); group.add(new THREE.Mesh(s.body, materials[2]), front, back);
+  // the sleeve: made when the card has one, or later while the card is open
+  let slv = null, dress = null;   // dress: the sleeve goes on or bursts, {t: 0..1, out}
+  const fit = t => group.scale.setScalar(1 + (SLEEVE_SCALE - 1) * t);
+  function setSleeve(k, how){
+    ctl.sleeve = k || '';
+    if (how === 'out' && slv && !still) dress = {t:0, out:true};
+    else { slv?.free(); slv = dress = null; fit(k ? 1 : 0); if (k) { slv = makeSleeve(s, o.kit.SLEEVES[k], o.kit.SHAPES); group.add(slv.group); if (how === 'in' && !still) { dress = {t:0}; fit(0); } slv.pose(dress ? 0 : 1); } }
+    if (alive) { dirty = true; kick(); }
+  }
+  function dressStep(dt){
+    dress.t = Math.min(1, dress.t + dt / (dress.out ? .55 : 1.1)); const {t, out} = dress; slv.pose(t, out); fit(out ? 1 - t * t * (3 - 2 * t) : Math.min(1, t * 1.8));
+    if (t === 1) { dress = null; if (out) { slv.free(); slv = null; } }
+    dirty = true;
+  }
 
   /* ---- movement: follows the finger, then a spring with the finger's speed. Draws only while something moves */
   const p = o.pose(), S = {x:p.rx, y:p.ry, tx:p.rx, ty:p.ry, vx:0, vy:0, held:false, at:0};
@@ -218,7 +250,7 @@ export async function mount(o){
   }
   function frame(now){
     raf = 0; if (!alive) return;
-    const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60, moving = step(dt); last = now;
+    const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60, moving = step(dt) || !!dress; last = now; if (dress) dressStep(dt);
     if (alive3d) s.shared.t.value = (s.shared.t.value + dt) % 3600;
     if (moving || dirty || living && now - drawn > 1000 / CONFIG.restFps - 4) { drawn = now; draw(); }
     if (moving || living) raf = requestAnimationFrame(frame);
@@ -245,20 +277,23 @@ export async function mount(o){
       }
       S.held = held; S.tx = rx; S.ty = ry; dirty = true; kick();
     },
+    setSleeve, sleeve:'',
+    // a changed look without painting again: strengths, materials that were already there, finish
+    tune(next){ look = next; Object.assign(e, effectsOf(c, o.kit, look)); retune.forEach(f => f()); dirty = true; kick(); },
     // degrees the card would still travel when let go now
     fling(){ return S.held && performance.now() - S.at < 80 ? S.vy * CONFIG.inertia : 0; },
     lost(){ o.onLost(); },
     unmount(){
       if (!alive) return; alive = false; if (current === ctl) current = null;
-      cancelAnimationFrame(raf); watch.disconnect(); canvas.remove(); group.clear(); free(); renderer.renderLists.dispose();
+      cancelAnimationFrame(raf); watch.disconnect(); canvas.remove(); slv?.free(); group.clear(); group.scale.setScalar(1); free(); renderer.renderLists.dispose();
     },
     info:() => ({...renderer.info.memory, programs:renderer.info.programs.length})
   };
-  current = ctl;
+  current = ctl; if (o.sleeve) setSleeve(o.sleeve);
   const q = o.pose(); S.x = S.tx = q.rx; S.y = S.ty = q.ry;   // the finger may have moved while the pictures were painted
   resize(); draw();
-  canvas.style.opacity = 0; o.scene.append(canvas);
-  requestAnimationFrame(() => { if (!alive) return; draw(); canvas.style.opacity = 1; o.onReady(); if (!S.held && !matchMedia('(prefers-reduced-motion:reduce)').matches) { S.vy += CONFIG.hello; S.vx -= CONFIG.hello * .3; } kick(); });
+  if (o.quiet) canvas.style.transition = 'none'; canvas.style.opacity = o.quiet ? 1 : 0; o.scene.append(canvas);
+  requestAnimationFrame(() => { if (!alive) return; draw(); canvas.style.opacity = 1; o.onReady(); if (!o.quiet && !S.held && !matchMedia('(prefers-reduced-motion:reduce)').matches) { S.vy += CONFIG.hello; S.vx -= CONFIG.hello * .3; } kick(); });
   watch.observe(o.scene);
   return ctl;
 }

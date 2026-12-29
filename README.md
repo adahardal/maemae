@@ -13,6 +13,9 @@ Sokakta gördüğümüz kedileri fotoğraflayıp koleksiyon kartına dönüştü
 - **Kart açma:** nadirlik zarla belirleniyor (Common %36 / Uncommon %27 / Rare %18 / Epic %11 / Mythic %6 / Legendary %2, `ODDS`; şanslı zar: `LUCK_ODDS`) ya da elle seçiliyor (yeni kartta Legendary elle seçilemez). Kart 3D bir paketin içinden (`setupPack`) gizemli "?" kartı olarak çıkıyor.
 - **Kütüphane:** rafta binder'lar, sallanan charm'lar, rozet sticker'ları. İçinde sayfa başına 9 kart.
 - **🧬 Birleştir:** aynı nadirlikten 5 kart birleşip bir üst nadirlikte 1 kart oluyor. Üstündeki kedi 5 kediden rastgele biri, katmanlar yeniden atılıyor, diğer kartlar siliniyor.
+- **🛡️ Sleeve'ler** (`SLEEVES`, `SHAPES`): dükkandan alınır (`addSleeve(tür, adet)` ileride özel paketler için de kullanılacak), kart sleeve'e konur (`card.sleeve`). Sleeve'deki kart birleştirilemez. Kart çıkarılınca sleeve yok olur. Kart takas edilirse sleeve'i de onunla gider.
+- **🪟 Vitrin** (`DB.display`, 9 yer): sadece sleeve'deki kartlar konur. Takas edilen, silinen ya da sleeve'den çıkan kart vitrinden kendiliğinden iner.
+- **Efekt ayarları:** hava durumu ve dönem efektleri Menü → Ayarlar'dan kapatılabilir (`DB.wxOff`, `DB.seasonOff`). Küçük etiketler hep kalır.
 - **🐾 Yine gördük:** aynı kediyi 5 farklı günde görünce kart bir üst nadirliğe çıkıyor.
 - **🗺️ Harita** (Leaflet + OpenStreetMap), **🏆 En iyiler**, **🏅 Ödüller** (rozetler, kedi sayısına göre ödül yolu, şans patisi), **🔥 seri**, **🎂 yıl dönümleri**, **🎄 mevsim çerçeveleri**, **🔊 sesler**, **📤 kartı resim olarak paylaşma**.
 - **🔄 Takas:** arkadaş kodu ile eşleşme, birbirinin kütüphanesine bakma, takas ya da hediye teklifi, kabul/ret.
@@ -29,6 +32,10 @@ Sokakta gördüğümüz kedileri fotoğraflayıp koleksiyon kartına dönüştü
 | `card3d.js` | Yakından açılan kartın gerçek 3D hali (Three.js). Görünüm ayarları en üstteki `CONFIG` içinde. 3D açılmazsa CSS kartı kalır. |
 | `card3d-paint.js` | HTML kartı 3D için resme ve folyo maskesine çevirir. Yerleri CSS'ten okur. |
 | `card3d-fx.js` | 3D kartın hareketli efektleri: sim, kar, yağmur, mevsim taneleri, ışınlar, gökkuşağı, shiny kedi. |
+| `card3d-sleeve.js` | 3D sleeve: şeffaf plastik, renkli kenar, kabarık süsler. |
+| `card3d-mats.js` | 16 materyal (karbon fiber, kırık buz, ejderha pulu…) ve konabildikleri kart parçaları. |
+| `card3d-looks.js` | Nadirliklere özel görünüm ayarları. Atölyeden kopyalanan ayarlar buraya yazılır. Şu an boş. |
+| `atolye.html`, `atolye.bat` | **Kart atölyesi:** kod yazmadan kart tasarlama sayfası, sadece bilgisayarda (localhost) çalışır. Windows'ta `atolye.bat`'a çift tıkla. |
 | `vendor/three/`, `assets/*.hdr` | Three.js 0.188.0 ve stüdyo ışığı. Sadece ilk kart açılınca iner. |
 | `supabase.sql` | Veritabanı: tablolar, güvenlik kuralları (RLS), takas fonksiyonları. |
 | `manifest.webmanifest`, `apple-touch-icon.png`, `icon-512.png`, `icon.svg` | Ana ekrana eklenince görünen isim ve ikon. |

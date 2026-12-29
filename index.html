@@ -229,6 +229,33 @@ button{font:inherit;color:inherit}
 @keyframes aura3d{from{opacity:.5}to{opacity:.95}}
 .scene.in3d::before{content:"";position:absolute;inset:6% 4% -5%;border-radius:12cqw;background:rgba(60,25,75,.34);filter:blur(5cqw);pointer-events:none}
 #viewer:has(.in3d) #vGyro{display:none}
+/* sleeves: the card gets a little smaller so the sleeve fits in the same place */
+.card[data-sleeve]>.face{scale:.92}
+.slv{position:absolute;inset:1.4cqw -.2cqw;border-radius:6.5cqw;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(2px);filter:drop-shadow(0 .8cqw 1.2cqw rgba(60,25,75,.25))}
+.slv.b{transform:rotateY(180deg) translateZ(2px)}
+.mini .slv{transform:none}
+.slv>i{position:absolute;inset:0;border-radius:inherit;border:4.1cqw solid transparent;background:linear-gradient(150deg,var(--ea),var(--eb)) border-box;opacity:var(--eo);
+  -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0)}
+.slv.holo-e>i{background:linear-gradient(115deg,#ff9ad844,#7fe3ff66,#fff08a55,#b48cff66,#ff9ad844) border-box,linear-gradient(150deg,var(--ea),var(--eb)) border-box}
+.slv>b{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.75),inset 0 0 0 .9cqw rgba(60,30,80,.12);background:linear-gradient(118deg,transparent 16%,rgba(255,255,255,.3) 22%,rgba(255,255,255,.08) 34%,transparent 35%,transparent 66%,rgba(255,255,255,.2) 70%,transparent 76%)}
+.slv>svg{position:absolute;translate:-50% -50%;overflow:visible;filter:drop-shadow(0 .5cqw .6cqw rgba(50,15,60,.35))}
+.slv.in{animation:slvIn .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes slvIn{from{opacity:0;scale:1.18}}
+.scene.in3d .slv{display:none}
+#sleeveView{z-index:24}
+.si-slv{position:relative;width:60px;height:84px;container-type:inline-size;display:block;margin:8px 0 10px}
+.si-slv::before{content:"";position:absolute;inset:9% 9%;border-radius:3px;background:linear-gradient(#fff,#ffe6f1)}
+.si-slv .slv>i{border-width:8cqw}
+.showcase{border-radius:24px;padding:16px 14px 10px;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.16) 38%,transparent 47%,transparent 62%,rgba(255,255,255,.1) 66%,transparent 72%),radial-gradient(90% 40% at 50% 0,#fff6dcaa,transparent),linear-gradient(#6b4a6e,#402a4d);
+  box-shadow:inset 0 0 0 5px #f7dfe9,inset 0 0 0 7px #d9a9c0,inset 0 0 40px 10px rgba(20,5,30,.5),0 18px 40px -18px rgba(60,20,70,.7)}
+.dp-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px 10px 14px;position:relative;background:radial-gradient(60% 90% at 50% 0,rgba(255,240,205,.3),transparent)}
+.dp-row::after{content:"";position:absolute;left:-4px;right:-4px;bottom:0;height:11px;border-radius:4px;background:linear-gradient(rgba(255,255,255,.85),rgba(210,235,255,.35) 35%,rgba(150,190,220,.5));box-shadow:0 7px 12px -3px rgba(10,0,20,.55)}
+.dp-card{all:unset;position:relative;aspect-ratio:5/7;cursor:pointer;container-type:inline-size;z-index:1;transition:transform .2s;filter:drop-shadow(0 6px 5px rgba(10,0,20,.45))}
+.dp-card:active{transform:scale(.96)}
+.dp-card.empty{border-radius:10px;border:2px dashed rgba(255,235,245,.4);box-sizing:border-box;display:grid;place-items:center;color:#ffe9f3;font:800 30px Grandstander;filter:none}
+.dp-card em{position:absolute;right:-7px;top:-9px;width:26px;height:26px;border-radius:50%;background:#ff5d7e;color:#fff;display:grid;place-items:center;font:800 13px Grandstander;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.dp-foot{color:var(--ink);justify-content:space-between;align-items:center;margin-top:12px;background:#fffdfb;border-radius:18px;padding:8px 14px}
+.dp-foot p{margin:0;flex:1}
 .card.dragging{transition:none}
 .card.dragging[data-side=front] .back,.card.dragging[data-side=back] .front{visibility:hidden}
 .card.hovering{transition:transform .15s ease-out,--mx .15s ease-out,--my .15s ease-out,--spin .15s ease-out}
@@ -969,6 +996,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
       <button class="menu-row" id="tradeBtn"><i>🔄</i><span><b>Takas</b><small>Arkadaşlar, teklifler, paketler, kedi avı</small></span><span class="cnt hidden" id="tradeCnt"></span></button>
       <button class="menu-row" id="mapBtn"><i>🗺️</i><span><b>Harita</b><small>Kedilerin ve keşfettiğin yerler</small></span></button>
       <button class="menu-row" id="fameBtn"><i>🏆</i><span><b>En iyiler</b><small>En sevilen kediler sıralaması</small></span></button>
+      <button class="menu-row" id="displayBtn"><i>🪟</i><span><b>Vitrin</b><small>Sleeve'deki en özel kartlarını sergile</small></span></button>
       <button class="menu-row" id="fuseBtn"><i>🧬</i><span><b>Birleştir</b><small>5 kartı birleştir, bir üst seviye kazan</small></span></button>
       <button class="menu-row" id="shopBtn"><i>🛍️</i><span><b>Kedi dükkanı</b><small>💎 Pati puanlarını harca</small></span></button>
       <button class="menu-row" id="awardsBtn"><i>🏅</i><span><b>Ödüller</b><small>Rozetler, ödül yolu ve hakların</small></span></button>
@@ -979,6 +1007,8 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
       <button class="menu-row" id="themeBtn"><i>🎨</i><span><b>Arka plan rengi</b><small>Uygulamanın rengini seç</small></span></button>
       <button class="menu-row" data-keep id="soundBtn"><i>🔊</i><span><b>Ses</b><small>Pırıltı ve miyav sesleri</small></span><em class="tgl" id="soundState"></em></button>
       <button class="menu-row" data-keep id="powerBtn"><i>🔋</i><span><b>Pil tasarrufu</b><small>Kartları 3D yerine hafif görünümle aç, telefon daha az ısınsın</small></span><em class="tgl" id="powerState"></em></button>
+      <button class="menu-row" data-keep id="wxBtn"><i>🌦️</i><span><b>Hava durumu efektleri</b><small>Kartlardaki yağmur, kar, sis, güneş. Derece etiketi hep kalır</small></span><em class="tgl" id="wxState"></em></button>
+      <button class="menu-row" data-keep id="seasonBtn"><i>❄️</i><span><b>Dönem efektleri</b><small>Yılbaşı karı, bahar çiçekleri gibi. Dönem etiketi hep kalır</small></span><em class="tgl" id="seasonState"></em></button>
       <button class="menu-row" data-keep id="pushBtn"><i>🔔</i><span><b>Bildirimler</b><small>Teklif, paket ya da kedi avı gelince haber ver</small></span><em class="tgl" id="pushState"></em></button>
     </div>
   </div>
@@ -997,6 +1027,15 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
   <div class="wide">
     <div class="ov-head"><h2 class="ov-title">🛍️ Kedi dükkanı</h2><button class="icon-btn" id="shopClose" aria-label="Kapat">✕</button></div>
     <div id="shopBody"></div>
+  </div>
+</div>
+
+<!-- ===== DISPLAY CASE ===== -->
+<div class="overlay" id="displayView">
+  <div class="wide">
+    <div class="ov-head"><h2 class="ov-title">🪟 Vitrinim</h2><button class="icon-btn" id="dpClose" aria-label="Kapat">✕</button></div>
+    <div class="showcase" id="dpCase"></div>
+    <div class="row dp-foot"><p class="hint-txt" id="dpInfo"></p><button class="btn soft small" id="dpEdit"></button></div>
   </div>
 </div>
 
@@ -1051,11 +1090,22 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
       <button class="btn soft" id="vSeen">🐾 Yine gördük!</button>
       <button class="btn soft" id="vShare">📤 Paylaş</button>
       <button class="btn soft" id="vEdit">✏️ Düzenle</button>
+      <button class="btn soft hidden" id="vSleeve">🛡️ Sleeve</button>
       <button class="btn soft hidden" id="vTrade">🔄 Takas et</button>
       <button class="btn hidden" id="vAsk">🔄 Bunu iste</button>
       <button class="btn soft hidden" id="vGyro">📱 Eğerek oyna</button>
       <button class="btn" id="vClose">Kapat</button>
     </div>
+  </div>
+</div>
+
+<!-- ===== SLEEVES ===== -->
+<div class="overlay" id="sleeveView">
+  <div class="sheet">
+    <h2>🛡️ Sleeve seç</h2>
+    <p class="hint-txt" style="text-align:center;margin:-6px 0 14px">Sleeve'deki kart birleştirilemez ve vitrine konabilir. Kartı çıkarırsan sleeve yok olur.</p>
+    <div class="shop-grid" id="slGrid"></div>
+    <div class="sheet-foot"><button class="btn soft" id="slShop">🛍️ Dükkana git</button><button class="btn" id="slClose">Vazgeç</button></div>
   </div>
 </div>
 
@@ -1331,7 +1381,7 @@ const WX = {
   fog:['🌫️','Sisli'], rain:['🌧️','Yağmurlu'], snow:['❄️','Karlı'], storm:['⛈️','Fırtınalı']
 };
 const weatherHTML = c => c.weather && WX[c.weather.k]
-  ? `<div class="wx wx-${c.weather.k}"></div><div class="wx-tag">${WX[c.weather.k][0]} ${c.weather.t}°</div>` : '';
+  ? `${DB.wxOff ? '' : `<div class="wx wx-${c.weather.k}"></div>`}<div class="wx-tag">${WX[c.weather.k][0]} ${c.weather.t}°</div>` : '';
 // Open-Meteo (free, no key); the spot is rounded to ~1 km before it is sent
 async function fetchWeather(loc){
   const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(2)}&longitude=${loc.lng.toFixed(2)}&current=temperature_2m,weather_code,is_day`;
@@ -1340,6 +1390,47 @@ async function fetchWeather(loc){
   const k = w === 0 ? (cur.is_day ? 'sun' : 'night') : w <= 2 ? 'partly' : w === 3 ? 'cloud' : w <= 48 ? 'fog'
     : (w >= 71 && w <= 77) || w === 85 || w === 86 ? 'snow' : w >= 95 ? 'storm' : 'rain';
   return {k, t:Math.round(cur.temperature_2m)};
+}
+/* ---------- sleeves ----------
+   A card in a sleeve (card.sleeve = kind) can't be merged and may stand in the display case. Taking it out destroys the sleeve.
+   Shapes are used twice: flat (SVG) on small cards and as puffy 3D charms by card3d-sleeve.js.
+   A shape is a list of parts: p = outline (-1..1, y up), c = which of the two colours, d = how thick, ring / gem = special 3D parts */
+const SHAPES = (() => {
+  const T = Math.PI * 2, loop = (n, f) => Array.from({length:n}, (_, i) => f(i / n * T)), oval = (x, y, a, b = a, turn = 0) => loop(28, t => [x + Math.cos(t) * a * Math.cos(turn) - Math.sin(t) * b * Math.sin(turn), y + Math.cos(t) * a * Math.sin(turn) + Math.sin(t) * b * Math.cos(turn)]);
+  const polar = (n, f) => loop(n, t => [Math.sin(t) * f(t), Math.cos(t) * f(t)]);
+  const ear = k => [...Array.from({length:14}, (_, i) => { const t = i / 13; return [(-.95 + t) * k, (-.75 + 1.65 * Math.pow(t, .8)) * k]; }), ...Array.from({length:14}, (_, i) => { const t = 1 - i / 13; return [(.95 - t * .82) * k, (-.75 + 1.65 * Math.pow(t, .8)) * k]; })];
+  return {
+    heart: [{p:loop(48, t => [16 * Math.sin(t) ** 3 / 17, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2) / 17]), d:.5}],
+    star: [{p:polar(60, t => .52 + .48 * ((Math.cos(5 * t) + 1) / 2) ** 1.5), d:.42}],
+    paw: [{p:oval(0, -.32, .62, .5), d:.42}, ...[[-.72, .2, .4], [-.27, .62, .1], [.27, .62, -.1], [.72, .2, -.4]].map(([x, y, a]) => ({p:oval(x, y, .21, .29, a), d:.26}))],
+    flower: [{p:polar(70, t => .45 + .55 * Math.abs(Math.cos(2.5 * t)) ** .7), d:.24}, {p:oval(0, 0, .25), c:1, d:.4}],
+    ear: [{p:ear(1), d:.34}, {p:ear(.56).map(([x, y]) => [x, y - .16]), c:1, d:.44}],
+    bow: [{p:oval(-.52, 0, .5, .36, -.3), d:.3}, {p:oval(.52, 0, .5, .36, .3), d:.3}, {p:oval(0, 0, .22, .26), c:1, d:.4}],
+    crown: [{p:[[-.95, -.6], [-1, .32], [-.52, -.06], [0, .72], [.52, -.06], [1, .32], [.95, -.6], [.5, -.68], [0, -.7], [-.5, -.68]], d:.3}, ...[[-1, .4, .15], [0, .8, .17], [1, .4, .15], [0, -.32, .19], [-.52, -.34, .12], [.52, -.34, .12]].map(([x, y, a]) => ({p:oval(x, y, a), c:1, d:a > .18 ? .42 : .36}))],
+    planet: [{p:oval(0, 0, .62), d:.62}, {ring:1, c:1}],
+    gem: [{p:[[0, 1], [.36, .5], [.36, -.55], [0, -1], [-.36, -.55], [-.36, .5]], gem:1, c:0}]
+  };
+})();
+// edge: colours of the border, tint: the clear part, holo: rainbow in the plastic, metal: polished border, orn: [shape, x, y, size, turn, colour, second colour, 'metal' | 'gem']
+// places are in card widths from the middle of the card; the sleeve reaches ±.545 and ±.745
+const SLEEVES = {
+  clear:   {e:'🫧', t:'Şeffaf', p:30, edge:['#f4f9ff', '#d5e4f5'], alpha:.34, tint:'#ffffff', orn:[]},
+  paw:     {e:'🐾', t:'Pati', p:80, edge:['#ffc3dc', '#ff8fbd'], alpha:.8, tint:'#ffd9ea', orn:[['paw', -.525, -.715, .1, 18, '#ff6fa8'], ['paw', .53, .73, .085, -16, '#ff6fa8'], ['paw', -.365, -.755, .05, -8, '#ff9cc4']]},
+  heart:   {e:'💗', t:'Kalpli', p:80, edge:['#ffb3bd', '#f0546e'], alpha:.82, tint:'#ffe0e4', orn:[['heart', .525, -.715, .11, -14, '#ff3b5f'], ['heart', .375, -.75, .055, 12, '#ff8fa5'], ['heart', -.53, .73, .085, 16, '#ff3b5f']]},
+  sakura:  {e:'🌸', t:'Sakura', p:110, edge:['#ffe6f0', '#ffc0d8'], alpha:.78, tint:'#fff0f6', orn:[['flower', -.525, .73, .1, 0, '#ffb3d1', '#ffd84d'], ['flower', -.37, .755, .055, 20, '#ffd3e4', '#ffd84d'], ['flower', .53, -.715, .1, 10, '#ffb3d1', '#ffd84d'], ['flower', .55, -.56, .05, 30, '#ffffff', '#ffd84d']]},
+  star:    {e:'⭐', t:'Yıldız tozu', p:130, edge:['#7fa8ff', '#3b56d8'], alpha:.86, tint:'#dfe8ff', holo:.7, orn:[['star', .53, .73, .1, 14, '#ffc928', '', 'metal'], ['star', .385, .755, .05, -10, '#ffe07a', '', 'metal'], ['star', -.53, -.72, .095, -14, '#ffc928', '', 'metal']]},
+  ears:    {e:'🐱', t:'Kedi kulağı', p:160, edge:['#5c5566', '#2f2a38'], alpha:.9, tint:'#f4eefa', orn:[['ear', -.36, .8, .125, 12, '#3a3444', '#ff9cc4'], ['ear', .36, .8, .125, -12, '#3a3444', '#ff9cc4'], ['bow', 0, .765, .11, 0, '#ff5d92', '#ffc3dc']]},
+  galaxy:  {e:'🪐', t:'Galaksi', p:180, edge:['#5a2fa8', '#1d1250'], alpha:.92, tint:'#e8dcff', holo:1, orn:[['planet', -.53, .725, .11, 18, '#ff9d5c', '#ffe2a8'], ['star', -.36, .755, .04, 0, '#fff3c4', '', 'metal'], ['planet', .535, -.725, .08, -24, '#6fd6ff', '#e9c8ff'], ['star', .555, -.57, .035, 10, '#fff3c4', '', 'metal']]},
+  crystal: {e:'💠', t:'Kristal', p:280, edge:['#d9f6ff', '#8fd0f0'], alpha:.7, tint:'#e6faff', holo:1, orn:[['gem', -.54, -.69, .16, 12, '#8fe3ff', '', 'gem'], ['gem', -.44, -.755, .11, -58, '#b9a5ff', '', 'gem'], ['gem', -.575, -.56, .08, 30, '#d8fbff', '', 'gem'], ['gem', .55, .7, .12, 10, '#8fe3ff', '', 'gem'], ['gem', .46, .76, .08, 62, '#ffb3ec', '', 'gem']]},
+  royal:   {e:'👑', t:'Kraliyet', p:400, edge:['#ffe28a', '#c98a14'], alpha:.98, tint:'#fff6dd', metal:1, orn:[['crown', 0, .785, .13, 0, '#ffc62e', '#ff3b6b', 'metal'], ['gem', -.53, -.73, .07, 45, '#ff5c8a', '', 'gem'], ['gem', .53, -.73, .07, -45, '#ff5c8a', '', 'gem']]}
+};
+const cardSleeve = c => SLEEVES[c?.sleeve] ? c.sleeve : '';
+const SLEEVE_W = 1.09, SLEEVE_H = 1.49;   // in card widths
+function sleeveHTML(k, back){
+  const s = SLEEVES[k], orn = s.orn.map(([sh, x, y, r, turn, a, b]) => `<svg viewBox="-1.15 -1.15 2.3 2.3" style="left:${((x / SLEEVE_W * (back ? -1 : 1) + .5) * 100).toFixed(1)}%;top:${((.5 - y / SLEEVE_H) * 100).toFixed(1)}%;width:${(r * 2.3 / SLEEVE_W * 100).toFixed(1)}%;rotate:${back ? -turn : turn}deg">${SHAPES[sh].map(q => q.ring
+    ? `<ellipse rx="1.05" ry=".3" fill="none" stroke="${b}" stroke-width=".13"/>`
+    : `<polygon points="${q.p.map(([u, v]) => u.toFixed(2) + ',' + (-v).toFixed(2)).join(' ')}" fill="${q.c ? b : a}" stroke="rgba(60,20,60,.28)" stroke-width=".05" stroke-linejoin="round"/>${q.gem ? '<path d="M0 -1L.1 -.5L.1 .55L0 1M-.36 -.5H.36M-.36 .55H.36" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".06"/>' : ''}`).join('')}<ellipse cx="-.22" cy="-.3" rx=".2" ry=".1" fill="#fff" opacity=".55" transform="rotate(-30)"/></svg>`).join('');
+  return `<div class="slv${back ? ' b' : ''}${s.holo ? ' holo-e' : ''}" style="--ea:${s.edge[0]};--eb:${s.edge[1]};--eo:${s.alpha}"><i></i><b></b>${orn}</div>`;
 }
 const SHINY_ODDS = 1 / 250;
 const SAMPLE_LOC = {'Alsancak':{lat:38.4378,lng:27.1427}, 'Karşıyaka':{lat:38.4594,lng:27.1105}, 'Bornova':{lat:38.4663,lng:27.2187}, 'Göztepe':{lat:38.3961,lng:27.0857}, 'Fırın önü':{lat:38.4189,lng:27.1287}};
@@ -1396,7 +1487,7 @@ function seasonOf(d = new Date()){
 const FLAKES = Array.from({length:12}, () =>
   `<span style="left:${(Math.random()*92).toFixed(1)}%;--s:${(2.6+Math.random()*2.6).toFixed(1)}cqw;--du:${(5+Math.random()*5).toFixed(1)}s;--d:${(-Math.random()*10).toFixed(1)}s"></span>`).join('');
 const seasonHTML = c => c.season && SEASONS[c.season]
-  ? `<div class="season s-${c.season}">${FLAKES}</div><div class="s-tag">${SEASONS[c.season]} ${c.createdAt ? new Date(c.createdAt).getFullYear() : ''}</div>` : '';
+  ? `${DB.seasonOff ? '' : `<div class="season s-${c.season}">${FLAKES}</div>`}<div class="s-tag">${SEASONS[c.season]} ${c.createdAt ? new Date(c.createdAt).getFullYear() : ''}</div>` : '';
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const yesterdayKey = () => { const y = new Date(); y.setDate(y.getDate() - 1); return dayKey(y); };
 const GOAL = 100;
@@ -1477,6 +1568,7 @@ function migrate(){
   }
   DB.added ??= DB.cards.filter(c => !c.sample && !c.gift).length;
   DB.tokens ??= {luck:0, mythic:0, legend:0};
+  DB.sleeves ??= {}; DB.display ??= [];   // unused sleeves {kind: how many}; card ids in the display case, by place
   DB.claimed ??= []; DB.badges ??= {}; DB.unlocked ??= {charms:[], colors:[]};
   DB.upgrades ??= 0; DB.rarities ??= [];
   DB.unlocked.bgs ??= [];
@@ -1662,9 +1754,9 @@ function backHTML(c){
       <div class="back-foot"><div>📍 ${esc(c.place || 'Bilinmeyen sokak')}</div><div class="total">${scoreTxt(c)} <small class="known">${known(c)}/${STATS.length} biliniyor</small></div></div>
     </div><div class="glare"></div></div>`;
 }
-const cardAttrs = c => `data-r="${c.rarity}"${c.gift ? ' data-gift' : ''}${c.magic ? ' data-magic' : ''}${c.shinyCat ? ' data-shinycat' : ''} data-off="${FX.filter(k => fxOff(c, k)).join(' ')}" data-fx="${PLAIN_FX.filter(k => fxOn(c, k)).join(' ')}"`;
-const cardHTML = c => `<div class="card" ${cardAttrs(c)}>${frontHTML(c)}${backHTML(c)}</div>`;
-const miniHTML = c => `<div class="mini"><div class="card" ${cardAttrs(c)}>${frontHTML(c)}</div></div>`;
+const cardAttrs = (c, bare) => `data-r="${c.rarity}"${!bare && cardSleeve(c) ? ` data-sleeve="${c.sleeve}"` : ''}${c.gift ? ' data-gift' : ''}${c.magic ? ' data-magic' : ''}${c.shinyCat ? ' data-shinycat' : ''} data-off="${FX.filter(k => fxOff(c, k)).join(' ')}" data-fx="${PLAIN_FX.filter(k => fxOn(c, k)).join(' ')}"`;
+const cardHTML = (c, bare) => `<div class="card" ${cardAttrs(c, bare)}>${frontHTML(c)}${backHTML(c)}${!bare && cardSleeve(c) ? sleeveHTML(c.sleeve) + sleeveHTML(c.sleeve, true) : ''}</div>`;   // bare: without its sleeve
+const miniHTML = c => `<div class="mini"><div class="card" ${cardAttrs(c)}>${frontHTML(c)}${cardSleeve(c) ? sleeveHTML(c.sleeve) : ''}</div></div>`;
 const sameCat = c => c.catId ? DB.cards.filter(x => (x.catId || x.id) === c.catId).length : 1;
 const thumbHTML = c => `<span class="thumb"><img class="${c.photo ? 'photo' : ''}" src="${artSrc(c)}" alt=""></span>`;
 
@@ -1993,7 +2085,7 @@ function apply(){
 /* ---------- real 3D card (card3d.js, Three.js) ----------
    Takes over from the CSS card once its first frame is ready; when anything fails the CSS card just stays. */
 let card3d = null, fails3d = 0;
-const load3D = () => import('./card3d.js?v=8');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
+const load3D = () => import('./card3d.js?v=9');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
 const warm3D = () => { if (!DB.lowPower && fails3d < 3 && location.protocol.startsWith('http')) load3D().then(m => m.warm()).catch(() => {}); };
 async function start3D(delay = 0){
   const card = vCard, c = curCard;
@@ -2001,13 +2093,14 @@ async function start3D(delay = 0){
   const here = () => vCard === card && !vScene.querySelector('.mystery');
   try {
     const [mod] = await Promise.all([load3D().then(m => (m.preload(), m)), wait(delay)]); if (!here()) return;
-    const kit = {CV, BGS, FLAKE, WX, SEASON_EMOJI, grad, sticker, loadImg, svgURL, artSrc, fxOff, fxOn, LOGO_SVG, MOON_SVG, HEART_SVG, TEX:() => (drawTextures(), TEX)};
-    const ctl = await mod.mount({scene:vScene, card:c, html:cardHTML(c), kit, current:here, pose:() => ({rx:rx + ty, ry:ry + tx}),
+    const kit = {CV, BGS, FLAKE, WX, SEASON_EMOJI, grad, sticker, loadImg, svgURL, artSrc, fxOff, fxOn, LOGO_SVG, MOON_SVG, HEART_SVG, SLEEVES, SHAPES, noWx:DB.wxOff, noSeason:DB.seasonOff, TEX:() => (drawTextures(), TEX)};
+    const ctl = await mod.mount({scene:vScene, card:c, html:cardHTML(c, true), sleeve:cardSleeve(c), kit, current:here, pose:() => ({rx:rx + ty, ry:ry + tx}),
       onReady(){ if (gyroOn) setGyro(false); vScene.classList.add('in3d'); freeFlakes(); },
       onPose(x, y){ card.style.transform = `rotateX(${x}deg) rotateY(${y}deg)`; },
       onLost(){ if (vCard === card) { stop3D(); vScene.querySelectorAll('.glitter').forEach(el => { el._f = null; el.replaceChildren(); }); mountFlakes(); apply(); } }});
     if (!ctl) return;
-    if (here()) card3d = ctl; else ctl.unmount();
+    if (!here()) return ctl.unmount();
+    card3d = ctl; if (ctl.sleeve !== cardSleeve(c)) ctl.setSleeve(cardSleeve(c));   // changed while the card was being painted
   } catch (e) { fails3d++; console.warn('3D card not available, using the CSS card', e); if (here() && vScene.classList.contains('still')) mountFlakes(); }
 }
 function stop3D(){
@@ -2025,6 +2118,7 @@ function syncViewerButtons(){
   $('#vEdit').classList.toggle('hidden', ro);
   $('#vTrade').classList.toggle('hidden', ro || !sb || !friends.length || !!c.sample);
   $('#vAsk').classList.toggle('hidden', !ro);
+  $('#vSleeve').classList.toggle('hidden', ro || !!c.sample); $('#vSleeve').textContent = cardSleeve(c) ? "🛡️ Sleeve'den çıkar" : "🛡️ Sleeve'e koy";
 }
 function openViewer(c, opts = {}){
   closePack(); stop3D();
@@ -2247,7 +2341,7 @@ async function seenAgain(c){
 /* ---------- merge: 5 cards of one rarity → 1 card of the next ---------- */
 const FUSE_N = 5;
 let fuseR = 'common', fuseSel = [], fusing = false;
-const fuseCards = r => real().filter(c => c.rarity === r && !inPendingTrade(c.id));
+const fuseCards = r => real().filter(c => c.rarity === r && !cardSleeve(c) && !inPendingTrade(c.id));   // a sleeve protects its card
 const cap = r => LABEL[r][0] + LABEL[r].slice(1).toLowerCase();
 function renderFuse(){
   const list = fuseCards(fuseR), up = RAR[RAR.indexOf(fuseR) + 1], n = fuseSel.length;
@@ -2255,6 +2349,7 @@ function renderFuse(){
   $('#fuseInfo').textContent = list.length < FUSE_N
     ? `${FUSE_N} ${cap(fuseR)} kart gerekiyor, sende ${list.length} tane var`
     : `${FUSE_N} ${cap(fuseR)} seç → 1 ${cap(up)} kazan. Üstündeki kedi bu ${FUSE_N} kediden biri olur!`;
+  const kept = real().filter(c => c.rarity === fuseR && cardSleeve(c)).length; if (kept) $('#fuseInfo').textContent += ` · 🛡️ Sleeve'deki ${kept} kart birleştirilemez`;
   $('#fuseGo').textContent = n === FUSE_N ? `✨ Birleştir → ${cap(up)}` : `${n}/${FUSE_N} seçildi`;
   $('#fuseGo').disabled = n !== FUSE_N;
   $('#fuseGrid').innerHTML = list.map(c => `<button class="pocket ${fuseSel.includes(c.id) ? 'sel' : ''}" data-cid="${c.id}" aria-pressed="${fuseSel.includes(c.id)}">${miniHTML(c)}</button>`).join('')
@@ -2279,7 +2374,7 @@ $('#fuseGrid').onclick = e => {
 function fuseCard(five){
   const src = five[Math.floor(Math.random() * five.length)], c = structuredClone(src);
   Object.assign(c, {id:uid(), serial:newSerial(), rarity:RAR[RAR.indexOf(src.rarity) + 1], seen:0});
-  delete c.fxOff; delete c.fx;
+  delete c.fxOff; delete c.fx; delete c.sleeve;
   rollFx(c);
   return c;
 }
@@ -2322,6 +2417,67 @@ async function fuseAnim(five, r){
   sfx.sparkle(RAR.indexOf(r) + 2);
   await wait(470);
 }
+
+/* ---------- sleeves and the display case ---------- */
+// every way to get a sleeve goes through here (the shop now, special packs later)
+function addSleeve(k, n = 1){ if (SLEEVES[k]) { DB.sleeves[k] = (DB.sleeves[k] || 0) + n; persist(); } }
+const sleevePic = k => `<span class="si-slv">${sleeveHTML(k)}</span>`;
+const onTheMove = c => inPendingTrade(c.id) || inPack(c.id) || inHunt(c.id);
+function renderSleeves(){
+  $('#slGrid').innerHTML = Object.entries(SLEEVES).map(([k, s]) => { const n = DB.sleeves[k] || 0;
+    return `<div class="shop-item${n ? ' own' : ''}">${sleevePic(k)}<b>${s.t}</b>${n ? `<button class="btn small" data-sl="${k}">Koy <small>(${n})</small></button>` : `<span class="hint-txt">Dükkanda 💎 ${s.p}</span>`}</div>`; }).join('');
+}
+// the opened card gets or loses its sleeve without being drawn again
+function dressCard(how){
+  const k = cardSleeve(curCard), card = vCard; if (!card) return;
+  card.querySelectorAll('.slv').forEach(e => e.remove());
+  if (k) { card.dataset.sleeve = k; card.insertAdjacentHTML('beforeend', sleeveHTML(k) + sleeveHTML(k, true)); if (how) card.querySelectorAll('.slv').forEach(e => e.classList.add('in')); } else delete card.dataset.sleeve;
+  card3d?.setSleeve(k, how); syncViewerButtons();
+}
+function sleeveChanged(){ persist(); renderPage(); renderShelf(); if (isOpen('#displayView')) renderDisplay(); if (isOpen('#fuseView')) renderFuse(); }
+$('#vSleeve').onclick = () => {
+  const c = curCard; if (!c || c.sample) return;
+  if (onTheMove(c)) return notify('Bu kart şu an takasta, pakette ya da kedi avında ⏳');
+  if (!cardSleeve(c)) { renderSleeves(); return show('#sleeveView'); }
+  const s = SLEEVES[c.sleeve];
+  if (!confirm(`Kart sleeve'den çıksın mı?\n\n${s.t} sleeve yok olacak, geri gelmez.${DB.display.includes(c.id) ? ' Kart vitrinden de iner.' : ''}`)) return;
+  const live = DB.cards.find(x => x.id === c.id); if (!live) return closeViewer();   // a sync may have replaced it while confirm() was open
+  delete live.sleeve; delete c.sleeve; DB.display = DB.display.map(id => id === c.id ? null : id);
+  sleeveChanged(); dressCard('out'); burst(14); sfx.rip(.18, .2); notify('Sleeve yok oldu, kart artık serbest');
+};
+$('#slGrid').onclick = e => {
+  const b = e.target.closest('[data-sl]'), c = curCard, live = c && DB.cards.find(x => x.id === c.id); if (!b || !live || cardSleeve(live)) return;
+  const k = b.dataset.sl; if (!(DB.sleeves[k] > 0)) return;
+  if (onTheMove(c)) return notify('Bu kart şu an takasta, pakette ya da kedi avında ⏳');
+  DB.sleeves[k]--; live.sleeve = c.sleeve = k; hide('#sleeveView');
+  sleeveChanged(); dressCard('in'); sfx.sparkle(3); notify(`${SLEEVES[k].e} Kart ${SLEEVES[k].t} sleeve'de, artık korunuyor`, true);
+};
+$('#slClose').onclick = () => hide('#sleeveView');
+$('#slShop').onclick = () => { hide('#sleeveView'); closeViewer(); renderShop(); show('#shopView'); $('#shopBody').querySelector('.si-slv')?.closest('.panel').scrollIntoView(); };
+
+const DISPLAY_N = 9;
+let dpEditing = false;
+const displayCards = () => Array.from({length:DISPLAY_N}, (_, i) => { const c = DB.cards.find(c => c.id === DB.display[i]); return c && cardSleeve(c) ? c : null; });   // traded, deleted or unsleeved cards leave by themselves
+function renderDisplay(){
+  const cs = displayCards(), n = cs.filter(Boolean).length; if (!n) dpEditing = false;
+  $('#dpCase').innerHTML = [0, 1, 2].map(row => `<div class="dp-row">${cs.slice(row * 3, row * 3 + 3).map((c, i) => c
+    ? `<button class="dp-card${dpEditing ? ' edit' : ''}" data-i="${row * 3 + i}" aria-label="${esc(c.name || 'İsimsiz')}">${miniHTML(c)}${dpEditing ? '<em>✕</em>' : ''}</button>`
+    : `<button class="dp-card empty" data-i="${row * 3 + i}" aria-label="Kart ekle"><span>+</span></button>`).join('')}</div>`).join('');
+  $('#dpInfo').textContent = n ? `${n}/${DISPLAY_N} kart sergileniyor` : "Vitrine sadece sleeve'deki kartlar konur. Boş bir yere dokun!";
+  $('#dpEdit').textContent = dpEditing ? '✓ Tamam' : '✏️ Düzenle'; $('#dpEdit').classList.toggle('hidden', !n);
+}
+$('#displayBtn').onclick = () => { dpEditing = false; renderDisplay(); show('#displayView'); };
+$('#dpClose').onclick = () => hide('#displayView');
+$('#dpEdit').onclick = () => { dpEditing = !dpEditing; renderDisplay(); };
+$('#dpCase').onclick = e => {
+  const b = e.target.closest('.dp-card'); if (!b) return;
+  const i = +b.dataset.i, cs = displayCards(), c = cs[i];
+  const put = id => { DB.display = Array.from({length:DISPLAY_N}, (_, j) => j === i ? id : DB.display[j] ?? null); persist(); renderDisplay(); };
+  if (c) return dpEditing ? put(null) : openViewer(c);
+  const list = DB.cards.filter(x => cardSleeve(x) && !cs.includes(x));
+  if (!list.length) return notify(cs.some(Boolean) ? "Sleeve'deki bütün kartların zaten vitrinde 🪟" : "Önce bir kartı sleeve'e koy: karta dokun → 🛡️ Sleeve'e koy");
+  openPicker('Hangi kart sergilensin?', list, false, x => { hide('#pickView'); put(x.id); sfx.chime(); });
+};
 
 /* ---------- awards ---------- */
 function earnedBadges(){
@@ -3316,7 +3472,7 @@ async function cardPNG(c){
   if (B?.dots) { x.fillStyle = B.dots; for (let yy = wy + 30; yy < wy + wh; yy += 60) for (let xx = wx + 30; xx < wx + ww; xx += 60) { x.beginPath(); x.arc(xx, yy, 10, 0, 7); x.fill(); } }
   if (B ? B.clouds : T.clouds) { x.fillStyle = '#fff'; [[.22,.22,44],[.33,.2,52],[.8,.14,34],[.88,.17,38]].forEach(([a, b, r]) => { x.beginPath(); x.arc(wx + ww*a, wy + wh*b, r, 0, 7); x.fill(); }); }
   if (B?.stars) { x.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 80; i++) { x.beginPath(); x.arc(wx + Math.random()*ww, wy + Math.random()*wh, Math.random()*2.6 + .6, 0, 7); x.fill(); } }
-  if (c.season && SEASON_EMOJI[c.season]) {
+  if (c.season && SEASON_EMOJI[c.season] && !DB.seasonOff) {
     x.font = '30px serif'; x.textAlign = 'center';
     x.fillStyle = c.season === 'winter' ? '#ffffff' : c.season === 'valentine' ? '#ff6fa8' : '#000';
     for (let i = 0; i < 16; i++) x.fillText(SEASON_EMOJI[c.season], wx + 30 + Math.random()*(ww - 60), wy + 60 + Math.random()*(wh - 120));
@@ -3519,7 +3675,7 @@ async function upsertCards(list, now){
 }
 // everything that is not a card or binder (badges, tokens, quests…) rides along on the profile
 const EXTRA = ['added','tokens','claimed','badges','unlocked','upgrades','rarities','streak','players','secrets','pets',
-  'questsDone','huntsWon','tradesDone','quests','theme','themePat','nightAuto','fog','sound','giftOpened','recovery','paws','lowPower'];
+  'questsDone','huntsWon','tradesDone','quests','theme','themePat','nightAuto','fog','sound','giftOpened','recovery','paws','lowPower','wxOff','seasonOff','sleeves','display'];
 const extraOf = () => Object.fromEntries(EXTRA.filter(k => DB[k] !== undefined).map(k => [k, DB[k]]));
 async function pushLocal(){
   const S = DB.sync, now = new Date().toISOString();
@@ -4036,6 +4192,8 @@ function renderMenu(){
   if (!DB) return;
   $('#soundState').textContent = DB.sound ? 'Açık' : 'Kapalı'; $('#soundState').classList.toggle('on', !!DB.sound);
   $('#powerState').textContent = DB.lowPower ? 'Açık' : 'Kapalı'; $('#powerState').classList.toggle('on', !!DB.lowPower);
+  $('#wxState').textContent = DB.wxOff ? 'Kapalı' : 'Açık'; $('#wxState').classList.toggle('on', !DB.wxOff);
+  $('#seasonState').textContent = DB.seasonOff ? 'Kapalı' : 'Açık'; $('#seasonState').classList.toggle('on', !DB.seasonOff);
   $('#pushState').textContent = DB.push ? 'Açık' : 'Kapalı'; $('#pushState').classList.toggle('on', !!DB.push);
   $('#accState').textContent = DB.recovery ? `✅ Kurtarma kodu var · ${new Date(DB.recovery).toLocaleDateString('tr-TR')}` : '⚠️ Kurtarma kodu yok, oluşturmanı öneririm';
   const n = (+$('#tradeCnt').textContent || 0) + (+$('#questCnt').textContent || 0);
@@ -4128,6 +4286,8 @@ async function setPush(on){
 }
 $('#pushBtn').onclick = () => setPush(!DB.push);
 $('#powerBtn').onclick = () => { DB.lowPower = !DB.lowPower; saveLocal(); renderMenu(); notify(DB.lowPower ? '🔋 Pil tasarrufu açık: kartlar hafif görünümle açılacak' : '✨ Kartlar yine 3D açılacak'); };
+$('#wxBtn').onclick = () => { DB.wxOff = !DB.wxOff; persist(); renderMenu(); renderPage(); notify(DB.wxOff ? '🌦️ Hava durumu efektleri kapalı' : '🌦️ Hava durumu efektleri açık'); };
+$('#seasonBtn').onclick = () => { DB.seasonOff = !DB.seasonOff; persist(); renderMenu(); renderPage(); notify(DB.seasonOff ? '❄️ Dönem efektleri kapalı, etiketler duruyor' : '❄️ Dönem efektleri açık'); };
 
 /* ---------- paw points and the cat shop ---------- */
 // points go to the wallet of whoever opened the card, they are never written on the card: a traded card carries no "value"
@@ -4146,6 +4306,7 @@ const SHOP = [
     {id:'luck', e:'🍀', t:'Şans patisi', d:'Bir sonraki zarda Common çıkmaz', p:60, buy:() => DB.tokens.luck++, have:() => `${DB.tokens.luck} tane var`},
     {id:'mythic', e:'🌙', t:'Mythic garantisi', d:'Bir kartı kesin Mythic aç', p:400, buy:() => DB.tokens.mythic++, have:() => `${DB.tokens.mythic} tane var`},
     {id:'legend', e:'👑', t:'Legendary hakkı', d:'Bir kartı kesin Legendary aç', p:1200, buy:() => DB.tokens.legend++, have:() => `${DB.tokens.legend} tane var`}]},
+  {g:'🛡️ Sleeve\'ler', items:Object.entries(SLEEVES).map(([k, s]) => ({id:'s' + k, e:s.e, t:s.t + ' sleeve', pic:() => sleevePic(k), p:s.p, d:'Kartını korur', buy:() => addSleeve(k), have:() => DB.sleeves[k] ? `${DB.sleeves[k]} tane var` : 'Kartını korur'}))},
   {g:'✨ Charm\'lar', items:Object.entries(CHARM_PRICE).map(([e, p]) => ({id:'c' + e, e, t:CHARM_LOCK[e] === 'shop' ? 'Dükkana özel charm' : 'Charm', d:'Binder kapağına as', p,
     own:() => DB.unlocked.charms.includes(e), buy:() => DB.unlocked.charms.push(e)}))},
   {g:'📚 Binder renkleri', items:[['gold', '🥇', 'Altın', 150], ['galaxy', '🌌', 'Galaksi', 150], ['bubble', '🫧', 'Köpük', 200]].map(([k, e, t, p]) =>
@@ -4159,7 +4320,7 @@ function renderShop(){
   $('#shopBody').innerHTML = `
     <div class="panel shop-wallet"><span class="sw-n">💎 ${w}</span><span>pati puanın var</span></div>
     ${SHOP.map(g => `<div class="panel"><h3>${g.g}</h3><div class="shop-grid">${g.items.map(i => { const own = i.own?.();
-      return `<div class="shop-item${own ? ' own' : ''}"><span class="si-e"${i.sw ? ` style="background:${i.sw}"` : ''}>${i.e}</span>
+      return `<div class="shop-item${own ? ' own' : ''}">${i.pic ? i.pic() : `<span class="si-e"${i.sw ? ` style="background:${i.sw}"` : ''}>${i.e}</span>`}
         <b>${esc(i.t)}</b><small>${esc(i.have ? i.have() : i.d)}</small>
         ${own ? '<span class="si-own">✓ Sende</span>' : `<button class="btn small" data-buy="${esc(i.id)}"${w < i.p ? ' disabled' : ''}>💎 ${i.p}</button>`}</div>`; }).join('')}</div></div>`).join('')}
     <div class="panel"><h3>💎 Nasıl kazanılır?</h3>
@@ -4180,12 +4341,13 @@ $('#shopBody').addEventListener('click', e => {
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (fusing) return;
+  if (isOpen('#sleeveView')) return hide('#sleeveView');
   if (isOpen('#pickView')) return hide('#pickView');
   for (const id of ['#shopView', '#accountView', '#huntEditor', '#themeView', '#questView', '#menuView']) if (isOpen(id)) return hide(id);
   for (const id of ['#editor','#bEditor']) if (isOpen(id)) return hide(id);
   if (isOpen('#mapView') && $('#mapView').classList.contains('pick')) return hide('#mapView');
   if (isOpen('#viewer')) return closeViewer();
-  for (const id of ['#mapView','#fame','#awards','#tradeView','#fuseView']) if (isOpen(id)) return hide(id);
+  for (const id of ['#mapView','#fame','#awards','#tradeView','#fuseView','#displayView']) if (isOpen(id)) return hide(id);
   if (isOpen('#binderView')) return closeBinder();
   if (isOpen('#friendView')) hide('#friendView');
 });

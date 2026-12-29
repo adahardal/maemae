@@ -24,7 +24,9 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 | Yol | Ne |
 |---|---|
 | `index.html` (~4200 satır) | Uygulamanın neredeyse tamamı: HTML + CSS + JS. Bölümler `/* ---------- isim ---------- */` başlıklarıyla ayrılmış. |
-| `card3d.js`, `card3d-fx.js`, `card3d-paint.js` | Kuzey: açılan kartın gerçek 3D hali (Three.js). `index.html` içinde `start3D()` ile yüklenir; başarısız olursa CSS kart kalır. Dosya değişince `load3D` içindeki `?v=` sayısı artırılır. |
+| `card3d.js`, `card3d-fx.js`, `card3d-paint.js` | Kuzey: açılan kartın gerçek 3D hali (Three.js). `index.html` içinde `start3D()` ile yüklenir; başarısız olursa CSS kart kalır. Bir 3D dosyası değişince `?v=` sayısı her yerde birlikte artırılır: `index.html` (`load3D`), `card3d.js`, `card3d-fx.js`, `atolye.html`. |
+| `card3d-sleeve.js`, `card3d-mats.js`, `card3d-looks.js` | Kuzey: 3D sleeve; parçaya göre materyaller; nadirliğe göre görünüm ayarları (`LOOKS`, şu an boş). |
+| `atolye.html`, `atolye.bat` | Kuzey: kart atölyesi (sadece localhost). `index.html`'i hesapsız ve kayıtsız bir çerçevede açar. "Kopyala" çıktısı `LOOKS`'a yapıştırılır; o zaman küçük kartların CSS'i, `CV` ve paylaşım resmi de elle uydurulmalı, `LOOKS` sadece 3D kartı değiştirir. |
 | `vendor/three/` | Three.js 0.188.0 (MIT) ve HDRLoader, repoda. |
 | `assets/studio_small_09_512.hdr` | 3D ışık (Poly Haven, CC0). |
 | `sw.js` | Sadece bildirim gösteren service worker; önbellek yok (bilerek). |
@@ -63,7 +65,11 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 - Mevsim kartları (kalıcı), hava durumu (Open-Meteo, konum ~1 km yuvarlanır), shiny kedi (1/250), sesler, gece modu (seçilen desenle, kapatılabilir), uygulama arka plan rengi + deseni, koyu temada okunabilirlik.
 - ☰ Menü listesi, 🔑 hesap kurtarma kodu (uçtan uca test edildi), 🔔 bildirimler (isteğe bağlı), 🔋 pil tasarrufu (3D'yi kapatır), paylaşılabilir kart resmi (`cardPNG`).
 
+- Kuzey (30.12.2026, `beforePush`): 🛡️ sleeve'ler (`SLEEVES`, `card.sleeve`, stok `DB.sleeves`), 🪟 vitrin (`DB.display`), hava/dönem efektlerini kapatma (`DB.wxOff/seasonOff`), kart atölyesi ve 16 materyal. Sleeve'deki kart birleştirilemez; çıkarınca sleeve yok olur.
+
 ## Yarım kalan iş / nerede kaldık
+
+- **Özel seri kit paketleri:** Kuzey ayrıntılarını sonra anlatacak. Sleeve de verecekler: `addSleeve(tür, adet)` hazır.
 
 - **Binder sayfa çevirme iPhone'da hâlâ çalışmıyordu** (Ada, 29.12.2026). `8314c31`: parmak artık `touchstart/touchmove/touchend` ile izleniyor, yatay harekette `preventDefault` (Safari pointer olayını iptal ediyordu). Fare pointer olaylarıyla. **Ada'nın iPhone'da tekrar denemesi bekleniyor.**
 - Nadirliğe göre arka plan desenleri (`ART_PAT`) denendi, Ada beğenmedi: kart görünümü `8314c31`'deki haline geri döndü (Mythic'te Kuzey'in çapraz folyo çizgileri yine var; ay Ada'nın isteğiyle kaldırıldı). Sayfa çevirme hızlandırması (`sheetCache`, `.turn-dim`) duruyor.
