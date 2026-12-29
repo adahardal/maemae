@@ -77,7 +77,7 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 
 1. iPhone'dan sayfa çevirme ve bildirim onayı.
 2. **Arkadaşların da kullanabilmesi:** şu an çok yerde `friends[0]` varsayılıyor (takas `#vTrade`, kedi avı `hSave`, `DB.players[1]`, "Kim buldu: Ben/O/İkimiz", "Birlikte 100 kedi"). Kime gönderileceğini seçme, arkadaş silme, kişiye göre hedefler, şehir bağımsız keşif yüzdesi (`IZMIR`), hoş geldin ekranı.
-3. **Fotoğrafları Supabase Storage'a taşımak** (şu an jsonb içinde base64; ücretsiz 500 MB hızla dolar).
+3. **Fotoğrafları Supabase Storage'a taşımak** (şu an jsonb içinde base64). Ada: kartlar çoğalınca yapalım (29.12.2026). Ücretsiz kalmalı: Storage 1 GB ayrı kota, kart bilgisi gerekmez. Veritabanı ~300 MB'ı geçince başla (Supabase panelinde Usage).
 4. **🗑️ Hesabımı sil** + kısa gizlilik sayfası (App Store için zorunlu).
 5. Sonra: TestFlight / App Store (Capacitor ile sarma, APNs, yıllık 99 $, Apple 4.2 "sadece web sitesi" reddi riski).
 6. Baştan istenip yapılmayanlar: fotoğraftan kediyi otomatik kesme (sticker), Ada'nın kendi çizdiği çerçeveleri yükleyebilme.
