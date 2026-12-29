@@ -12,7 +12,7 @@ Sokakta görülen kedilerin fotoğrafını çekip **nadirlik seviyeli koleksiyon
 ## Kişiler ve çalışma şekli
 
 - **Ada** (`adahardal`): proje sahibi, bu oturumlarda Claude ile çalışıyor. Türkçe konuşuyor.
-- **Kuzey** (`shmackass`, collaborator): kendi bilgisayarında kendi Claude'u ile doğrudan `main`'e push ediyor. 3D kart, WebGL paket, birleştirme, katman efektleri, otomatik güncelleme onun işi.
+- **Kuzey** (`shmackass`, collaborator): kendi bilgisayarında (Windows) kendi Claude'u ile çalışıyor. `beforePush` dalında geliştirip hazır olunca `main`'e gönderiyor. 3D kart, WebGL paket, birleştirme, katman efektleri, otomatik güncelleme, sleeve, vitrin ve kart atölyesi onun işi.
 - **Her işe başlamadan `git pull --ff-only`** yap; Kuzey sık push ediyor. Onun kodunu bozmadan üstüne ekle.
 - `main`'e push edilen her şey ~1 dk içinde ikisinin telefonuna gider (uygulama yeni sürümü kendisi algılayıp yenilenir).
 - Commit sonuna: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Bu repoda git e-postası gizli adres: `266978874+adahardal@users.noreply.github.com` (yerel `git config`; global ayar hâlâ okul e-postası, onu değiştirme).
@@ -23,10 +23,12 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 
 | Yol | Ne |
 |---|---|
-| `index.html` (~4200 satır) | Uygulamanın neredeyse tamamı: HTML + CSS + JS. Bölümler `/* ---------- isim ---------- */` başlıklarıyla ayrılmış. |
+| `index.html` (~4400 satır) | Uygulamanın neredeyse tamamı: HTML + CSS + JS. Bölümler `/* ---------- isim ---------- */` başlıklarıyla ayrılmış. |
 | `card3d.js`, `card3d-fx.js`, `card3d-paint.js` | Kuzey: açılan kartın gerçek 3D hali (Three.js). `index.html` içinde `start3D()` ile yüklenir; başarısız olursa CSS kart kalır. Bir 3D dosyası değişince `?v=` sayısı her yerde birlikte artırılır: `index.html` (`load3D`), `card3d.js`, `card3d-fx.js`, `atolye.html`. |
-| `card3d-sleeve.js`, `card3d-mats.js`, `card3d-looks.js` | Kuzey: 3D sleeve; parçaya göre materyaller; nadirliğe göre görünüm ayarları (`LOOKS`, şu an boş). |
-| `atolye.html`, `atolye.bat` | Kuzey: kart atölyesi (sadece localhost). `index.html`'i hesapsız ve kayıtsız bir çerçevede açar. "Kopyala" çıktısı `LOOKS`'a yapıştırılır; o zaman küçük kartların CSS'i, `CV` ve paylaşım resmi de elle uydurulmalı, `LOOKS` sadece 3D kartı değiştirir. |
+| `card3d-sleeve.js` | Kuzey: 3D sleeve (şeffaf plastik, renkli kenar, kabarık süsler). |
+| `card3d-mats.js` | Kuzey: 16 materyal ve konabildikleri 9 kart parçası. Sadece kullanan kartta derlenir, diğer kartları yavaşlatmaz. |
+| `card3d-looks.js` | Kuzey: nadirliğe göre özel görünüm ayarları (`LOOKS`). **Şu an boş**, yani kartlar standart görünümde. |
+| `atolye.html`, `atolye.bat` | Kuzey: kart atölyesi, sadece bilgisayarda. Aşağıda "Kart atölyesi" bölümüne bak. |
 | `vendor/three/` | Three.js 0.188.0 (MIT) ve HDRLoader, repoda. |
 | `assets/studio_small_09_512.hdr` | 3D ışık (Poly Haven, CC0). |
 | `sw.js` | Sadece bildirim gösteren service worker; önbellek yok (bilerek). |
@@ -64,17 +66,55 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 - Harita (Leaflet + OSM): kediler, keşfedilen bölgeler pembe, isteğe bağlı sis.
 - Mevsim kartları (kalıcı), hava durumu (Open-Meteo, konum ~1 km yuvarlanır), shiny kedi (1/250), sesler, gece modu (seçilen desenle, kapatılabilir), uygulama arka plan rengi + deseni, koyu temada okunabilirlik.
 - ☰ Menü listesi, 🔑 hesap kurtarma kodu (uçtan uca test edildi), 🔔 bildirimler (isteğe bağlı), 🔋 pil tasarrufu (3D'yi kapatır), paylaşılabilir kart resmi (`cardPNG`).
+- Kuzey (30.12.2026): sleeve'ler, vitrin, hava/dönem efektlerini kapatma, kart atölyesi. Ayrıntı hemen aşağıda.
 
-- Kuzey (30.12.2026, `beforePush`): 🛡️ sleeve'ler (`SLEEVES`, `card.sleeve`, stok `DB.sleeves`), 🪟 vitrin (`DB.display`), hava/dönem efektlerini kapatma (`DB.wxOff/seasonOff`), kart atölyesi ve 16 materyal. Sleeve'deki kart birleştirilemez; çıkarınca sleeve yok olur.
+## Son güncelleme: sleeve, vitrin, efekt ayarları, atölye (30.12.2026, `main`'de)
+
+Supabase'de çalıştırılacak **yeni SQL yok**: yeni alanlar kartın `data`'sında ve profilin `extra`'sında (`EXTRA` listesi) taşınır.
+
+### 🛡️ Sleeve'ler
+
+- **Kullanıcı için:** dükkandan alınır (9 çeşit, 30–400 💎). Karta dokun → "Sleeve'e koy". Sleeve'deki kart **birleştirilemez**. Kart çıkarılabilir ama **sleeve yok olur** (önce onay sorar).
+- **Kod:** çeşitler `SLEEVES`, süs şekilleri `SHAPES` (hem küçük kartın SVG'si hem 3D süs aynı şekilden çıkar). Karttaki sleeve: `card.sleeve = tür`; kullanılmamış olanlar: `DB.sleeves = {tür: adet}`. Kartın sleeve'i var mı diye `cardSleeve(c)` ile bak.
+- Yeni sleeve vermenin tek yolu `addSleeve(tür, adet)`.
+- Yeni çeşit eklemek için `SLEEVES`'e bir satır yeter: dükkan, küçük kart ve 3D görünüm kendiliğinden gelir.
+- Takasta, pakette ya da kedi avında bekleyen kartın sleeve'i değiştirilemez (`onTheMove`). Takas edilen kart **sleeve'iyle gider**. "🐾 Yine gördük" ile seviye atlama sleeve'deyken de çalışır. Örnek kartlara sleeve takılmaz.
+- `cardHTML(c, true)` kartı sleeve'siz çizer. 3D kart için bu kullanılır, çünkü 3D sleeve ayrı bir objedir.
+
+### 🪟 Vitrin
+
+- Menü → Vitrin. 9 yer var, **sadece sleeve'deki kartlar** konur. Kart sahibinin kendi ekranıdır, arkadaşın vitrini henüz görünmüyor.
+- `DB.display` = yerlere göre kart id'leri. Doğrudan okuma, `displayCards()` kullan: takas edilen, silinen ya da sleeve'den çıkan kartı kendisi ayıklar.
+
+### 🌦️ ❄️ Efekt ayarları
+
+- Menü → Ayarlar'da iki düğme: hava durumu efektleri (`DB.wxOff`) ve dönem efektleri (`DB.seasonOff`). `true` = kapalı.
+- Sadece hareketli efekt kapanır; **"Yılbaşı 2026" ve derece etiketleri hep kalır** (Kuzey özellikle istedi).
+- Yeni bir hava/dönem efekti eklenirse üç yerde ayara uymalı: CSS kart (`weatherHTML`, `seasonHTML`), 3D kart (`effectsOf` içinde `kit.noWx`, `kit.noSeason`), paylaşım resmi.
+
+### 🛠️ Kart atölyesi
+
+Kod yazmadan kart tasarlama sayfası: parçalara materyal, renk, parlaklık, kendi resmini yükleme, elle çizme. Gerçek hesaba, kartlara ve canlı siteye dokunmaz; canlı adreste açılmaz.
+
+- **Windows:** `atolye.bat`'a çift tıkla. **Mac (Ada):** proje klasöründe `python3 -m http.server 5173`, sonra http://localhost:5173/atolye.html
+- Ayarlar o tarayıcıda saklanır. "Kopyala" ayarları metin olarak verir; resimler metne girmez, onlar için "Kaydet" ile inen `kart-atolyesi.json` da gerekir.
+
+Biri kopyaladığı ayarları yapıştırırsa Claude'un yapacakları:
+
+1. JSON'daki nadirlikleri `card3d-looks.js` içindeki `LOOKS`'a yaz. `"RESİM: kaydedilen dosyada"` yazan yerler için `kart-atolyesi.json` dosyasını iste.
+2. `LOOKS` **sadece 3D kartı** değiştirir. Küçük kartların ve pil tasarrufunun CSS'ini (`.card[data-r=…]`), `CV` renklerini ve paylaşım resmini (`cardPNG`) elle ona benzet.
+3. `?v=` sayısını dört dosyada birlikte artır (yukarıdaki tabloda yazıyor), yoksa telefonlar eski dosyayı kullanır.
+
+Atölye `index.html`'i metin olarak okuyup bulut adresini ve `indexedDB.open('maemae', 1)` satırını etkisiz hale getirir. **`index.html`'de bu iki satırın yazılışını değiştirirsen `atolye.html`'deki karşılığını da hemen güncelle**; yoksa atölye ya açılmaz ya da gerçek yerel kayda dokunabilir.
 
 ## Yarım kalan iş / nerede kaldık
 
-- **Özel seri kit paketleri:** Kuzey ayrıntılarını sonra anlatacak. Sleeve de verecekler: `addSleeve(tür, adet)` hazır.
-
+- **Sleeve, vitrin ve efekt ayarları iPhone'da henüz denenmedi**, sadece bilgisayarda test edildi. Bakılacak: sleeve'li kartı döndürürken takılma ya da ısınma var mı?
+- **Özel seri kit paketleri:** Kuzey'in fikri, ayrıntılarını sonra anlatacak; o anlatmadan yapma. Paketlerden sleeve de çıkacak (`addSleeve` hazır).
 - **Binder sayfa çevirme iPhone'da hâlâ çalışmıyordu** (Ada, 29.12.2026). `8314c31`: parmak artık `touchstart/touchmove/touchend` ile izleniyor, yatay harekette `preventDefault` (Safari pointer olayını iptal ediyordu). Fare pointer olaylarıyla. **Ada'nın iPhone'da tekrar denemesi bekleniyor.**
 - Nadirliğe göre arka plan desenleri (`ART_PAT`) denendi, Ada beğenmedi: kart görünümü `8314c31`'deki haline geri döndü (Mythic'te Kuzey'in çapraz folyo çizgileri yine var; ay Ada'nın isteğiyle kaldırıldı). Sayfa çevirme hızlandırması (`sheetCache`, `.turn-dim`) duruyor.
 - Sayfa çevirme hızlandırıldı: gölgeler kendi katmanında (`.turn-dim`, `.turn-shade`, kalıtılan `--k` yok), dönen sayfalarda animasyon/parlama kapalı, komşu sayfalar önceden hazırlanıp fotoğrafları çözülüyor (`warmSheets`), açı kare başına bir kez (`setTurnSoon`). Bilgisayarda kare ~38 ms → ~17 ms. Ada iPhone'da kasıyor mu tekrar bakacak.
-- **"Kendi tasarımımızı ekleme"**: Ada istedi, ne olduğu (çerçeve mi, arka plan mı, sticker mı) sorulacak.
+- **"Kendi tasarımımızı ekleme"**: Ada istedi, ne olduğu (çerçeve mi, arka plan mı, sticker mı) sorulacak. Kart atölyesi bunun bir kısmını karşılıyor olabilir (bilgisayarda, bütün bir nadirlik için tasarım); Ada'ya önce onu göster.
 - **Bildirimlerin iPhone'a gerçekten düşmesi test edilmedi** (sunucu zinciri test edildi). Ada/Kuzey Menü → 🔔 Bildirimler'i açıp denemeli.
 - **Hediye kartı** (`GIFT` ayarı, `enabled:false`): Ada notu yazınca açılacak.
 - Şimdilik sadece Ada ve Kuzey kullanıyor; çoklu arkadaş desteği acil değil.
@@ -92,6 +132,7 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 
 - PWA + GitHub Pages (App Store yok, şimdilik). Tek `index.html`, derleme yok.
 - Anonim hesap + kurtarma kodu (e-posta/şifre yok).
+- Sleeve'deki kart birleştirilemez ve çıkarılınca sleeve yok olur; vitrine sadece sleeve'deki kart konur (Kuzey'in kuralları).
 - Puan karta yazılmaz (takasta "değer" tartışması olmasın); elle seçilen nadirlik puan getirmez.
 - Mevsim/hava kartı oluştuğu anda kaydedilir, sonradan değişmez.
 - Ada'nın **beğenmeyip kaldırttıkları** (geri getirme): raf süsleri (çiçek/ayıcık), Mythic arkasındaki ay, nadirliğe göre kart arka plan desenleri, kartı yakından bakma (pinch zoom), kedi bilmecesi, yıllık özet, ortak "Birlikte bulduklarımız" binder'ı, kart içi kayan 3D derinlik (parallax), gri sis.
