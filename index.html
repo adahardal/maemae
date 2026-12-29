@@ -827,6 +827,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 .page{touch-action:pan-y}
 .page::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(40,20,50,.28),transparent 70%);opacity:calc(var(--k,0) * .9)}
 .turn .page::after{display:none}
+.turn-under{position:absolute!important;z-index:3;margin:0}
 .turn{position:absolute;z-index:4;transform-origin:left center;transform-style:preserve-3d;pointer-events:none}
 .turn>.turn-front,.turn>.turn-back{position:absolute;inset:0;margin:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .turn>.turn-front{box-shadow:0 18px 40px -14px rgba(60,20,70,.55)}
@@ -1800,18 +1801,21 @@ function closeBinder(){
   $('#book').classList.remove('open');
   setTimeout(() => { hide('#binderView'); renderShelf(); }, 900);
 }
-function renderPage(){
-  if (!curBinder) return;
+function gridHTML(pi){
   const cards = binderCards();
-  page = clamp(page, 0, pageCount() - 1);
   let html = '';
-  for (let i = page * 9; i < page * 9 + 9; i++) {
+  for (let i = pi * 9; i < pi * 9 + 9; i++) {
     const c = cards[i];
     if (c) html += `<button class="pocket" data-cid="${c.id}">${miniHTML(c)}</button>`;
     else if (i === cards.length && !bvReadonly) html += `<button class="pocket add" data-add="1"><div><b>+</b>kedi ekle</div></button>`;
     else html += `<div class="pocket empty"></div>`;
   }
-  $('#grid').innerHTML = html;
+  return html;
+}
+function renderPage(){
+  if (!curBinder) return;
+  page = clamp(page, 0, pageCount() - 1);
+  $('#grid').innerHTML = gridHTML(page);
   $('#pageNo').textContent = `Sayfa ${page + 1} / ${pageCount()}`;
   $('#prevPage').disabled = page === 0;
   $('#nextPage').disabled = page >= pageCount() - 1;
@@ -1820,25 +1824,28 @@ function renderPage(){
    Forward: the copy shows the old page and the real page underneath already shows the next one.
    Back: the copy shows the previous page and comes down over the current one. */
 let pt = null;   // the turn in progress
+// a copy of the page showing page pi; the live page is never redrawn while a finger is on it
+// (on iPhone the finger stays tied to the element it touched: if that pocket is replaced, the page stops hearing it)
 function sheetOf(pi){
-  const keep = page; page = pi; renderPage();
   const el = $('#page').cloneNode(true);
   el.removeAttribute('id'); el.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-  page = keep; renderPage();
+  el.querySelector('.grid').innerHTML = gridHTML(pi);
   return el;
 }
 function startTurn(dir){
   if (pt) return null;
   const np = page + dir, pg = $('#page');
   if (np < 0 || np >= pageCount()) return null;
+  const box = {left:pg.offsetLeft + 'px', top:pg.offsetTop + 'px', width:pg.offsetWidth + 'px', height:pg.offsetHeight + 'px'};
+  // underneath: the page you will land on going forward, the current page going back
+  const under = sheetOf(dir > 0 ? np : page); under.classList.add('turn-under'); Object.assign(under.style, box);
   const front = sheetOf(dir > 0 ? page : np);
-  const t = document.createElement('div'); t.className = 'turn';
-  Object.assign(t.style, {left:pg.offsetLeft + 'px', top:pg.offsetTop + 'px', width:pg.offsetWidth + 'px', height:pg.offsetHeight + 'px'});
+  const t = document.createElement('div'); t.className = 'turn'; Object.assign(t.style, box);
   front.classList.add('turn-front');
   t.append(front, Object.assign(document.createElement('div'), {className:'turn-back'}), Object.assign(document.createElement('div'), {className:'turn-shade'}));
-  if (dir > 0) { page = np; renderPage(); }   // the next page is already waiting underneath
-  pg.insertAdjacentElement('afterend', t);
-  pt = {dir, t, a:dir > 0 ? 0 : -180, w:pg.offsetWidth};
+  pg.insertAdjacentElement('afterend', under); under.insertAdjacentElement('afterend', t);
+  pg.style.visibility = 'hidden';   // stays in place (and keeps the finger) but the two sheets are what you see
+  pt = {dir, np, t, under, a:dir > 0 ? 0 : -180, w:pg.offsetWidth};
   setTurn(pt.a);
   return pt;
 }
@@ -1847,16 +1854,16 @@ function setTurn(a){
   pt.t.style.transform = `rotateY(${a}deg)`;
   const k = Math.sin(-a * Math.PI / 180);   // 0 flat … 1 standing up at the spine
   pt.t.style.setProperty('--k', k.toFixed(3));
-  $('#page').style.setProperty('--k', k.toFixed(3));
+  pt.under.style.setProperty('--k', k.toFixed(3));
 }
 async function endTurn(done){
   const T = pt; if (!T) return;
   const to = (T.dir > 0) === done ? -180 : 0;
   const ms = 260 + Math.abs(to - T.a) * 1.4;
   await T.t.animate([{transform:`rotateY(${T.a}deg)`}, {transform:`rotateY(${to}deg)`}], {duration:ms, easing:'cubic-bezier(.3,.7,.3,1)'}).finished;
-  if (T.dir > 0 && !done) { page--; renderPage(); }   // let go too early: the old page comes back
-  if (T.dir < 0 && done) { page--; renderPage(); }
-  T.t.remove(); $('#page').style.removeProperty('--k'); pt = null;
+  if (done) { page = T.np; renderPage(); }   // the finger is off now, so the live page can be redrawn
+  $('#page').style.visibility = '';
+  T.t.remove(); T.under.remove(); pt = null;
 }
 async function turn(dir){ if (startTurn(dir)) { await wait(16); endTurn(true); } }
 $('#prevPage').onclick = () => turn(-1);
@@ -1871,6 +1878,7 @@ addEventListener('pointermove', e => {
   const dx = e.clientX - swipe.x;
   if (!swipe.on) {
     if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - swipe.y)) return;   // a tap or a vertical scroll
+    try { $('#page').setPointerCapture(e.pointerId); } catch {}
     if (!startTurn(dx < 0 ? 1 : -1)) { swipe.edge = true; }
     swipe.on = true; swiped = true;
   }
