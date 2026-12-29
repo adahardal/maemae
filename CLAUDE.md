@@ -66,7 +66,7 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 ## Yarım kalan iş / nerede kaldık
 
 - **Binder sayfa çevirme iPhone'da hâlâ çalışmıyordu** (Ada, 29.12.2026). `8314c31`: parmak artık `touchstart/touchmove/touchend` ile izleniyor, yatay harekette `preventDefault` (Safari pointer olayını iptal ediyordu). Fare pointer olaylarıyla. **Ada'nın iPhone'da tekrar denemesi bekleniyor.**
-- Nadirliğe göre arka plan desenleri (`ART_PAT`) denendi, Ada beğenmedi: kart görünümü `8314c31`'deki haline geri döndü (Mythic'te ay ve Kuzey'in çapraz folyo çizgileri yine var). Sayfa çevirme hızlandırması (`sheetCache`, `.turn-dim`) duruyor.
+- Nadirliğe göre arka plan desenleri (`ART_PAT`) denendi, Ada beğenmedi: kart görünümü `8314c31`'deki haline geri döndü (Mythic'te Kuzey'in çapraz folyo çizgileri yine var; ay Ada'nın isteğiyle kaldırıldı). Sayfa çevirme hızlandırması (`sheetCache`, `.turn-dim`) duruyor.
 - Sayfa çevirme hızlandırıldı: gölgeler kendi katmanında (`.turn-dim`, `.turn-shade`, kalıtılan `--k` yok), dönen sayfalarda animasyon/parlama kapalı, komşu sayfalar önceden hazırlanıp fotoğrafları çözülüyor (`warmSheets`), açı kare başına bir kez (`setTurnSoon`). Bilgisayarda kare ~38 ms → ~17 ms. Ada iPhone'da kasıyor mu tekrar bakacak.
 - **"Kendi tasarımımızı ekleme"**: Ada istedi, ne olduğu (çerçeve mi, arka plan mı, sticker mı) sorulacak.
 - **Bildirimlerin iPhone'a gerçekten düşmesi test edilmedi** (sunucu zinciri test edildi). Ada/Kuzey Menü → 🔔 Bildirimler'i açıp denemeli.
@@ -88,7 +88,7 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 - Anonim hesap + kurtarma kodu (e-posta/şifre yok).
 - Puan karta yazılmaz (takasta "değer" tartışması olmasın); elle seçilen nadirlik puan getirmez.
 - Mevsim/hava kartı oluştuğu anda kaydedilir, sonradan değişmez.
-- Ada'nın **beğenmeyip kaldırttıkları** (geri getirme): raf süsleri (çiçek/ayıcık), nadirliğe göre kart arka plan desenleri, kartı yakından bakma (pinch zoom), kedi bilmecesi, yıllık özet, ortak "Birlikte bulduklarımız" binder'ı, kart içi kayan 3D derinlik (parallax), gri sis.
+- Ada'nın **beğenmeyip kaldırttıkları** (geri getirme): raf süsleri (çiçek/ayıcık), Mythic arkasındaki ay, nadirliğe göre kart arka plan desenleri, kartı yakından bakma (pinch zoom), kedi bilmecesi, yıllık özet, ortak "Birlikte bulduklarımız" binder'ı, kart içi kayan 3D derinlik (parallax), gri sis.
 - Ada'nın istekleri genelde "sevimli, renkli, gösterişli ama okunaklı"; yeni şeyi önce yap, sonra beğenmezse geri al.
 
 ## Karşılaşılan hatalar ve çözümleri

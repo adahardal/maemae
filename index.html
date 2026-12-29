@@ -353,7 +353,7 @@ body.viewing :is(.charm,.mini *){animation-play-state:paused}   /* hidden behind
 .card[data-r=mythic] .art-holo,.card[data-r=legendary] .art-holo{background:var(--foil);
   -webkit-mask-image:radial-gradient(48% 40% at var(--mx) var(--my),#000,rgba(0,0,0,.3) 50%,transparent);
           mask-image:radial-gradient(48% 40% at var(--mx) var(--my),#000,rgba(0,0,0,.3) 50%,transparent)}
-.card[data-r=mythic] .moon,.card[data-gift] .bigheart{display:block}
+.card[data-gift] .bigheart{display:block}
 .card[data-gift] .floaters,.card[data-magic] .floaters{display:block}
 .card[data-gift] .floaters span{color:#fff;text-shadow:0 0 1.5cqw #fff,0 0 3cqw #ff8fb8}
 .card[data-gift] .floaters span::before{content:"♥"}
@@ -3238,7 +3238,7 @@ const CV = {
   uncommon: {frame:['#dcf4e0','#c6e8cd','#a9d8b4'], win:'#f2fbf3', art:['#e7f5ea'], plate:['#ffffff'], name:['#3d7a4f'], meta:'#6a9a77', brand:'#3f7a52', badge:['#6fbf86'], holo:0},
   rare:     {frame:['#6db7ff','#2f6fe0'], win:'#e6f3ff', art:['#a8d6ff','#e8f4ff'], plate:['#ffffff'], name:['#1f5fd0','#3aa6f4'], meta:'#3f78c8', brand:'#ffffff', badge:['#1f5fd0','#4fa8ff'], holo:0, clouds:true},
   epic:     {frame:['#d3b0ff','#a56bf5','#7d3fe0'], win:'#f4ebff', art:['#6a3fd6','#a77cff'], plate:['#ffffff'], name:['#5a1fc4','#9a4bf5','#5a1fc4'], meta:'#7a45c8', brand:'#5a22b0', badge:['#6a22e0','#b06bff'], holo:.55, blend:'hard-light', flat:['#cdb0f7','#a985ea','#8860d6'], flatName:'#6a22e0', art2:.3, artBlend:'screen'},
-  mythic:   {frame:['#5e0013','#b80f2e','#ff5f78','#ffe3e7','#e8304e','#8a0a22','#3d000c','#a80d2a','#ff7389','#ffffff','#e02a49','#7a0319','#3d000c','#c21633','#ffb3be','#c21633','#5e0013'], win:'#ffdfe3', art:['#3a0510','#22030a'], core:['#a5152f','#5c0a1b'], plate:['#1c0006','#5a0a18'], name:['#ffffff','#ffb9c6'], meta:'#ffd3d8', brand:'#fff3e0', badge:['#8a0018','#ff2d4a','#ffb36b'], holo:0, metal:'#ffffff', edge:['#f1e6f2','#f3d3e6','#dccdf2','#ffffff','#d3e6f4','#e2f2ea','#f1e6f2'], flat:['#c42c4b','#96152f','#660a1f'], flatName:'#ffdfe3', moon:true, glow:'rgba(255,40,70,.9)'},
+  mythic:   {frame:['#5e0013','#b80f2e','#ff5f78','#ffe3e7','#e8304e','#8a0a22','#3d000c','#a80d2a','#ff7389','#ffffff','#e02a49','#7a0319','#3d000c','#c21633','#ffb3be','#c21633','#5e0013'], win:'#ffdfe3', art:['#3a0510','#22030a'], core:['#a5152f','#5c0a1b'], plate:['#1c0006','#5a0a18'], name:['#ffffff','#ffb9c6'], meta:'#ffd3d8', brand:'#fff3e0', badge:['#8a0018','#ff2d4a','#ffb36b'], holo:0, metal:'#ffffff', edge:['#f1e6f2','#f3d3e6','#dccdf2','#ffffff','#d3e6f4','#e2f2ea','#f1e6f2'], flat:['#c42c4b','#96152f','#660a1f'], flatName:'#ffdfe3', glow:'rgba(255,40,70,.9)'},
   legendary:{frame:['#8a5200','#f2b632','#fffbe0','#ffd95e','#b87408','#6e3f00','#e8a820','#fff3b0','#f5c23c','#8f5600','#f0b52e','#fff8d0','#dc9a18','#6e3f00','#ffcf4a','#fffdf0','#d99a1a','#8a5200'], win:'#fff3c4', art:['#e2b04a','#b9801f'], plate:['#2e1a00','#5e3a00'], name:['#fff4cf','#f5c14e'], meta:'#ffeab0', brand:'#4a2f00', badge:['#8a5d00','#ffe48a','#fffbe0','#8a5d00'], holo:0, metal:'#fff6c8', edge:['#b9801f','#dba632','#f3cf6a','#fffbe6','#f6d677','#dfaa35','#b9801f'], brush:true, flat:['#f6d987','#dfb04a','#bd8828'], flatName:'#ffdf8a', core:['#fff3cb','#f3cf74'], glow:'rgba(255,200,60,.9)', badgeInk:'#4a2f00'}
 };
 function grad(x, x0, y0, x1, y1, stops){
