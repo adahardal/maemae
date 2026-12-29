@@ -83,7 +83,7 @@ Supabase'de çalıştırılacak **yeni SQL yok**: yeni alanlar kartın `data`'s�
 
 ### 🪟 Vitrin
 
-- Menü → Vitrin. 9 yer var, **sadece sleeve'deki kartlar** konur. Kart sahibinin kendi ekranıdır, arkadaşın vitrini henüz görünmüyor.
+- Menü → Vitrin. 9 yer var, **sadece sleeve'deki kartlar** konur. Arkadaşın vitrini, onun kütüphanesinin en üstünde görünür (`openFriend` → `friendCaseHTML`): sadece bakılır, boşsa hiç çıkmaz. Bilgi arkadaşın `profiles.extra.display` alanından okunur (mevcut RLS yetiyor, SQL gerekmez).
 - `DB.display` = yerlere göre kart id'leri. Doğrudan okuma, `displayCards()` kullan: takas edilen, silinen ya da sleeve'den çıkan kartı kendisi ayıklar.
 
 ### 🌦️ ❄️ Efekt ayarları

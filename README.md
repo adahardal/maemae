@@ -14,7 +14,7 @@ Sokakta gördüğümüz kedileri fotoğraflayıp koleksiyon kartına dönüştü
 - **Kütüphane:** rafta binder'lar, sallanan charm'lar, rozet sticker'ları. İçinde sayfa başına 9 kart.
 - **🧬 Birleştir:** aynı nadirlikten 5 kart birleşip bir üst nadirlikte 1 kart oluyor. Üstündeki kedi 5 kediden rastgele biri, katmanlar yeniden atılıyor, diğer kartlar siliniyor.
 - **🛡️ Sleeve'ler** (`SLEEVES`, `SHAPES`): dükkandan alınır (`addSleeve(tür, adet)` ileride özel paketler için de kullanılacak), kart sleeve'e konur (`card.sleeve`). Sleeve'deki kart birleştirilemez. Kart çıkarılınca sleeve yok olur. Kart takas edilirse sleeve'i de onunla gider.
-- **🪟 Vitrin** (`DB.display`, 9 yer): sadece sleeve'deki kartlar konur. Takas edilen, silinen ya da sleeve'den çıkan kart vitrinden kendiliğinden iner.
+- **🪟 Vitrin** (`DB.display`, 9 yer): sadece sleeve'deki kartlar konur. Takas edilen, silinen ya da sleeve'den çıkan kart vitrinden kendiliğinden iner. Arkadaşın vitrini onun kütüphanesinin en üstünde görünür.
 - **Efekt ayarları:** hava durumu ve dönem efektleri Menü → Ayarlar'dan kapatılabilir (`DB.wxOff`, `DB.seasonOff`). Küçük etiketler hep kalır.
 - **🐾 Yine gördük:** aynı kediyi 5 farklı günde görünce kart bir üst nadirliğe çıkıyor.
 - **🗺️ Harita** (Leaflet + OpenStreetMap), **🏆 En iyiler**, **🏅 Ödüller** (rozetler, kedi sayısına göre ödül yolu, şans patisi), **🔥 seri**, **🎂 yıl dönümleri**, **🎄 mevsim çerçeveleri**, **🔊 sesler**, **📤 kartı resim olarak paylaşma**.

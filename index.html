@@ -254,6 +254,8 @@ button{font:inherit;color:inherit}
 .dp-card:active{transform:scale(.96)}
 .dp-card.empty{border-radius:10px;border:2px dashed rgba(255,235,245,.4);box-sizing:border-box;display:grid;place-items:center;color:#ffe9f3;font:800 30px Grandstander;filter:none}
 .dp-card em{position:absolute;right:-7px;top:-9px;width:26px;height:26px;border-radius:50%;background:#ff5d7e;color:#fff;display:grid;place-items:center;font:800 13px Grandstander;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.fv-h{font:800 18px Grandstander;margin:4px 4px 10px}
+.showcase+.fv-h{margin-top:22px}
 .dp-foot{color:var(--ink);justify-content:space-between;align-items:center;margin-top:12px;background:#fffdfb;border-radius:18px;padding:8px 14px}
 .dp-foot p{margin:0;flex:1}
 .card.dragging{transition:none}
@@ -2457,7 +2459,12 @@ $('#slShop').onclick = () => { hide('#sleeveView'); closeViewer(); renderShop();
 
 const DISPLAY_N = 9;
 let dpEditing = false;
-const displayCards = () => Array.from({length:DISPLAY_N}, (_, i) => { const c = DB.cards.find(c => c.id === DB.display[i]); return c && cardSleeve(c) ? c : null; });   // traded, deleted or unsleeved cards leave by themselves
+const displayCards = (ids = DB.display, cards = DB.cards) => Array.from({length:DISPLAY_N}, (_, i) => { const c = cards.find(c => c.id === ids[i]); return c && cardSleeve(c) ? c : null; });   // traded, deleted or unsleeved cards leave by themselves
+// a friend's display case, only to look at: shelves without cards are left out
+function friendCaseHTML(cs){
+  const rows = [0, 1, 2].map(r => cs.slice(r * 3, r * 3 + 3)).filter(r => r.some(Boolean));
+  return rows.length ? `<h3 class="fv-h">🪟 Vitrini</h3><div class="showcase">${rows.map(r => `<div class="dp-row">${r.map(c => c ? `<button class="dp-card" data-show="${esc(c.id)}" aria-label="${esc(c.name || 'İsimsiz')}">${miniHTML(c)}</button>` : '<span></span>').join('')}</div>`).join('')}</div><h3 class="fv-h">📚 Binder'ları</h3>` : '';
+}
 function renderDisplay(){
   const cs = displayCards(), n = cs.filter(Boolean).length; if (!n) dpEditing = false;
   $('#dpCase').innerHTML = [0, 1, 2].map(row => `<div class="dp-row">${cs.slice(row * 3, row * 3 + 3).map((c, i) => c
@@ -3891,7 +3898,7 @@ async function loadFriendCards(fid){
 async function openFriend(fid){
   const f = friends.find(x => x.id === fid); if (!f) return;
   notify('📚 Kütüphane yükleniyor…');
-  const [cards, bs] = await Promise.all([loadFriendCards(fid), sb.from('binders').select('data').eq('owner', fid)]);
+  const [cards, bs, pr] = await Promise.all([loadFriendCards(fid), sb.from('binders').select('data').eq('owner', fid), sb.from('profiles').select('display:extra->display').eq('id', fid).maybeSingle()]);
   if (!cards || bs.error) return;
   const binders = bs.data.map(r => r.data);
   const orphans = cards.filter(c => !binders.some(b => b.id === c.binderId));
@@ -3902,11 +3909,13 @@ async function openFriend(fid){
   const tiles = binders.map(b => `<button class="binder-tile" data-bid="${esc(b.id)}">${charmsHTML(b)}${coverHTML(b, cards)}</button>`);
   let html = '';
   for (let i = 0; i < tiles.length; i += per) html += `<div class="shelf-row" style="--n:${per}">${tiles.slice(i, i + per).join('')}</div><div class="plank"></div>`;
-  $('#fvShelf').innerHTML = html || '<p class="empty-note">Henüz hiç kedisi yok 🐾</p>';
+  const shown = pr.data?.display;   // missing when the friend has no display case yet; the library opens anyway
+  $('#fvShelf').innerHTML = friendCaseHTML(displayCards(Array.isArray(shown) ? shown : [], cards)) + (html || '<p class="empty-note">Henüz hiç kedisi yok 🐾</p>');
   show('#friendView');
 }
 $('#fvClose').onclick = () => hide('#friendView');
 $('#fvShelf').addEventListener('click', e => {
+  const d = e.target.closest('[data-show]'), c = d && friendData?.cards.find(x => x.id === d.dataset.show); if (c) return openViewer(c, {readonly:true});
   const t = e.target.closest('.binder-tile'); if (!t || !friendData) return;
   const b = friendData.binders.find(x => x.id === t.dataset.bid);
   t.classList.add('shake');
