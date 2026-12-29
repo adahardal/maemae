@@ -65,9 +65,12 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 
 ## Yarım kalan iş / nerede kaldık
 
-- **Son iş:** binder sayfa çevirme iPhone'da çalışmıyordu (commit `67a440a` ile düzeltildi, yayında). Sorun: dokunulan cep sayfa çizilirken DOM'dan kalkıyordu. Çözüm: dönen ve alttaki sayfalar `sheetOf()` ile ayrı kopya; canlı `#page` sürükleme bitene kadar yeniden çizilmez + `setPointerCapture`. Bilgisayarda iPhone tarzı olaylarla test edildi. **Ada'nın gerçek iPhone'da onaylaması bekleniyor.**
-- **Bildirimlerin iPhone'a gerçekten düşmesi test edilmedi** (sunucu zinciri test edildi: tetikleyici → fonksiyon → push_log). Ada/Kuzey Menü → 🔔 Bildirimler'i açıp denemeli.
-- **Hediye kartı** (`GIFT` ayarı, `enabled:false`): Ada notu yazınca açılacaktı; şimdilik bekliyor.
+- **Binder sayfa çevirme iPhone'da hâlâ çalışmıyordu** (Ada, 29.12.2026). `8314c31`: parmak artık `touchstart/touchmove/touchend` ile izleniyor, yatay harekette `preventDefault` (Safari pointer olayını iptal ediyordu). Fare pointer olaylarıyla. **Ada'nın iPhone'da tekrar denemesi bekleniyor.**
+- `c91e801` ile yayında: nadirliğe göre arka plan (`ART_PAT`: common puantiye, uncommon yonca, rare simli, epic uzay, mythic baklava desen, legendary ışın; Mythic'teki ay kaldırıldı). CSS kart, 3D kart (`kit.paintArtPat`) ve paylaşım resmi aynı kaynaktan çiziyor. 🔍 Yakından bak (`openZoom`, iki parmak / çift dokun). 🪴 Rafı süsle (`DECOR`, `DB.decor` = {k,row,x}, bazıları dükkânda).
+- **"Kendi tasarımımızı ekleme"**: Ada istedi, ne olduğu (çerçeve mi, arka plan mı, sticker mı) sorulacak.
+- **Bildirimlerin iPhone'a gerçekten düşmesi test edilmedi** (sunucu zinciri test edildi). Ada/Kuzey Menü → 🔔 Bildirimler'i açıp denemeli.
+- **Hediye kartı** (`GIFT` ayarı, `enabled:false`): Ada notu yazınca açılacak.
+- Şimdilik sadece Ada ve Kuzey kullanıyor; çoklu arkadaş desteği acil değil.
 
 ## Sıradaki adımlar (Ada'yla konuşulan sıra)
 
@@ -101,7 +104,7 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 
 ## Test ederken
 
-- Tarayıcı paneli: `preview_start` adı `maemae`. Sunucu sık kapanıyor; "navigation failed" olursa `preview_start` tekrar.
+- Tarayıcı paneli: `preview_start` adı `maemae`. Sunucu sık kapanıyor; "navigation failed" olursa `preview_start` tekrar. 5173'te eski bir klasörden çalışan sunucu kalmış olabilir: `lsof -i :5173` ile cwd'sine bak.
 - Test sekmesinde önce `sb=null` yap (test verisi buluta gitmesin); sonunda `await store.set('data', undefined)` ile yerel veriyi sıfırla.
 - Bulut testleri scratchpad'deki küçük Python betikleriyle (anonim test kullanıcıları). **Test verisini mutlaka temizle**; anonim kullanıcılar publishable key ile silinemiyor, sadece verileri silinir.
 - Animasyonlu ekran görüntüleri bazen eski kareyi gösteriyor; durumu JS ile doğrula.
