@@ -69,6 +69,7 @@ export async function paintFace(host, side, c, kit, parts){
       g.addColorStop(0, T.core[0]); g.addColorStop(.55, T.core[1]); g.addColorStop(1, T.core[1] + '00');
       x.fillStyle = g; x.fillRect(w.x, w.y, w.w, w.h);
     }
+    if (!B) await kit.paintArtPat?.(x, w, c.rarity, q);   // the rarity's own background picture (index.html ART_PAT)
     const dots = (list, r) => { x.beginPath(); for (const [a, b, k = 1] of list) { x.moveTo(a + r * k, b); x.arc(a, b, r * k, 0, 7); } x.fill(); };
     if (B?.dots) { x.fillStyle = B.dots; const l = []; for (let yy = 4.5 * q; yy < w.h; yy += 9 * q) for (let xx = 4.5 * q; xx < w.w; xx += 9 * q) l.push([w.x + xx, w.y + yy]); dots(l, 1.5 * q); }
     if (B ? B.clouds : T.clouds) { x.fillStyle = '#fff'; dots([[w.x + w.w * .22, w.y + w.h * .3, 6], [w.x + w.w * .33, w.y + w.h * .26, 7], [w.x + w.w * .8, w.y + w.h * .2, 4.5]], q); }

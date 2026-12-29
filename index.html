@@ -60,7 +60,8 @@ button{font:inherit;color:inherit}
 .next-reward .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff8fc0,#b58cff,#7fc8ff)}
 .next-reward small{opacity:.6}
 .shelf-row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:22px;align-items:end;padding:34px 18px 0}
-.plank{height:16px;margin:0 2px;border-radius:5px;background:linear-gradient(#f8e1cb,#ebc6a4);box-shadow:0 10px 16px -8px rgba(130,80,50,.45),inset 0 2px 0 rgba(255,255,255,.6)}
+.decor-bar{display:flex;justify-content:flex-end;margin:14px 18px -18px}
+.plank{position:relative;height:16px;margin:0 2px;border-radius:5px;background:linear-gradient(#f8e1cb,#ebc6a4);box-shadow:0 10px 16px -8px rgba(130,80,50,.45),inset 0 2px 0 rgba(255,255,255,.6)}
 .binder-tile{all:unset;display:block;position:relative;cursor:pointer;container-type:inline-size;transition:transform .2s}
 .binder-tile:hover{transform:translateY(-4px)}
 .binder-tile:active{transform:scale(.97)}
@@ -353,7 +354,7 @@ body.viewing :is(.charm,.mini *){animation-play-state:paused}   /* hidden behind
 .card[data-r=mythic] .art-holo,.card[data-r=legendary] .art-holo{background:var(--foil);
   -webkit-mask-image:radial-gradient(48% 40% at var(--mx) var(--my),#000,rgba(0,0,0,.3) 50%,transparent);
           mask-image:radial-gradient(48% 40% at var(--mx) var(--my),#000,rgba(0,0,0,.3) 50%,transparent)}
-.card[data-r=mythic] .moon,.card[data-gift] .bigheart{display:block}
+.card[data-gift] .bigheart{display:block}
 .card[data-gift] .floaters,.card[data-magic] .floaters{display:block}
 .card[data-gift] .floaters span{color:#fff;text-shadow:0 0 1.5cqw #fff,0 0 3cqw #ff8fb8}
 .card[data-gift] .floaters span::before{content:"♥"}
@@ -823,6 +824,34 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 .shop-item.own{background:#e9f8ef}
 .si-own{font-family:Grandstander;font-weight:800;font-size:13px;color:#1f7a52;padding:6px 0}
 #shopView{z-index:12}
+/* ---------- shelf decorations ---------- */
+.deco{position:absolute;bottom:calc(100% - 4px);left:var(--x);transform:translateX(-50%);z-index:3;font-size:clamp(28px,8vw,40px);line-height:1;pointer-events:none;
+  filter:drop-shadow(0 3px 2px rgba(110,60,40,.3));user-select:none;-webkit-user-select:none}
+.deco .del{display:none}
+body.decorating .deco{pointer-events:auto;touch-action:none;cursor:grab;animation:decoWiggle 1.4s ease-in-out infinite}
+body.decorating .deco.drag{animation:none;cursor:grabbing;z-index:6;filter:drop-shadow(0 10px 6px rgba(110,60,40,.35))}
+body.decorating .deco .del{display:grid;place-items:center;position:absolute;top:-8px;right:-10px;width:20px;height:20px;border-radius:50%;background:#ff5f9e;color:#fff;font:900 12px/1 system-ui;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+body.decorating .binder-tile{pointer-events:none;opacity:.8}
+@keyframes decoWiggle{0%,100%{rotate:-4deg}50%{rotate:4deg}}
+.decor-tray{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fffdfb;border-radius:22px 22px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px -10px rgba(60,20,70,.35);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,1,.3,1);color:var(--ink)}
+body.decorating .decor-tray{transform:none}
+body.decorating main{padding-bottom:190px}
+.dt-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dt-head b{font-family:Grandstander;font-weight:900;font-size:17px;white-space:nowrap}
+.dt-head small{flex:1;font-size:11px;font-weight:600;opacity:.6;line-height:1.25}
+.dt-items{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.dt-items button{all:unset;flex:none;width:52px;height:52px;border-radius:16px;background:var(--soft);display:grid;place-items:center;font-size:30px;cursor:pointer;position:relative}
+.dt-items button:active{transform:scale(.92)}
+.dt-items button.locked{opacity:.45}
+.dt-items button.locked::after{content:"🔒";position:absolute;right:-3px;bottom:-3px;font-size:14px}
+/* ---------- card close-up ---------- */
+#zoomView{z-index:25;padding:0;overflow:hidden;background:rgba(40,22,52,.86)}
+.zm-stage{position:absolute;inset:0;touch-action:none;overflow:hidden;cursor:grab}
+.zm-card{position:absolute;left:0;top:0;width:900px;aspect-ratio:5/7;container-type:inline-size;transform-origin:0 0;will-change:transform}
+.zm-card .card{transition:none}
+body.zooming #viewer{visibility:hidden}   /* the 3D card would show through */
+.zm-foot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));color:#fff;font-weight:700;font-size:13px;pointer-events:none}
+.zm-foot .btn{pointer-events:auto}
 /* ---------- binder page turn ---------- */
 .page{touch-action:pan-y}
 .page::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(40,20,50,.28),transparent 70%);opacity:calc(var(--k,0) * .9)}
@@ -868,7 +897,9 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
   <div id="nextRewardWrap"></div>
   <div id="dailyWrap"></div>
   <div id="goalWrap"></div>
+  <div class="decor-bar"><button class="btn small soft" id="decorBtn">🪴 Rafı süsle</button></div>
   <div id="shelf"></div>
+  <div class="decor-tray" id="decorTray"><div class="dt-head"><b>🪴 Raf süsleri</b><small>Dokun → rafa koy · sürükle → yerini değiştir · ✕ → kaldır</small><button class="btn small" id="decorDone">Bitti</button></div><div class="dt-items" id="decorItems"></div></div>
 </main>
 
 <!-- ===== BINDER VIEW ===== -->
@@ -1038,6 +1069,10 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 </div>
 
 <!-- ===== CARD VIEWER ===== -->
+<div class="overlay" id="zoomView">
+  <div class="zm-stage" id="zmStage"><div class="zm-card" id="zmCard"></div></div>
+  <div class="zm-foot"><span>İki parmakla büyüt · çift dokun · sürükle</span><button class="btn" id="zmClose">Kapat</button></div>
+</div>
 <div class="overlay" id="viewer">
   <div class="v-scene-wrap">
     <div id="toast"></div>
@@ -1046,6 +1081,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
     <div class="row v-btns">
       <button class="btn soft" id="vFlip">🔄 Çevir</button>
       <button class="btn soft" id="vSeen">🐾 Yine gördük!</button>
+      <button class="btn soft" id="vZoom">🔍 Yakından bak</button>
       <button class="btn soft" id="vShare">📤 Paylaş</button>
       <button class="btn soft" id="vEdit">✏️ Düzenle</button>
       <button class="btn soft hidden" id="vTrade">🔄 Takas et</button>
@@ -1322,6 +1358,16 @@ function rollFx(c, from){   // from: rarity before an upgrade; layers it already
   const on = [...have, ...rest.slice(0, n - have.length)];
   if (shiny) c.fxOff = parts.filter(k => !on.includes(k)); else c.fx = on;
 }
+// things to stand on the shelf planks · lock:'shop' ones are bought in the cat shop
+const DECOR = {
+  tulip:{e:'🌷', t:'Lale'}, bear:{e:'🧸', t:'Ayıcık'}, plant:{e:'🪴', t:'Saksı'}, sunflower:{e:'🌻', t:'Ayçiçeği'}, bouquet:{e:'💐', t:'Buket'},
+  cactus:{e:'🌵', t:'Kaktüs'}, mushroom:{e:'🍄', t:'Mantar'}, candle:{e:'🕯️', t:'Mum'}, books:{e:'📚', t:'Kitaplar'}, cat:{e:'🐈', t:'Kedi'},
+  yarn:{e:'🧶', t:'Yün yumağı'}, teapot:{e:'🫖', t:'Demlik'}, cake:{e:'🍰', t:'Pasta'}, frog:{e:'🐸', t:'Kurbağa'}, duck:{e:'🐥', t:'Civciv'},
+  disco:{e:'🪩', t:'Disko topu', lock:'shop', p:60}, crown:{e:'👑', t:'Taç', lock:'shop', p:120}, swan:{e:'🦢', t:'Kuğu', lock:'shop', p:60},
+  globe:{e:'🔮', t:'Kristal küre', lock:'shop', p:80}, fish:{e:'🐠', t:'Balık', lock:'shop', p:50}, unicorn:{e:'🦄', t:'Unicorn', lock:'shop', p:100},
+  lamp:{e:'🏮', t:'Fener', lock:'shop', p:50}, trophy:{e:'🏆', t:'Kupa', lock:'shop', p:150}
+};
+const decorOpen = k => DECOR[k] && (!DECOR[k].lock || DB.unlocked.decor.includes(k));
 const STICKERS = ['🍑','❤️‍🔥','💤','🍞','🥐','🎠','🎏','🗽','🍓','🍀','🪩','🧸','🏎️','🎨','☀️','🫧','🌙','🎄','🐡','🪲','🐝','🐹','🍁','🪐','🌷','🌸','💖','🪆','😼'];
 const WX = {
   sun:['☀️','Güneşli'], night:['🌙','Açık gece'], partly:['⛅','Parçalı bulutlu'], cloud:['☁️','Bulutlu'],
@@ -1367,6 +1413,47 @@ const svgURL = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
 const catURL = k => svgURL(catSVG(k));
 const MOON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" class="moon" viewBox="0 0 100 100"><path d="M64 8 A44 44 0 1 0 94 70 A36 36 0 1 1 64 8 Z" fill="#ffe7a3" stroke="#3d2c3e" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 const HEART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="184" class="bigheart" viewBox="0 0 100 92"><path d="M50 88 C22 68 4 52 4 30 C4 14 16 4 30 4 C40 4 46 10 50 17 C54 10 60 4 70 4 C84 4 96 14 96 30 C96 52 78 68 50 88Z" fill="#fff" fill-opacity=".5" stroke="#fff" stroke-width="3"/></svg>`;
+/* ---------- card backgrounds by rarity ---------- */
+// what is behind the cat when the card has no picked background: a small tile repeated (tile = [w, h] in cqw) or one picture filling the window.
+// The CSS card, the 3D card and the shared image all draw it from here, so the three look the same.
+const SPARK = (x, y, r, fill, o = 1) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="${fill}" opacity="${o}"/>`;
+const prand = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };   // the same stars every time
+const ART_PAT = {
+  common: {tile:[9, 9], svg:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 20 20"><circle cx="5" cy="5" r="2.5" fill="#fff"/><circle cx="15" cy="15" r="2.5" fill="#fff"/><circle cx="15" cy="5" r=".8" fill="#fff" opacity=".7"/><circle cx="5" cy="15" r=".8" fill="#fff" opacity=".7"/></svg>`},
+  uncommon: {tile:[15, 15], svg:`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 30 30"><g fill="#fff" opacity=".9"><circle cx="6" cy="4.6" r="2.1"/><circle cx="6" cy="9.4" r="2.1"/><circle cx="3.6" cy="7" r="2.1"/><circle cx="8.4" cy="7" r="2.1"/></g><circle cx="6" cy="7" r=".9" fill="#a6dcb3"/><path d="M6.6 8.6q1.6 2.4 3.6 3" stroke="#fff" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="22" cy="22" r="1.6" fill="#fff" opacity=".8"/><circle cx="24" cy="7" r=".9" fill="#fff" opacity=".7"/><circle cx="9" cy="24" r=".9" fill="#fff" opacity=".7"/></svg>`},
+  rare: {tile:[18, 18], svg:`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 36 36">${SPARK(9, 9, 3.4, '#fff', .95)}${SPARK(27, 25, 2.2, '#fff', .85)}<circle cx="27" cy="9" r=".9" fill="#fff" opacity=".8"/><circle cx="10" cy="27" r="1.2" fill="#fff" opacity=".6"/></svg>`},
+  epic: {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 100 110"><defs>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b136e"/><stop offset=".55" stop-color="#5a2bc4"/><stop offset="1" stop-color="#a06bf2"/></linearGradient>
+    <radialGradient id="n1" cx=".22" cy=".72" r=".5"><stop offset="0" stop-color="#ff7ad1" stop-opacity=".75"/><stop offset="1" stop-color="#ff7ad1" stop-opacity="0"/></radialGradient>
+    <radialGradient id="n2" cx=".85" cy=".35" r=".45"><stop offset="0" stop-color="#6fd6ff" stop-opacity=".55"/><stop offset="1" stop-color="#6fd6ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0f4"/><stop offset=".45" stop-color="#ff9fd8"/><stop offset="1" stop-color="#8f4fe8"/></radialGradient>
+    <radialGradient id="pm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e8fff6"/><stop offset="1" stop-color="#5fcfb0"/></radialGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="1" y2=".5"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+    <rect width="100" height="110" fill="url(#b)"/><rect width="100" height="110" fill="url(#n1)"/><rect width="100" height="110" fill="url(#n2)"/>
+    ${Array.from({length:70}, (_, i) => `<circle cx="${(prand(i) * 100).toFixed(1)}" cy="${(prand(i + 99) * 110).toFixed(1)}" r="${(.18 + prand(i + 200) * .45).toFixed(2)}" fill="#fff" opacity="${(.45 + prand(i + 300) * .55).toFixed(2)}"/>`).join('')}
+    <g transform="rotate(-18 79 21)"><ellipse cx="79" cy="21" rx="19" ry="4.6" fill="none" stroke="#ffe3f7" stroke-width="1.5" opacity=".55"/></g>
+    <circle cx="79" cy="21" r="10.5" fill="url(#pl)"/><path d="M70 17q9 -3 18 1M69.5 22q9.5 -2.5 19 1.5" stroke="#fff" stroke-width=".9" fill="none" opacity=".35"/>
+    <g transform="rotate(-18 79 21)"><path d="M60 21A19 4.6 0 0 0 98 21" fill="none" stroke="#ffe3f7" stroke-width="1.6"/></g>
+    <circle cx="13" cy="93" r="4.5" fill="url(#pm)"/><circle cx="21" cy="86" r="1.4" fill="#ffe0f4" opacity=".9"/>
+    <path d="M8 10L34 22" stroke="url(#sh)" stroke-width="1.1" stroke-linecap="round"/>${SPARK(34, 22, 2.6, '#fff')}
+    ${SPARK(16, 40, 2.4, '#fff', .9)}${SPARK(88, 62, 2, '#ffe3f7', .9)}${SPARK(50, 9, 1.6, '#fff', .8)}${SPARK(92, 96, 2.4, '#fff', .8)}</svg>`},
+  mythic: {tile:[12, 18], svg:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="240" viewBox="0 0 20 30"><rect width="20" height="30" fill="#14000599"/><path d="M10 0L20 15L10 30L0 15Z" fill="#ff3a5c" fill-opacity=".2" stroke="#ffc2cc" stroke-opacity=".55" stroke-width=".45"/><path d="M10 4.5L17 15L10 25.5L3 15Z" fill="none" stroke="#ff8a9c" stroke-opacity=".3" stroke-width=".3"/>${SPARK(10, 15, 1.8, '#ffe3e7', .9)}${SPARK(0, 0, 1.3, '#fff', .8)}${SPARK(20, 0, 1.3, '#fff', .8)}${SPARK(0, 30, 1.3, '#fff', .8)}${SPARK(20, 30, 1.3, '#fff', .8)}</svg>`},
+  legendary: {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 100 110"><defs>
+    <radialGradient id="r" gradientUnits="userSpaceOnUse" cx="50" cy="46" r="72"><stop offset="0" stop-color="#fffbe6" stop-opacity=".75"/><stop offset=".6" stop-color="#fff3c0" stop-opacity=".28"/><stop offset="1" stop-color="#fff3c0" stop-opacity=".06"/></radialGradient></defs>
+    ${Array.from({length:18}, (_, i) => { const a = i / 18 * Math.PI * 2, b = a + Math.PI / 18, R = 120, p = t => `${(50 + Math.cos(t) * R).toFixed(1)} ${(46 + Math.sin(t) * R).toFixed(1)}`; return `<path d="M50 46L${p(a)}L${p(b)}Z" fill="url(#r)"/>`; }).join('')}
+    ${[[12, 12, 3], [88, 16, 2.4], [8, 70, 2], [93, 80, 2.8], [30, 100, 1.8], [72, 102, 2.2], [24, 34, 1.4], [80, 44, 1.5]].map(([x, y, r]) => SPARK(x, y, r, '#fffbe6', .95)).join('')}</svg>`}
+};
+const artPatCSS = r => { const P = ART_PAT[r]; return `url('${svgURL(P.svg)}') ${P.tile ? `0 0/${P.tile[0]}cqw ${P.tile[1]}cqw` : 'center/cover no-repeat'}`; };
+document.head.insertAdjacentHTML('beforeend', `<style>${Object.keys(ART_PAT).map(r => `.card[data-r=${r}] .window{background:${artPatCSS(r)},var(--art)}.card[data-r=${r}] .window[style*="--art"]{background:var(--art)}`).join('')}</style>`);
+// the same picture on a canvas: r = the window box, q = 1cqw in pixels
+async function paintArtPat(x, r, rarity, q){
+  const P = ART_PAT[rarity]; if (!P) return;
+  const img = await loadImg(svgURL(P.svg));
+  x.save(); x.beginPath(); x.rect(r.x, r.y, r.w, r.h); x.clip();
+  if (P.tile) { const tw = P.tile[0] * q, th = P.tile[1] * q; for (let yy = r.y; yy < r.y + r.h; yy += th) for (let xx = r.x; xx < r.x + r.w; xx += tw) x.drawImage(img, xx, yy, tw, th); }
+  else { const k = Math.max(r.w / 100, r.h / 110); x.drawImage(img, r.x + (r.w - 100 * k) / 2, r.y + (r.h - 110 * k) / 2, 100 * k, 110 * k); }
+  x.restore();
+}
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="72" viewBox="0 0 40 36"><path d="M6 15 L6.5 3 L15 9.5 Q20 8 25 9.5 L33.5 3 L34 15 Q37 21 33 27.5 Q27.5 33.5 20 33.5 Q12.5 33.5 7 27.5 Q3 21 6 15 Z" fill="#fff" stroke="#3d2c3e" stroke-width="2.6" stroke-linejoin="round"/><path d="M9.5 8.5 L10 13 L13 10.5 Z M30.5 8.5 L30 13 L27 10.5 Z" fill="#ff9fb8"/><circle cx="14" cy="19.5" r="2.1" fill="#3d2c3e"/><circle cx="26" cy="19.5" r="2.1" fill="#3d2c3e"/><ellipse cx="10.5" cy="24" rx="2.4" ry="1.4" fill="#ff9fb8" opacity=".8"/><ellipse cx="29.5" cy="24" rx="2.4" ry="1.4" fill="#ff9fb8" opacity=".8"/><path d="M17 23.5 q1.5 2.2 3 0 q1.5 2.2 3 0" fill="none" stroke="#3d2c3e" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const FLOATERS = Array.from({length:9}, () =>
   `<span style="left:${(8+Math.random()*80).toFixed(1)}%;top:${(6+Math.random()*75).toFixed(1)}%;--s:${(3+Math.random()*4).toFixed(1)}cqw;--d:${(-Math.random()*2.6).toFixed(2)}s"></span>`).join('');
@@ -1477,6 +1564,8 @@ function migrate(){
   DB.claimed ??= []; DB.badges ??= {}; DB.unlocked ??= {charms:[], colors:[]};
   DB.upgrades ??= 0; DB.rarities ??= [];
   DB.unlocked.bgs ??= [];
+  DB.unlocked.decor ??= [];
+  DB.decor ??= [{id:'d1', k:'tulip', row:0, x:7}, {id:'d2', k:'bear', row:0, x:93}];
   if (DB.paws == null) DB.paws = 50;   // a small welcome gift so the shop is not empty-handed on day one
   DB.streak ??= {count:0, best:0, last:null}; DB.players ??= ['Ben', 'O'];
   DB.sound ??= true; DB.quizRight ??= 0; DB.quizBest ??= 0;
@@ -1706,8 +1795,11 @@ function renderShelf(){
   const tiles = DB.binders.map(b => `<button class="binder-tile" data-bid="${b.id}">${charmsHTML(b)}${coverHTML(b)}</button>`);
   tiles.push(`<button class="binder-tile" id="newBinder"><div class="add-tile"><div><b>+</b>Yeni binder</div></div></button>`);
   let html = '';
-  for (let i = 0; i < tiles.length; i += per) {
-    html += `<div class="shelf-row" style="--n:${per}">${tiles.slice(i, i + per).join('')}</div><div class="plank"></div>`;
+  const rows = Math.ceil(tiles.length / per);
+  for (let i = 0, r = 0; i < tiles.length; i += per, r++) {
+    const deco = DB.decor.filter(d => DECOR[d.k] && Math.min(d.row, rows - 1) === r)
+      .map(d => `<span class="deco" data-did="${d.id}" style="--x:${d.x}%">${DECOR[d.k].e}<i class="del">✕</i></span>`).join('');
+    html += `<div class="shelf-row" style="--n:${per}">${tiles.slice(i, i + per).join('')}</div><div class="plank">${deco}</div>`;
   }
   $('#shelf').innerHTML = html;
   const n = real().length, m = DB.cards.filter(c => c.rarity === 'mythic').length;
@@ -1737,6 +1829,56 @@ function renderShelf(){
       <span class="bar"><i style="width:${Math.min(100, DB.added / next.n * 100)}%"></i></span>
       <small>${DB.added}/${next.n} kedi</small></button>` : '';
 }
+/* ---------- shelf decorations: tap one in the tray to put it on a plank, drag it along (or to another plank), ✕ to take it off ---------- */
+function renderDecorTray(){
+  $('#decorItems').innerHTML = Object.entries(DECOR).map(([k, d]) =>
+    `<button type="button" data-dk="${k}" class="${decorOpen(k) ? '' : 'locked'}" title="${d.t}" aria-label="${d.t}">${d.e}</button>`).join('');
+}
+$('#decorBtn').onclick = () => { renderDecorTray(); document.body.classList.add('decorating'); };
+$('#decorDone').onclick = () => document.body.classList.remove('decorating');
+$('#decorItems').addEventListener('click', e => {
+  const b = e.target.closest('[data-dk]'); if (!b) return;
+  const k = b.dataset.dk;
+  if (!decorOpen(k)) return notify(`🔒 ${DECOR[k].e} ${DECOR[k].t} 🛍️ Kedi dükkanından açılır (💎 ${DECOR[k].p})`);
+  // the first plank, at the emptiest spot
+  const xs = DB.decor.filter(d => d.row === 0).map(d => d.x);
+  let best = 50, gap = -1;
+  for (let x = 8; x <= 92; x += 4) { const g = Math.min(100, ...xs.map(v => Math.abs(v - x))); if (g > gap) { gap = g; best = x; } }
+  DB.decor.push({id:uid(), k, row:0, x:best}); renderShelf(); persist(); sfx.sparkle(0);
+  $(`.deco[data-did="${DB.decor.at(-1).id}"]`)?.scrollIntoView({block:'center', behavior:'smooth'});
+});
+let decoDrag = null;
+$('#shelf').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.deco'); if (!el || !document.body.classList.contains('decorating')) return;
+  const d = DB.decor.find(x => x.id === el.dataset.did); if (!d) return;
+  if (e.target.closest('.del')) { DB.decor = DB.decor.filter(x => x !== d); renderShelf(); persist(); return; }
+  e.preventDefault();
+  try { el.setPointerCapture(e.pointerId); } catch {}
+  const r = el.getBoundingClientRect();
+  decoDrag = {d, el, id:e.pointerId, ox:e.clientX - (r.left + r.width / 2), oy:e.clientY - r.bottom};
+  el.classList.add('drag');
+});
+addEventListener('pointermove', e => {
+  if (!decoDrag || e.pointerId !== decoDrag.id) return;
+  const {el, ox, oy} = decoDrag, cx = e.clientX - ox, by = e.clientY - oy;
+  // the plank whose top is nearest to where the object's feet are
+  const planks = [...$('#shelf').querySelectorAll('.plank')];
+  let row = 0, best = Infinity;
+  planks.forEach((p, i) => { const t = p.getBoundingClientRect().top; if (Math.abs(t - by) < best) { best = Math.abs(t - by); row = i; } });
+  const pr = planks[row].getBoundingClientRect();
+  decoDrag.row = row; decoDrag.x = clamp((cx - pr.left) / pr.width * 100, 4, 96);
+  const home = el.parentElement.getBoundingClientRect();
+  el.style.left = (cx - home.left) + 'px';
+  el.style.bottom = (home.top - by + home.height - 4) + 'px';
+});
+const decoUp = e => {
+  if (!decoDrag || e.pointerId !== decoDrag.id) return;
+  const {d, row, x} = decoDrag; decoDrag = null;
+  if (row != null) { d.row = row; d.x = Math.round(x * 10) / 10; persist(); }
+  renderShelf();
+};
+addEventListener('pointerup', decoUp);
+addEventListener('pointercancel', decoUp);
 $('#shelf').addEventListener('click', e => {
   const t = e.target.closest('.binder-tile'); if (!t) return;
   if (t.id === 'newBinder') return openBinderEditor(null);
@@ -1968,7 +2110,7 @@ function apply(){
 /* ---------- real 3D card (card3d.js, Three.js) ----------
    Takes over from the CSS card once its first frame is ready; when anything fails the CSS card just stays. */
 let card3d = null, fails3d = 0;
-const load3D = () => import('./card3d.js?v=5');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
+const load3D = () => import('./card3d.js?v=6');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
 const warm3D = () => { if (!DB.lowPower && fails3d < 3 && location.protocol.startsWith('http')) load3D().then(m => m.warm()).catch(() => {}); };
 async function start3D(delay = 0){
   const card = vCard, c = curCard;
@@ -1976,7 +2118,7 @@ async function start3D(delay = 0){
   const here = () => vCard === card && !vScene.querySelector('.mystery');
   try {
     const [mod] = await Promise.all([load3D().then(m => (m.preload(), m)), wait(delay)]); if (!here()) return;
-    const kit = {CV, BGS, FLAKE, WX, SEASON_EMOJI, grad, sticker, loadImg, svgURL, artSrc, fxOff, fxOn, LOGO_SVG, MOON_SVG, HEART_SVG, TEX:() => (drawTextures(), TEX)};
+    const kit = {CV, BGS, FLAKE, WX, SEASON_EMOJI, grad, sticker, loadImg, svgURL, artSrc, fxOff, fxOn, LOGO_SVG, MOON_SVG, HEART_SVG, paintArtPat, TEX:() => (drawTextures(), TEX)};
     const ctl = await mod.mount({scene:vScene, card:c, html:cardHTML(c), kit, current:here, pose:() => ({rx:rx + ty, ry:ry + tx}),
       onReady(){ if (gyroOn) setGyro(false); vScene.classList.add('in3d'); freeFlakes(); },
       onPose(x, y){ card.style.transform = `rotateX(${x}deg) rotateY(${y}deg)`; },
@@ -2111,6 +2253,69 @@ function pet(){
   unlockSecret('sPet', '💗 Mırrr… Kediyi sevdin, çok mutlu oldu!');
 }
 $('#vFlip').onclick = flip;
+
+/* ---------- card close-up: a big flat copy of the card, pinch / double tap to zoom, drag to look around ---------- */
+const zm = {s:1, x:0, y:0, fit:1, ptrs:new Map(), tapAt:0};
+const ZW = 900, ZH = ZW * 7 / 5;
+function zmApply(){
+  const vw = innerWidth, vh = innerHeight, w = ZW * zm.s, h = ZH * zm.s;
+  zm.x = w <= vw ? (vw - w) / 2 : clamp(zm.x, vw - w, 0);
+  zm.y = h <= vh - 70 ? (vh - 70 - h) / 2 : clamp(zm.y, vh - 70 - h, 0);
+  $('#zmCard').style.transform = `translate(${zm.x}px,${zm.y}px) scale(${zm.s})`;
+}
+function zmScale(s, cx, cy){   // zoom around the point (cx, cy) on screen
+  s = clamp(s, zm.fit, zm.fit * 5);
+  zm.x = cx - (cx - zm.x) * s / zm.s; zm.y = cy - (cy - zm.y) * s / zm.s; zm.s = s;
+  zmApply();
+}
+function zmLight(cx, cy){   // the shine follows the finger
+  const c = $('#zmCard .card'); if (!c) return;
+  c.style.setProperty('--mx', clamp((cx - zm.x) / (ZW * zm.s) * 100, 0, 100) + '%');
+  c.style.setProperty('--my', clamp((cy - zm.y) / (ZH * zm.s) * 100, 0, 100) + '%');
+}
+function openZoom(){
+  if (!curCard) return;
+  const back = Math.round((((ry % 360) + 360) % 360) / 180) % 2 === 1;
+  $('#zmCard').innerHTML = cardHTML(curCard);
+  $('#zmCard .card').style.setProperty('--ry', back ? '180deg' : '0deg');
+  zm.fit = Math.min(innerWidth * .92 / ZW, (innerHeight - 90) * .94 / ZH);
+  zm.s = zm.fit; zm.ptrs.clear(); zmApply();
+  show('#zoomView'); document.body.classList.add('zooming');
+}
+$('#vZoom').onclick = openZoom;
+$('#zmClose').onclick = () => { hide('#zoomView'); document.body.classList.remove('zooming'); $('#zmCard').innerHTML = ''; };
+const zmStage = $('#zmStage');
+zmStage.addEventListener('pointerdown', e => {
+  try { zmStage.setPointerCapture(e.pointerId); } catch {}
+  zm.ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  zm.moved = false;
+  if (zm.ptrs.size === 2) { const [a, b] = [...zm.ptrs.values()]; zm.pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), s:zm.s}; }
+});
+zmStage.addEventListener('pointermove', e => {
+  const p = zm.ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if (Math.abs(dx) + Math.abs(dy) > 1) zm.moved = true;
+  if (zm.ptrs.size >= 2 && zm.pinch) {
+    const [a, b] = [...zm.ptrs.values()];
+    const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+    zm.x += dx / 2; zm.y += dy / 2;   // the two fingers' middle moves the card too
+    zmScale(zm.pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / zm.pinch.d, cx, cy);
+  } else { zm.x += dx; zm.y += dy; zmApply(); }
+  zmLight(e.clientX, e.clientY);
+});
+const zmUp = e => {
+  if (!zm.ptrs.delete(e.pointerId)) return;
+  if (zm.ptrs.size < 2) zm.pinch = null;
+  if (e.type === 'pointerup' && !zm.moved && !zm.ptrs.size) {   // double tap: in close, or back out
+    if (Date.now() - zm.tapAt < 400) { zm.tapAt = 0; zmScale(zm.s > zm.fit * 1.3 ? zm.fit : zm.fit * 2.6, e.clientX, e.clientY); }
+    else zm.tapAt = Date.now();
+  }
+};
+zmStage.addEventListener('pointerup', zmUp);
+zmStage.addEventListener('pointercancel', zmUp);
+zmStage.addEventListener('wheel', e => { e.preventDefault(); zmScale(zm.s * Math.exp(-e.deltaY / 300), e.clientX, e.clientY); }, {passive:false});
+addEventListener('resize', () => { if (isOpen('#zoomView')) { zm.fit = Math.min(innerWidth * .92 / ZW, (innerHeight - 90) * .94 / ZH); zmScale(zm.s, innerWidth / 2, innerHeight / 2); } });
 const isUI = t => t.closest('button,input,textarea,.mystery');
 vScene.addEventListener('pointerdown', e => {
   if (isUI(e.target) || !vCard) return;
@@ -3213,7 +3418,7 @@ const CV = {
   uncommon: {frame:['#dcf4e0','#c6e8cd','#a9d8b4'], win:'#f2fbf3', art:['#e7f5ea'], plate:['#ffffff'], name:['#3d7a4f'], meta:'#6a9a77', brand:'#3f7a52', badge:['#6fbf86'], holo:0},
   rare:     {frame:['#6db7ff','#2f6fe0'], win:'#e6f3ff', art:['#a8d6ff','#e8f4ff'], plate:['#ffffff'], name:['#1f5fd0','#3aa6f4'], meta:'#3f78c8', brand:'#ffffff', badge:['#1f5fd0','#4fa8ff'], holo:0, clouds:true},
   epic:     {frame:['#d3b0ff','#a56bf5','#7d3fe0'], win:'#f4ebff', art:['#6a3fd6','#a77cff'], plate:['#ffffff'], name:['#5a1fc4','#9a4bf5','#5a1fc4'], meta:'#7a45c8', brand:'#5a22b0', badge:['#6a22e0','#b06bff'], holo:.55, blend:'hard-light', flat:['#cdb0f7','#a985ea','#8860d6'], flatName:'#6a22e0', art2:.3, artBlend:'screen'},
-  mythic:   {frame:['#5e0013','#b80f2e','#ff5f78','#ffe3e7','#e8304e','#8a0a22','#3d000c','#a80d2a','#ff7389','#ffffff','#e02a49','#7a0319','#3d000c','#c21633','#ffb3be','#c21633','#5e0013'], win:'#ffdfe3', art:['#3a0510','#22030a'], core:['#a5152f','#5c0a1b'], plate:['#1c0006','#5a0a18'], name:['#ffffff','#ffb9c6'], meta:'#ffd3d8', brand:'#fff3e0', badge:['#8a0018','#ff2d4a','#ffb36b'], holo:0, metal:'#ffffff', edge:['#f1e6f2','#f3d3e6','#dccdf2','#ffffff','#d3e6f4','#e2f2ea','#f1e6f2'], flat:['#c42c4b','#96152f','#660a1f'], flatName:'#ffdfe3', moon:true, glow:'rgba(255,40,70,.9)'},
+  mythic:   {frame:['#5e0013','#b80f2e','#ff5f78','#ffe3e7','#e8304e','#8a0a22','#3d000c','#a80d2a','#ff7389','#ffffff','#e02a49','#7a0319','#3d000c','#c21633','#ffb3be','#c21633','#5e0013'], win:'#ffdfe3', art:['#3a0510','#22030a'], core:['#a5152f','#5c0a1b'], plate:['#1c0006','#5a0a18'], name:['#ffffff','#ffb9c6'], meta:'#ffd3d8', brand:'#fff3e0', badge:['#8a0018','#ff2d4a','#ffb36b'], holo:0, metal:'#ffffff', edge:['#f1e6f2','#f3d3e6','#dccdf2','#ffffff','#d3e6f4','#e2f2ea','#f1e6f2'], flat:['#c42c4b','#96152f','#660a1f'], flatName:'#ffdfe3', glow:'rgba(255,40,70,.9)'},
   legendary:{frame:['#8a5200','#f2b632','#fffbe0','#ffd95e','#b87408','#6e3f00','#e8a820','#fff3b0','#f5c23c','#8f5600','#f0b52e','#fff8d0','#dc9a18','#6e3f00','#ffcf4a','#fffdf0','#d99a1a','#8a5200'], win:'#fff3c4', art:['#e2b04a','#b9801f'], plate:['#2e1a00','#5e3a00'], name:['#fff4cf','#f5c14e'], meta:'#ffeab0', brand:'#4a2f00', badge:['#8a5d00','#ffe48a','#fffbe0','#8a5d00'], holo:0, metal:'#fff6c8', edge:['#b9801f','#dba632','#f3cf6a','#fffbe6','#f6d677','#dfaa35','#b9801f'], brush:true, flat:['#f6d987','#dfb04a','#bd8828'], flatName:'#ffdf8a', core:['#fff3cb','#f3cf74'], glow:'rgba(255,200,60,.9)', badgeInk:'#4a2f00'}
 };
 function grad(x, x0, y0, x1, y1, stops){
@@ -3286,6 +3491,7 @@ async function cardPNG(c){
     g.addColorStop(0, T.core[0]); g.addColorStop(.55, T.core[1]); g.addColorStop(1, T.core[1] + '00');
     x.fillStyle = g; x.fillRect(wx, wy, ww, wh);
   }
+  if (!B) await paintArtPat(x, {x:wx, y:wy, w:ww, h:wh}, c.rarity, W / 100);
   if (T.art2) tex(TEX.nacre, T.art2, T.artBlend, wx - ww*.4, wy - wh*.4, ww*1.8, wh*1.8);
   if (fl && !T.matteArt) tex(fl, .9, 'screen', wx, wy, ww, wh);
   if (B?.dots) { x.fillStyle = B.dots; for (let yy = wy + 30; yy < wy + wh; yy += 60) for (let xx = wx + 30; xx < wx + ww; xx += 60) { x.beginPath(); x.arc(xx, yy, 10, 0, 7); x.fill(); } }
@@ -3494,7 +3700,7 @@ async function upsertCards(list, now){
 }
 // everything that is not a card or binder (badges, tokens, quests…) rides along on the profile
 const EXTRA = ['added','tokens','claimed','badges','unlocked','upgrades','rarities','streak','players','secrets','pets',
-  'questsDone','huntsWon','tradesDone','quests','theme','themePat','nightAuto','fog','sound','giftOpened','recovery','paws','lowPower'];
+  'questsDone','huntsWon','tradesDone','quests','theme','themePat','nightAuto','fog','sound','giftOpened','recovery','paws','lowPower','decor'];
 const extraOf = () => Object.fromEntries(EXTRA.filter(k => DB[k] !== undefined).map(k => [k, DB[k]]));
 async function pushLocal(){
   const S = DB.sync, now = new Date().toISOString();
@@ -4125,6 +4331,8 @@ const SHOP = [
     own:() => DB.unlocked.charms.includes(e), buy:() => DB.unlocked.charms.push(e)}))},
   {g:'📚 Binder renkleri', items:[['gold', '🥇', 'Altın', 150], ['galaxy', '🌌', 'Galaksi', 150], ['bubble', '🫧', 'Köpük', 200]].map(([k, e, t, p]) =>
     ({id:'k' + k, e, t:`${t} binder`, d:'Binder ayarlarından seç', p, sw:COLORS[k].sw, own:() => DB.unlocked.colors.includes(k), buy:() => DB.unlocked.colors.push(k)}))},
+  {g:'🪴 Raf süsleri', items:Object.entries(DECOR).filter(([, d]) => d.lock === 'shop').map(([k, d]) =>
+    ({id:'d' + k, e:d.e, t:d.t, d:'Kütüphane rafına koy', p:d.p, own:() => DB.unlocked.decor.includes(k), buy:() => DB.unlocked.decor.push(k)}))},
   {g:'🎨 Kart arka planları', items:Object.entries(BGS).filter(([, b]) => b.lock === 'shop').map(([k, b]) =>
     ({id:'b' + k, e:'', t:b.name, d:'Kedi eklerken seç', p:80, sw:`linear-gradient(${b.stops.join(',')})`, own:() => DB.unlocked.bgs.includes(k), buy:() => DB.unlocked.bgs.push(k)}))}
 ];
@@ -4155,6 +4363,7 @@ $('#shopBody').addEventListener('click', e => {
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (fusing) return;
+  if (isOpen('#zoomView')) return $('#zmClose').click();
   if (isOpen('#pickView')) return hide('#pickView');
   for (const id of ['#shopView', '#accountView', '#huntEditor', '#themeView', '#questView', '#menuView']) if (isOpen(id)) return hide(id);
   for (const id of ['#editor','#bEditor']) if (isOpen(id)) return hide(id);
