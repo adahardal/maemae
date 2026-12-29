@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>maemae</title>
 <meta name="theme-color" content="#fff7fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,6 +21,7 @@
   --heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M.5,.96 C.22,.76 0,.58 0,.32 C0,.13 .15,0 .3,0 C.4,0 .47,.06 .5,.13 C.53,.06 .6,0 .7,0 C.85,0 1,.13 1,.32 C1,.58 .78,.76 .5,.96 Z'/%3E%3C/svg%3E"); }
 *{box-sizing:border-box}
 html,body{margin:0}
+html{touch-action:manipulation}   /* iPhone: a quick double tap must not zoom the page */
 body{
   font-family:Quicksand,system-ui,sans-serif;color:var(--ink);
   background:
@@ -822,6 +823,17 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 .shop-item.own{background:#e9f8ef}
 .si-own{font-family:Grandstander;font-weight:800;font-size:13px;color:#1f7a52;padding:6px 0}
 #shopView{z-index:12}
+/* ---------- binder page turn ---------- */
+.page{touch-action:pan-y}
+.page::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(40,20,50,.28),transparent 70%);opacity:calc(var(--k,0) * .9)}
+.turn .page::after{display:none}
+.turn{position:absolute;z-index:4;transform-origin:left center;transform-style:preserve-3d;pointer-events:none}
+.turn>.turn-front,.turn>.turn-back{position:absolute;inset:0;margin:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.turn>.turn-front{box-shadow:0 18px 40px -14px rgba(60,20,70,.55)}
+.turn>.turn-back{transform:rotateY(180deg);border-radius:16px 10px 10px 16px;
+  background:linear-gradient(270deg,rgba(0,0,0,.08),transparent 30%),linear-gradient(160deg,#fffdfb,#f7eef3);box-shadow:0 18px 40px -14px rgba(60,20,70,.45)}
+.turn>.turn-shade{position:absolute;inset:0;border-radius:10px 16px 16px 10px;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:linear-gradient(90deg,transparent 30%,rgba(255,255,255,.35) 60%,rgba(40,20,50,.25));opacity:var(--k,0)}
 </style>
 </head>
 <body>
@@ -1804,26 +1816,77 @@ function renderPage(){
   $('#prevPage').disabled = page === 0;
   $('#nextPage').disabled = page >= pageCount() - 1;
 }
-async function turn(dir){
-  const np = page + dir;
-  if (np < 0 || np >= pageCount()) return;
-  const el = $('#page');
-  await el.animate([{transform:'rotateY(0)'}, {transform:`rotateY(${dir > 0 ? -90 : 90}deg)`}], {duration:180, easing:'ease-in'}).finished;
-  page = np; renderPage();
-  await el.animate([{transform:`rotateY(${dir > 0 ? 90 : -90}deg)`}, {transform:'rotateY(0)'}], {duration:220, easing:'ease-out'}).finished;
+/* page turn like a book: a copy of the page is lifted at the rings and swings over the spine with the finger.
+   Forward: the copy shows the old page and the real page underneath already shows the next one.
+   Back: the copy shows the previous page and comes down over the current one. */
+let pt = null;   // the turn in progress
+function sheetOf(pi){
+  const keep = page; page = pi; renderPage();
+  const el = $('#page').cloneNode(true);
+  el.removeAttribute('id'); el.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  page = keep; renderPage();
+  return el;
 }
+function startTurn(dir){
+  if (pt) return null;
+  const np = page + dir, pg = $('#page');
+  if (np < 0 || np >= pageCount()) return null;
+  const front = sheetOf(dir > 0 ? page : np);
+  const t = document.createElement('div'); t.className = 'turn';
+  Object.assign(t.style, {left:pg.offsetLeft + 'px', top:pg.offsetTop + 'px', width:pg.offsetWidth + 'px', height:pg.offsetHeight + 'px'});
+  front.classList.add('turn-front');
+  t.append(front, Object.assign(document.createElement('div'), {className:'turn-back'}), Object.assign(document.createElement('div'), {className:'turn-shade'}));
+  if (dir > 0) { page = np; renderPage(); }   // the next page is already waiting underneath
+  pg.insertAdjacentElement('afterend', t);
+  pt = {dir, t, a:dir > 0 ? 0 : -180, w:pg.offsetWidth};
+  setTurn(pt.a);
+  return pt;
+}
+function setTurn(a){
+  pt.a = a;
+  pt.t.style.transform = `rotateY(${a}deg)`;
+  const k = Math.sin(-a * Math.PI / 180);   // 0 flat … 1 standing up at the spine
+  pt.t.style.setProperty('--k', k.toFixed(3));
+  $('#page').style.setProperty('--k', k.toFixed(3));
+}
+async function endTurn(done){
+  const T = pt; if (!T) return;
+  const to = (T.dir > 0) === done ? -180 : 0;
+  const ms = 260 + Math.abs(to - T.a) * 1.4;
+  await T.t.animate([{transform:`rotateY(${T.a}deg)`}, {transform:`rotateY(${to}deg)`}], {duration:ms, easing:'cubic-bezier(.3,.7,.3,1)'}).finished;
+  if (T.dir > 0 && !done) { page--; renderPage(); }   // let go too early: the old page comes back
+  if (T.dir < 0 && done) { page--; renderPage(); }
+  T.t.remove(); $('#page').style.removeProperty('--k'); pt = null;
+}
+async function turn(dir){ if (startTurn(dir)) { await wait(16); endTurn(true); } }
 $('#prevPage').onclick = () => turn(-1);
 $('#nextPage').onclick = () => turn(1);
 $('#bvClose').onclick = closeBinder;
 $('#bvEdit').onclick = () => openBinderEditor(curBinder);
 $('#addCard').onclick = () => openEditor(null);
-let swipeX = null, swiped = false;
-$('#page').addEventListener('pointerdown', e => { swipeX = e.clientX; swiped = false; });
-$('#page').addEventListener('pointerup', e => {
-  if (swipeX == null) return;
-  const dx = e.clientX - swipeX; swipeX = null;
-  if (Math.abs(dx) > 50) { swiped = true; turn(dx < 0 ? 1 : -1); }
+let swipe = null, swiped = false;
+$('#page').addEventListener('pointerdown', e => { if (!pt) swipe = {x:e.clientX, y:e.clientY, t:Date.now(), id:e.pointerId}; swiped = false; });
+addEventListener('pointermove', e => {
+  if (!swipe || e.pointerId !== swipe.id) return;
+  const dx = e.clientX - swipe.x;
+  if (!swipe.on) {
+    if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - swipe.y)) return;   // a tap or a vertical scroll
+    if (!startTurn(dx < 0 ? 1 : -1)) { swipe.edge = true; }
+    swipe.on = true; swiped = true;
+  }
+  if (swipe.edge) { $('#page').style.transform = `translateX(${Math.max(-24, Math.min(24, dx / 6))}px)`; return; }   // first or last page: a small bounce
+  const f = Math.max(0, Math.min(1, Math.abs(dx) / (pt.w * .9)));
+  setTurn(pt.dir > 0 ? -180 * f : -180 + 180 * f);
 });
+addEventListener('pointerup', e => {
+  if (!swipe || e.pointerId !== swipe.id) return;
+  const S = swipe; swipe = null;
+  if (S.edge) { $('#page').animate([{transform:$('#page').style.transform}, {transform:'none'}], {duration:220, easing:'ease-out'}); $('#page').style.transform = ''; return; }
+  if (!S.on || !pt) return;
+  const dx = e.clientX - S.x, fast = Math.abs(dx) / Math.max(1, Date.now() - S.t) > .5;
+  endTurn(Math.abs(dx) > pt.w * .35 || (fast && Math.abs(dx) > 30));
+});
+addEventListener('pointercancel', () => { if (swipe?.on && pt) endTurn(false); swipe = null; });
 $('#grid').addEventListener('click', e => {
   if (swiped) return;
   const p = e.target.closest('.pocket'); if (!p) return;
