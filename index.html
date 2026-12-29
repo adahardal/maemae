@@ -2827,9 +2827,35 @@ const DOT_FS = `
 precision highp float; varying vec4 vC;
 void main(){ vec2 p = gl_PointCoord - .5; if (abs(p.x) + abs(p.y) > .5) discard; gl_FragColor = vC; }`;
 
+// a pack a friend sent looks like a wrapped present: sunny colours, ribbon, scattered cute things
+let surpriseFrom = '', surpriseNote = '';
+const isGiftPack = () => revealQueue.length > 0;
+function giftWrap(x, w, h){
+  x.fillStyle = grad(x, 0, 0, w, h, ['#ff9e8f', '#ffcf6b', '#ffa6d8']); x.fillRect(0, 0, w, h);
+  x.globalAlpha = .3; x.globalCompositeOperation = 'soft-light'; x.drawImage(TEX.nacre, 0, 0, w, h);
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  x.save(); x.rotate(-Math.PI / 4); x.fillStyle = 'rgba(255,255,255,.18)';   // wrapping-paper stripes
+  for (let k = -h * 2; k < h * 2; k += 64) x.fillRect(k, -h * 2, 26, h * 4);
+  x.restore();
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = .75;
+  const cute = ['🐾', '💗', '⭐️', '🐟', '🌸', '✨', '🍓', '🧶'];
+  for (let i = 0; i < 26; i++) {
+    const px = 30 + rnd() * (w - 60), py = 200 + rnd() * (h - 260);
+    x.save(); x.translate(px, py); x.rotate((rnd() - .5) * .9); x.font = `${30 + rnd() * 16}px serif`; x.fillText(cute[i % cute.length], 0, 0); x.restore();
+  }
+  x.globalAlpha = 1;
+  const rib = (rx, ry, rw, rh) => { x.fillStyle = '#ff4f8b'; x.fillRect(rx, ry, rw, rh); x.fillStyle = 'rgba(255,255,255,.35)';
+    if (rw < rh) { x.fillRect(rx + 8, ry, 6, rh); x.fillRect(rx + rw - 14, ry, 6, rh); } else { x.fillRect(rx, ry + 8, rw, 6); x.fillRect(rx, ry + rh - 14, rw, 6); } };
+  rib(w / 2 - 36, 150, 72, h - 150); rib(0, h - 150, w, 72);
+}
 function packArt(){   // left half: front of the bag, right half: back
   const w = 640, h = 896, cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h;
   const x = cv.getContext('2d');
+  if (isGiftPack()) {
+    for (let i = 0; i < 2; i++) { x.save(); x.translate(i * w, 0); x.beginPath(); x.rect(0, 0, w, h); x.clip(); giftWrap(x, w, h); x.restore(); }
+    return cv;
+  }
   for (let i = 0; i < 2; i++) {
     x.save(); x.translate(i * w, 0); x.beginPath(); x.rect(0, 0, w, h); x.clip();
     x.fillStyle = grad(x, 0, 0, w, h, ['#ff86bd', '#c17bf0', '#6fa8ff']); x.fillRect(0, 0, w, h);
@@ -2841,8 +2867,33 @@ function packArt(){   // left half: front of the bag, right half: back
   }
   return cv;
 }
+async function giftInk(x, w){
+  await Promise.all(['900 92px Grandstander', '800 30px Grandstander', '700 46px Caveat'].map(f => document.fonts.load(f))).catch(() => {});
+  const logo = await loadImg(svgURL(LOGO_SVG));
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  // front: a white gift tag with the cat, "Sürpriz!" and who sent it, and a bow on the ribbon
+  x.shadowColor = 'rgba(150,40,80,.35)'; x.shadowOffsetY = 8; x.shadowBlur = 16;
+  x.fillStyle = 'rgba(255,255,255,.94)'; x.beginPath(); x.roundRect(w/2 - 205, 300, 410, 470, 46); x.fill();
+  x.shadowColor = 'transparent';
+  x.font = '150px serif'; x.textBaseline = 'middle'; x.fillText('🎀', w/2, 250); x.textBaseline = 'alphabetic';
+  x.drawImage(logo, w/2 - 88, 330, 176, 158);
+  x.fillStyle = '#ff4f8b'; x.font = '900 92px Grandstander'; x.fillText('Sürpriz!', w/2, 590);
+  x.fillStyle = '#ffe2ef'; x.beginPath(); x.roundRect(w/2 - 125, 618, 250, 56, 28); x.fill();
+  x.fillStyle = '#c2366f'; x.font = '800 30px Grandstander'; x.fillText(`🎁 ${1 + revealQueue.length} kedi kartı`, w/2, 656);
+  x.fillStyle = '#9a5b78'; x.font = '800 28px Grandstander'; x.fillText(`💌 Gönderen: ${surpriseFrom || 'arkadaşın'}`.slice(0, 26), w/2, 728);
+  // back: a little card with the note
+  const bx = w * 1.5;
+  x.shadowColor = 'rgba(150,40,80,.3)'; x.shadowOffsetY = 6; x.shadowBlur = 14;
+  x.fillStyle = '#fffdf6'; x.beginPath(); x.roundRect(bx - 215, 300, 430, 360, 30); x.fill(); x.shadowColor = 'transparent';
+  x.fillStyle = '#8a2453'; x.font = '700 46px Caveat';
+  const words = (surpriseNote || 'Sevgiyle 💕').split(/\s+/), lines = [''];
+  for (const wd of words) { const t = (lines.at(-1) + ' ' + wd).trim(); if (x.measureText(t).width > 360 && lines.at(-1)) lines.push(wd); else lines[lines.length - 1] = t; }
+  lines.slice(0, 5).forEach((l, i) => x.fillText(l, bx, 380 + i * 56));
+  x.font = '120px serif'; x.textBaseline = 'middle'; x.fillText('🐱', bx, 750); x.textBaseline = 'alphabetic';
+}
 async function packInk(cv){   // logo and words, once the font and the svg are ready
   const x = cv.getContext('2d'), w = 640;
+  if (isGiftPack()) return giftInk(x, w);
   await document.fonts.load('900 118px Grandstander').catch(() => {});
   const logo = await loadImg(svgURL(LOGO_SVG));
   x.shadowColor = 'rgba(90,30,120,.5)'; x.shadowOffsetY = 9; x.shadowBlur = 10;
@@ -3788,6 +3839,8 @@ async function openSurprise(id){
   const {data, error} = await sb.rpc('open_pack', {pack_id:id});
   if (error) return notify('😿 ' + esc(error.message));
   if (data === 'failed') { notify('⚠️ Paketteki kartlardan biri artık yok 😿'); return refreshCloud(); }
+  const pk = packs.find(x => x.id === id);
+  surpriseFrom = pk ? friendName(pk.from_user) : ''; surpriseNote = pk?.note || '';
   surprisePending = true; hide('#tradeView');
   await refreshCloud();
 }
