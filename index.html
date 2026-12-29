@@ -332,7 +332,6 @@ body.viewing :is(.charm,.mini *){animation-play-state:paused}   /* hidden behind
   --frame:radial-gradient(38% 22% at var(--mx) var(--my),rgba(255,255,255,.8),rgba(255,190,200,.22) 55%,transparent),
     conic-gradient(from 32deg at var(--mx) var(--my),#5e0013 0%,#b80f2e 7%,#ff5f78 11%,#ffe3e7 13%,#e8304e 16%,#8a0a22 26%,#3d000c 34%,#a80d2a 43%,#ff7389 48%,#fff 50%,#e02a49 53%,#7a0319 63%,#3d000c 72%,#c21633 81%,#ffb3be 86%,#c21633 90%,#5e0013 100%);
   --halo:conic-gradient(#ff2d4a,#ff8093,#ff4f8a,#c4002a,#ff2d4a);--ab:screen;--flakes:var(--flakes-mythic);
-  --foil:repeating-linear-gradient(58deg,rgba(255,190,198,.5) 0 .16cqw,transparent .26cqw 4.4cqw),repeating-linear-gradient(-58deg,rgba(255,190,198,.5) 0 .16cqw,transparent .26cqw 4.4cqw);
   --win-border:#ffdfe3;--plate:linear-gradient(#1c0006,#5a0a18);--meta:#ffd3d8;--brand-ink:#fff3e0;
   --art:radial-gradient(75% 60% at 50% 42%,#a5152f,#5c0a1b 55%,transparent),linear-gradient(#3a0510,#22030a);
   --badge:linear-gradient(90deg,#8a0018,#ff2d4a,#ffb36b,#ff2d4a,#8a0018);--star:#e0203f;--orn:#fff;
@@ -350,7 +349,7 @@ body.viewing :is(.charm,.mini *){animation-play-state:paused}   /* hidden behind
   --hf:0;--ha:.6;--gl:.9;--glare:.45;
 }
 /* fine foil lines pressed into the window: a real card only shows them where the light falls */
-.card[data-r=mythic] .art-holo,.card[data-r=legendary] .art-holo{background:var(--foil);
+.card[data-r=legendary] .art-holo{background:var(--foil);
   -webkit-mask-image:radial-gradient(48% 40% at var(--mx) var(--my),#000,rgba(0,0,0,.3) 50%,transparent);
           mask-image:radial-gradient(48% 40% at var(--mx) var(--my),#000,rgba(0,0,0,.3) 50%,transparent)}
 .card[data-gift] .bigheart{display:block}
@@ -823,14 +822,6 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 .shop-item.own{background:#e9f8ef}
 .si-own{font-family:Grandstander;font-weight:800;font-size:13px;color:#1f7a52;padding:6px 0}
 #shopView{z-index:12}
-/* ---------- card close-up ---------- */
-#zoomView{z-index:25;padding:0;overflow:hidden;background:rgba(40,22,52,.86)}
-.zm-stage{position:absolute;inset:0;touch-action:none;overflow:hidden;cursor:grab}
-.zm-card{position:absolute;left:0;top:0;width:900px;aspect-ratio:5/7;container-type:inline-size;transform-origin:0 0;will-change:transform}
-.zm-card .card{transition:none}
-body.zooming #viewer{visibility:hidden}   /* the 3D card would show through */
-.zm-foot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));color:#fff;font-weight:700;font-size:13px;pointer-events:none}
-.zm-foot .btn{pointer-events:auto}
 /* ---------- binder page turn ---------- */
 .page{touch-action:pan-y}
 /* the turning sheets are pictures that only move: their own layers, nothing inside animates or blends (iPhone would repaint all 9 cards every frame) */
@@ -1049,10 +1040,6 @@ body.zooming #viewer{visibility:hidden}   /* the 3D card would show through */
 </div>
 
 <!-- ===== CARD VIEWER ===== -->
-<div class="overlay" id="zoomView">
-  <div class="zm-stage" id="zmStage"><div class="zm-card" id="zmCard"></div></div>
-  <div class="zm-foot"><span>İki parmakla büyüt · çift dokun · sürükle</span><button class="btn" id="zmClose">Kapat</button></div>
-</div>
 <div class="overlay" id="viewer">
   <div class="v-scene-wrap">
     <div id="toast"></div>
@@ -1061,7 +1048,6 @@ body.zooming #viewer{visibility:hidden}   /* the 3D card would show through */
     <div class="row v-btns">
       <button class="btn soft" id="vFlip">🔄 Çevir</button>
       <button class="btn soft" id="vSeen">🐾 Yine gördük!</button>
-      <button class="btn soft" id="vZoom">🔍 Yakından bak</button>
       <button class="btn soft" id="vShare">📤 Paylaş</button>
       <button class="btn soft" id="vEdit">✏️ Düzenle</button>
       <button class="btn soft hidden" id="vTrade">🔄 Takas et</button>
@@ -2046,7 +2032,7 @@ function apply(){
 /* ---------- real 3D card (card3d.js, Three.js) ----------
    Takes over from the CSS card once its first frame is ready; when anything fails the CSS card just stays. */
 let card3d = null, fails3d = 0;
-const load3D = () => import('./card3d.js?v=6');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
+const load3D = () => import('./card3d.js?v=7');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
 const warm3D = () => { if (!DB.lowPower && fails3d < 3 && location.protocol.startsWith('http')) load3D().then(m => m.warm()).catch(() => {}); };
 async function start3D(delay = 0){
   const card = vCard, c = curCard;
@@ -2189,69 +2175,6 @@ function pet(){
   unlockSecret('sPet', '💗 Mırrr… Kediyi sevdin, çok mutlu oldu!');
 }
 $('#vFlip').onclick = flip;
-
-/* ---------- card close-up: a big flat copy of the card, pinch / double tap to zoom, drag to look around ---------- */
-const zm = {s:1, x:0, y:0, fit:1, ptrs:new Map(), tapAt:0};
-const ZW = 900, ZH = ZW * 7 / 5;
-function zmApply(){
-  const vw = innerWidth, vh = innerHeight, w = ZW * zm.s, h = ZH * zm.s;
-  zm.x = w <= vw ? (vw - w) / 2 : clamp(zm.x, vw - w, 0);
-  zm.y = h <= vh - 70 ? (vh - 70 - h) / 2 : clamp(zm.y, vh - 70 - h, 0);
-  $('#zmCard').style.transform = `translate(${zm.x}px,${zm.y}px) scale(${zm.s})`;
-}
-function zmScale(s, cx, cy){   // zoom around the point (cx, cy) on screen
-  s = clamp(s, zm.fit, zm.fit * 5);
-  zm.x = cx - (cx - zm.x) * s / zm.s; zm.y = cy - (cy - zm.y) * s / zm.s; zm.s = s;
-  zmApply();
-}
-function zmLight(cx, cy){   // the shine follows the finger
-  const c = $('#zmCard .card'); if (!c) return;
-  c.style.setProperty('--mx', clamp((cx - zm.x) / (ZW * zm.s) * 100, 0, 100) + '%');
-  c.style.setProperty('--my', clamp((cy - zm.y) / (ZH * zm.s) * 100, 0, 100) + '%');
-}
-function openZoom(){
-  if (!curCard) return;
-  const back = Math.round((((ry % 360) + 360) % 360) / 180) % 2 === 1;
-  $('#zmCard').innerHTML = cardHTML(curCard);
-  $('#zmCard .card').style.setProperty('--ry', back ? '180deg' : '0deg');
-  zm.fit = Math.min(innerWidth * .92 / ZW, (innerHeight - 90) * .94 / ZH);
-  zm.s = zm.fit; zm.ptrs.clear(); zmApply();
-  show('#zoomView'); document.body.classList.add('zooming');
-}
-$('#vZoom').onclick = openZoom;
-$('#zmClose').onclick = () => { hide('#zoomView'); document.body.classList.remove('zooming'); $('#zmCard').innerHTML = ''; };
-const zmStage = $('#zmStage');
-zmStage.addEventListener('pointerdown', e => {
-  try { zmStage.setPointerCapture(e.pointerId); } catch {}
-  zm.ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
-  zm.moved = false;
-  if (zm.ptrs.size === 2) { const [a, b] = [...zm.ptrs.values()]; zm.pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), s:zm.s}; }
-});
-zmStage.addEventListener('pointermove', e => {
-  const p = zm.ptrs.get(e.pointerId); if (!p) return;
-  const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  p.x = e.clientX; p.y = e.clientY;
-  if (Math.abs(dx) + Math.abs(dy) > 1) zm.moved = true;
-  if (zm.ptrs.size >= 2 && zm.pinch) {
-    const [a, b] = [...zm.ptrs.values()];
-    const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
-    zm.x += dx / 2; zm.y += dy / 2;   // the two fingers' middle moves the card too
-    zmScale(zm.pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / zm.pinch.d, cx, cy);
-  } else { zm.x += dx; zm.y += dy; zmApply(); }
-  zmLight(e.clientX, e.clientY);
-});
-const zmUp = e => {
-  if (!zm.ptrs.delete(e.pointerId)) return;
-  if (zm.ptrs.size < 2) zm.pinch = null;
-  if (e.type === 'pointerup' && !zm.moved && !zm.ptrs.size) {   // double tap: in close, or back out
-    if (Date.now() - zm.tapAt < 400) { zm.tapAt = 0; zmScale(zm.s > zm.fit * 1.3 ? zm.fit : zm.fit * 2.6, e.clientX, e.clientY); }
-    else zm.tapAt = Date.now();
-  }
-};
-zmStage.addEventListener('pointerup', zmUp);
-zmStage.addEventListener('pointercancel', zmUp);
-zmStage.addEventListener('wheel', e => { e.preventDefault(); zmScale(zm.s * Math.exp(-e.deltaY / 300), e.clientX, e.clientY); }, {passive:false});
-addEventListener('resize', () => { if (isOpen('#zoomView')) { zm.fit = Math.min(innerWidth * .92 / ZW, (innerHeight - 90) * .94 / ZH); zmScale(zm.s, innerWidth / 2, innerHeight / 2); } });
 const isUI = t => t.closest('button,input,textarea,.mystery');
 vScene.addEventListener('pointerdown', e => {
   if (isUI(e.target) || !vCard) return;
@@ -4297,7 +4220,6 @@ $('#shopBody').addEventListener('click', e => {
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (fusing) return;
-  if (isOpen('#zoomView')) return $('#zmClose').click();
   if (isOpen('#pickView')) return hide('#pickView');
   for (const id of ['#shopView', '#accountView', '#huntEditor', '#themeView', '#questView', '#menuView']) if (isOpen(id)) return hide(id);
   for (const id of ['#editor','#bEditor']) if (isOpen(id)) return hide(id);

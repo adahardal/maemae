@@ -29,7 +29,7 @@ export function effectsOf(c, kit){
   const shiny = SHINY.includes(c.rarity), top = TOP.includes(c.rarity), on = k => shiny && !kit.fxOff(c, k), w = kit.WX[c.weather?.k] ? c.weather.k : '';
   const holo = {common:.1, uncommon:.12, rare:.16}[c.rarity] || 0, pow = k => POWER[k][c.rarity] || 0;
   const e = {
-    rays: top && on('art') ? 1 : 0, foil: top && on('art') ? 1 : 0,
+    rays: top && on('art') ? 1 : 0, foil: c.rarity === 'legendary' && on('art') ? 1 : 0,   // no crossed foil lines on Mythic (Ada)
     rainbowArt: on('art') ? pow('holoArt') : holo * .8, rainbowFrame: on('frame') ? pow('holoFrame') : holo,
     metal: pow('metal'), reflect: pow('reflect'), edge: on('edge') ? pow('edge') : 0, name: on('name') ? pow('name') : 0, paper: pow('paper') * (kit.fxOn(c, 'lam') ? POWER.paperLam : 1),
     pearl: c.rarity === 'legendary' && on('frame') ? 1 : 0, sweep: top && on('frame') ? 1 : 0, rim: top && on('glow') ? POWER.rim : 0, hue: c.shinyCat ? 1 : 0,
