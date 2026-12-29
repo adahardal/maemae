@@ -332,6 +332,7 @@ body.viewing :is(.charm,.mini *){animation-play-state:paused}   /* hidden behind
   --frame:radial-gradient(38% 22% at var(--mx) var(--my),rgba(255,255,255,.8),rgba(255,190,200,.22) 55%,transparent),
     conic-gradient(from 32deg at var(--mx) var(--my),#5e0013 0%,#b80f2e 7%,#ff5f78 11%,#ffe3e7 13%,#e8304e 16%,#8a0a22 26%,#3d000c 34%,#a80d2a 43%,#ff7389 48%,#fff 50%,#e02a49 53%,#7a0319 63%,#3d000c 72%,#c21633 81%,#ffb3be 86%,#c21633 90%,#5e0013 100%);
   --halo:conic-gradient(#ff2d4a,#ff8093,#ff4f8a,#c4002a,#ff2d4a);--ab:screen;--flakes:var(--flakes-mythic);
+  --foil:repeating-linear-gradient(58deg,rgba(255,190,198,.5) 0 .16cqw,transparent .26cqw 4.4cqw),repeating-linear-gradient(-58deg,rgba(255,190,198,.5) 0 .16cqw,transparent .26cqw 4.4cqw);
   --win-border:#ffdfe3;--plate:linear-gradient(#1c0006,#5a0a18);--meta:#ffd3d8;--brand-ink:#fff3e0;
   --art:radial-gradient(75% 60% at 50% 42%,#a5152f,#5c0a1b 55%,transparent),linear-gradient(#3a0510,#22030a);
   --badge:linear-gradient(90deg,#8a0018,#ff2d4a,#ffb36b,#ff2d4a,#8a0018);--star:#e0203f;--orn:#fff;
@@ -349,10 +350,10 @@ body.viewing :is(.charm,.mini *){animation-play-state:paused}   /* hidden behind
   --hf:0;--ha:.6;--gl:.9;--glare:.45;
 }
 /* fine foil lines pressed into the window: a real card only shows them where the light falls */
-.card[data-r=legendary] .art-holo{background:var(--foil);
+.card[data-r=mythic] .art-holo,.card[data-r=legendary] .art-holo{background:var(--foil);
   -webkit-mask-image:radial-gradient(48% 40% at var(--mx) var(--my),#000,rgba(0,0,0,.3) 50%,transparent);
           mask-image:radial-gradient(48% 40% at var(--mx) var(--my),#000,rgba(0,0,0,.3) 50%,transparent)}
-.card[data-gift] .bigheart{display:block}
+.card[data-r=mythic] .moon,.card[data-gift] .bigheart{display:block}
 .card[data-gift] .floaters,.card[data-magic] .floaters{display:block}
 .card[data-gift] .floaters span{color:#fff;text-shadow:0 0 1.5cqw #fff,0 0 3cqw #ff8fb8}
 .card[data-gift] .floaters span::before{content:"♥"}
@@ -1369,46 +1370,6 @@ const svgURL = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
 const catURL = k => svgURL(catSVG(k));
 const MOON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" class="moon" viewBox="0 0 100 100"><path d="M64 8 A44 44 0 1 0 94 70 A36 36 0 1 1 64 8 Z" fill="#ffe7a3" stroke="#3d2c3e" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 const HEART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="184" class="bigheart" viewBox="0 0 100 92"><path d="M50 88 C22 68 4 52 4 30 C4 14 16 4 30 4 C40 4 46 10 50 17 C54 10 60 4 70 4 C84 4 96 14 96 30 C96 52 78 68 50 88Z" fill="#fff" fill-opacity=".5" stroke="#fff" stroke-width="3"/></svg>`;
-/* ---------- card backgrounds by rarity ---------- */
-// what is behind the cat when the card has no picked background: a small tile repeated (tile = [w, h] in cqw) or one picture filling the window.
-// The CSS card, the 3D card and the shared image all draw it from here, so the three look the same.
-const SPARK = (x, y, r, fill, o = 1) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="${fill}" opacity="${o}"/>`;
-const prand = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };   // the same stars every time
-const ART_PAT = {
-  common: {tile:[9, 9], svg:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 20 20"><circle cx="5" cy="5" r="2.5" fill="#fff"/><circle cx="15" cy="15" r="2.5" fill="#fff"/><circle cx="15" cy="5" r=".8" fill="#fff" opacity=".7"/><circle cx="5" cy="15" r=".8" fill="#fff" opacity=".7"/></svg>`},
-  uncommon: {tile:[15, 15], svg:`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 30 30"><g fill="#fff" opacity=".9"><circle cx="6" cy="4.6" r="2.1"/><circle cx="6" cy="9.4" r="2.1"/><circle cx="3.6" cy="7" r="2.1"/><circle cx="8.4" cy="7" r="2.1"/></g><circle cx="6" cy="7" r=".9" fill="#a6dcb3"/><path d="M6.6 8.6q1.6 2.4 3.6 3" stroke="#fff" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="22" cy="22" r="1.6" fill="#fff" opacity=".8"/><circle cx="24" cy="7" r=".9" fill="#fff" opacity=".7"/><circle cx="9" cy="24" r=".9" fill="#fff" opacity=".7"/></svg>`},
-  rare: {tile:[18, 18], svg:`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 36 36">${SPARK(9, 9, 3.4, '#fff', .95)}${SPARK(27, 25, 2.2, '#fff', .85)}<circle cx="27" cy="9" r=".9" fill="#fff" opacity=".8"/><circle cx="10" cy="27" r="1.2" fill="#fff" opacity=".6"/></svg>`},
-  epic: {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 100 110"><defs>
-    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b136e"/><stop offset=".55" stop-color="#5a2bc4"/><stop offset="1" stop-color="#a06bf2"/></linearGradient>
-    <radialGradient id="n1" cx=".22" cy=".72" r=".5"><stop offset="0" stop-color="#ff7ad1" stop-opacity=".75"/><stop offset="1" stop-color="#ff7ad1" stop-opacity="0"/></radialGradient>
-    <radialGradient id="n2" cx=".85" cy=".35" r=".45"><stop offset="0" stop-color="#6fd6ff" stop-opacity=".55"/><stop offset="1" stop-color="#6fd6ff" stop-opacity="0"/></radialGradient>
-    <radialGradient id="pl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0f4"/><stop offset=".45" stop-color="#ff9fd8"/><stop offset="1" stop-color="#8f4fe8"/></radialGradient>
-    <radialGradient id="pm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e8fff6"/><stop offset="1" stop-color="#5fcfb0"/></radialGradient>
-    <linearGradient id="sh" x1="0" y1="0" x2="1" y2=".5"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
-    <rect width="100" height="110" fill="url(#b)"/><rect width="100" height="110" fill="url(#n1)"/><rect width="100" height="110" fill="url(#n2)"/>
-    ${Array.from({length:70}, (_, i) => `<circle cx="${(prand(i) * 100).toFixed(1)}" cy="${(prand(i + 99) * 110).toFixed(1)}" r="${(.18 + prand(i + 200) * .45).toFixed(2)}" fill="#fff" opacity="${(.45 + prand(i + 300) * .55).toFixed(2)}"/>`).join('')}
-    <g transform="rotate(-18 79 21)"><ellipse cx="79" cy="21" rx="19" ry="4.6" fill="none" stroke="#ffe3f7" stroke-width="1.5" opacity=".55"/></g>
-    <circle cx="79" cy="21" r="10.5" fill="url(#pl)"/><path d="M70 17q9 -3 18 1M69.5 22q9.5 -2.5 19 1.5" stroke="#fff" stroke-width=".9" fill="none" opacity=".35"/>
-    <g transform="rotate(-18 79 21)"><path d="M60 21A19 4.6 0 0 0 98 21" fill="none" stroke="#ffe3f7" stroke-width="1.6"/></g>
-    <circle cx="13" cy="93" r="4.5" fill="url(#pm)"/><circle cx="21" cy="86" r="1.4" fill="#ffe0f4" opacity=".9"/>
-    <path d="M8 10L34 22" stroke="url(#sh)" stroke-width="1.1" stroke-linecap="round"/>${SPARK(34, 22, 2.6, '#fff')}
-    ${SPARK(16, 40, 2.4, '#fff', .9)}${SPARK(88, 62, 2, '#ffe3f7', .9)}${SPARK(50, 9, 1.6, '#fff', .8)}${SPARK(92, 96, 2.4, '#fff', .8)}</svg>`},
-  legendary: {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 100 110"><defs>
-    <radialGradient id="r" gradientUnits="userSpaceOnUse" cx="50" cy="46" r="72"><stop offset="0" stop-color="#fffbe6" stop-opacity=".75"/><stop offset=".6" stop-color="#fff3c0" stop-opacity=".28"/><stop offset="1" stop-color="#fff3c0" stop-opacity=".06"/></radialGradient></defs>
-    ${Array.from({length:18}, (_, i) => { const a = i / 18 * Math.PI * 2, b = a + Math.PI / 18, R = 120, p = t => `${(50 + Math.cos(t) * R).toFixed(1)} ${(46 + Math.sin(t) * R).toFixed(1)}`; return `<path d="M50 46L${p(a)}L${p(b)}Z" fill="url(#r)"/>`; }).join('')}
-    ${[[12, 12, 3], [88, 16, 2.4], [8, 70, 2], [93, 80, 2.8], [30, 100, 1.8], [72, 102, 2.2], [24, 34, 1.4], [80, 44, 1.5]].map(([x, y, r]) => SPARK(x, y, r, '#fffbe6', .95)).join('')}</svg>`}
-};
-const artPatCSS = r => { const P = ART_PAT[r]; return `url('${svgURL(P.svg)}') ${P.tile ? `0 0/${P.tile[0]}cqw ${P.tile[1]}cqw` : 'center/cover no-repeat'}`; };
-document.head.insertAdjacentHTML('beforeend', `<style>${Object.keys(ART_PAT).map(r => `.card[data-r=${r}] .window{background:${artPatCSS(r)},var(--art)}.card[data-r=${r}] .window[style*="--art"]{background:var(--art)}`).join('')}</style>`);
-// the same picture on a canvas: r = the window box, q = 1cqw in pixels
-async function paintArtPat(x, r, rarity, q){
-  const P = ART_PAT[rarity]; if (!P) return;
-  const img = await loadImg(svgURL(P.svg));
-  x.save(); x.beginPath(); x.rect(r.x, r.y, r.w, r.h); x.clip();
-  if (P.tile) { const tw = P.tile[0] * q, th = P.tile[1] * q; for (let yy = r.y; yy < r.y + r.h; yy += th) for (let xx = r.x; xx < r.x + r.w; xx += tw) x.drawImage(img, xx, yy, tw, th); }
-  else { const k = Math.max(r.w / 100, r.h / 110); x.drawImage(img, r.x + (r.w - 100 * k) / 2, r.y + (r.h - 110 * k) / 2, 100 * k, 110 * k); }
-  x.restore();
-}
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="72" viewBox="0 0 40 36"><path d="M6 15 L6.5 3 L15 9.5 Q20 8 25 9.5 L33.5 3 L34 15 Q37 21 33 27.5 Q27.5 33.5 20 33.5 Q12.5 33.5 7 27.5 Q3 21 6 15 Z" fill="#fff" stroke="#3d2c3e" stroke-width="2.6" stroke-linejoin="round"/><path d="M9.5 8.5 L10 13 L13 10.5 Z M30.5 8.5 L30 13 L27 10.5 Z" fill="#ff9fb8"/><circle cx="14" cy="19.5" r="2.1" fill="#3d2c3e"/><circle cx="26" cy="19.5" r="2.1" fill="#3d2c3e"/><ellipse cx="10.5" cy="24" rx="2.4" ry="1.4" fill="#ff9fb8" opacity=".8"/><ellipse cx="29.5" cy="24" rx="2.4" ry="1.4" fill="#ff9fb8" opacity=".8"/><path d="M17 23.5 q1.5 2.2 3 0 q1.5 2.2 3 0" fill="none" stroke="#3d2c3e" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const FLOATERS = Array.from({length:9}, () =>
   `<span style="left:${(8+Math.random()*80).toFixed(1)}%;top:${(6+Math.random()*75).toFixed(1)}%;--s:${(3+Math.random()*4).toFixed(1)}cqw;--d:${(-Math.random()*2.6).toFixed(2)}s"></span>`).join('');
@@ -2032,7 +1993,7 @@ function apply(){
 /* ---------- real 3D card (card3d.js, Three.js) ----------
    Takes over from the CSS card once its first frame is ready; when anything fails the CSS card just stays. */
 let card3d = null, fails3d = 0;
-const load3D = () => import('./card3d.js?v=7');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
+const load3D = () => import('./card3d.js?v=8');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
 const warm3D = () => { if (!DB.lowPower && fails3d < 3 && location.protocol.startsWith('http')) load3D().then(m => m.warm()).catch(() => {}); };
 async function start3D(delay = 0){
   const card = vCard, c = curCard;
@@ -2040,7 +2001,7 @@ async function start3D(delay = 0){
   const here = () => vCard === card && !vScene.querySelector('.mystery');
   try {
     const [mod] = await Promise.all([load3D().then(m => (m.preload(), m)), wait(delay)]); if (!here()) return;
-    const kit = {CV, BGS, FLAKE, WX, SEASON_EMOJI, grad, sticker, loadImg, svgURL, artSrc, fxOff, fxOn, LOGO_SVG, MOON_SVG, HEART_SVG, paintArtPat, TEX:() => (drawTextures(), TEX)};
+    const kit = {CV, BGS, FLAKE, WX, SEASON_EMOJI, grad, sticker, loadImg, svgURL, artSrc, fxOff, fxOn, LOGO_SVG, MOON_SVG, HEART_SVG, TEX:() => (drawTextures(), TEX)};
     const ctl = await mod.mount({scene:vScene, card:c, html:cardHTML(c), kit, current:here, pose:() => ({rx:rx + ty, ry:ry + tx}),
       onReady(){ if (gyroOn) setGyro(false); vScene.classList.add('in3d'); freeFlakes(); },
       onPose(x, y){ card.style.transform = `rotateX(${x}deg) rotateY(${y}deg)`; },
@@ -3277,7 +3238,7 @@ const CV = {
   uncommon: {frame:['#dcf4e0','#c6e8cd','#a9d8b4'], win:'#f2fbf3', art:['#e7f5ea'], plate:['#ffffff'], name:['#3d7a4f'], meta:'#6a9a77', brand:'#3f7a52', badge:['#6fbf86'], holo:0},
   rare:     {frame:['#6db7ff','#2f6fe0'], win:'#e6f3ff', art:['#a8d6ff','#e8f4ff'], plate:['#ffffff'], name:['#1f5fd0','#3aa6f4'], meta:'#3f78c8', brand:'#ffffff', badge:['#1f5fd0','#4fa8ff'], holo:0, clouds:true},
   epic:     {frame:['#d3b0ff','#a56bf5','#7d3fe0'], win:'#f4ebff', art:['#6a3fd6','#a77cff'], plate:['#ffffff'], name:['#5a1fc4','#9a4bf5','#5a1fc4'], meta:'#7a45c8', brand:'#5a22b0', badge:['#6a22e0','#b06bff'], holo:.55, blend:'hard-light', flat:['#cdb0f7','#a985ea','#8860d6'], flatName:'#6a22e0', art2:.3, artBlend:'screen'},
-  mythic:   {frame:['#5e0013','#b80f2e','#ff5f78','#ffe3e7','#e8304e','#8a0a22','#3d000c','#a80d2a','#ff7389','#ffffff','#e02a49','#7a0319','#3d000c','#c21633','#ffb3be','#c21633','#5e0013'], win:'#ffdfe3', art:['#3a0510','#22030a'], core:['#a5152f','#5c0a1b'], plate:['#1c0006','#5a0a18'], name:['#ffffff','#ffb9c6'], meta:'#ffd3d8', brand:'#fff3e0', badge:['#8a0018','#ff2d4a','#ffb36b'], holo:0, metal:'#ffffff', edge:['#f1e6f2','#f3d3e6','#dccdf2','#ffffff','#d3e6f4','#e2f2ea','#f1e6f2'], flat:['#c42c4b','#96152f','#660a1f'], flatName:'#ffdfe3', glow:'rgba(255,40,70,.9)'},
+  mythic:   {frame:['#5e0013','#b80f2e','#ff5f78','#ffe3e7','#e8304e','#8a0a22','#3d000c','#a80d2a','#ff7389','#ffffff','#e02a49','#7a0319','#3d000c','#c21633','#ffb3be','#c21633','#5e0013'], win:'#ffdfe3', art:['#3a0510','#22030a'], core:['#a5152f','#5c0a1b'], plate:['#1c0006','#5a0a18'], name:['#ffffff','#ffb9c6'], meta:'#ffd3d8', brand:'#fff3e0', badge:['#8a0018','#ff2d4a','#ffb36b'], holo:0, metal:'#ffffff', edge:['#f1e6f2','#f3d3e6','#dccdf2','#ffffff','#d3e6f4','#e2f2ea','#f1e6f2'], flat:['#c42c4b','#96152f','#660a1f'], flatName:'#ffdfe3', moon:true, glow:'rgba(255,40,70,.9)'},
   legendary:{frame:['#8a5200','#f2b632','#fffbe0','#ffd95e','#b87408','#6e3f00','#e8a820','#fff3b0','#f5c23c','#8f5600','#f0b52e','#fff8d0','#dc9a18','#6e3f00','#ffcf4a','#fffdf0','#d99a1a','#8a5200'], win:'#fff3c4', art:['#e2b04a','#b9801f'], plate:['#2e1a00','#5e3a00'], name:['#fff4cf','#f5c14e'], meta:'#ffeab0', brand:'#4a2f00', badge:['#8a5d00','#ffe48a','#fffbe0','#8a5d00'], holo:0, metal:'#fff6c8', edge:['#b9801f','#dba632','#f3cf6a','#fffbe6','#f6d677','#dfaa35','#b9801f'], brush:true, flat:['#f6d987','#dfb04a','#bd8828'], flatName:'#ffdf8a', core:['#fff3cb','#f3cf74'], glow:'rgba(255,200,60,.9)', badgeInk:'#4a2f00'}
 };
 function grad(x, x0, y0, x1, y1, stops){
@@ -3350,7 +3311,6 @@ async function cardPNG(c){
     g.addColorStop(0, T.core[0]); g.addColorStop(.55, T.core[1]); g.addColorStop(1, T.core[1] + '00');
     x.fillStyle = g; x.fillRect(wx, wy, ww, wh);
   }
-  if (!B) await paintArtPat(x, {x:wx, y:wy, w:ww, h:wh}, c.rarity, W / 100);
   if (T.art2) tex(TEX.nacre, T.art2, T.artBlend, wx - ww*.4, wy - wh*.4, ww*1.8, wh*1.8);
   if (fl && !T.matteArt) tex(fl, .9, 'screen', wx, wy, ww, wh);
   if (B?.dots) { x.fillStyle = B.dots; for (let yy = wy + 30; yy < wy + wh; yy += 60) for (let xx = wx + 30; xx < wx + ww; xx += 60) { x.beginPath(); x.arc(xx, yy, 10, 0, 7); x.fill(); } }
