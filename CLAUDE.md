@@ -24,9 +24,11 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 | Yol | Ne |
 |---|---|
 | `index.html` (~4400 satır) | Uygulamanın neredeyse tamamı: HTML + CSS + JS. Bölümler `/* ---------- isim ---------- */` başlıklarıyla ayrılmış. |
-| `card3d.js`, `card3d-fx.js`, `card3d-paint.js` | Kuzey: açılan kartın gerçek 3D hali (Three.js). `index.html` içinde `start3D()` ile yüklenir; başarısız olursa CSS kart kalır. Bir 3D dosyası değişince `?v=` sayısı her yerde birlikte artırılır: `index.html` (`load3D`), `card3d.js`, `card3d-fx.js`, `atolye.html`. |
+| `card3d.js`, `card3d-fx.js`, `card3d-paint.js` | Kuzey: açılan kartın gerçek 3D hali (Three.js). `index.html` içinde `start3D()` ile yüklenir; başarısız olursa CSS kart kalır. Bir 3D dosyası değişince `?v=` sayısı her yerde birlikte artırılır: `index.html` (`load3D` ve `openKit`), `card3d.js`, `card3d-fx.js`, `card3d-box.js`, `atolye.html`, `atolye-thumbs.js`. |
 | `card3d-sleeve.js` | Kuzey: 3D sleeve (şeffaf plastik, renkli kenar, kabarık süsler). |
-| `card3d-mats.js` | Kuzey: 16 materyal ve konabildikleri 9 kart parçası. Sadece kullanan kartta derlenir, diğer kartları yavaşlatmaz. |
+| `card3d-box.js` | Kuzey: özel seri paketin 3D kutusu ve açılışı. |
+| `card3d-mats.js` | Kuzey: 108 materyal (8 grup) ve konabildikleri 9 kart parçası. Her kart sadece kullandığı materyalleri derler (`matCode`), liste uzasa da telefon yavaşlamaz. |
+| `atolye-thumbs.js` | Kuzey: atölyedeki materyal resimleri. Uygulama bunu yüklemez. |
 | `card3d-looks.js` | Kuzey: nadirliğe göre özel görünüm ayarları (`LOOKS`). **Şu an boş**, yani kartlar standart görünümde. |
 | `atolye.html`, `atolye.bat` | Kuzey: kart atölyesi, sadece bilgisayarda. Aşağıda "Kart atölyesi" bölümüne bak. |
 | `vendor/three/` | Three.js 0.188.0 (MIT) ve HDRLoader, repoda. |
@@ -75,12 +77,21 @@ Supabase'de çalıştırılacak **yeni SQL yok**: yeni alanlar kartın `data`'s�
 
 ### 🛡️ Sleeve'ler
 
-- **Kullanıcı için:** dükkandan alınır (9 çeşit, 30–400 💎). Karta dokun → "Sleeve'e koy". Sleeve'deki kart **birleştirilemez**. Kart çıkarılabilir ama **sleeve yok olur** (önce onay sorar).
+- **Kullanıcı için:** dükkandan alınır (9 çeşit, 30–400 💎), 5 özel çeşit de sadece özel seri kitlerden çıkar. Karta dokun → "Sleeve'e koy". Sleeve'deki kart **birleştirilemez**. Kart çıkarılabilir ama **sleeve yok olur** (önce onay sorar).
 - **Kod:** çeşitler `SLEEVES`, süs şekilleri `SHAPES` (hem küçük kartın SVG'si hem 3D süs aynı şekilden çıkar). Karttaki sleeve: `card.sleeve = tür`; kullanılmamış olanlar: `DB.sleeves = {tür: adet}`. Kartın sleeve'i var mı diye `cardSleeve(c)` ile bak.
 - Yeni sleeve vermenin tek yolu `addSleeve(tür, adet)`.
-- Yeni çeşit eklemek için `SLEEVES`'e bir satır yeter: dükkan, küçük kart ve 3D görünüm kendiliğinden gelir.
+- Yeni çeşit eklemek için `SLEEVES`'e bir satır yeter: dükkan, küçük kart ve 3D görünüm kendiliğinden gelir. `p` (fiyat) yerine `kit:'…'` yazılırsa dükkanda satılmaz, o kitten çıkar.
 - Takasta, pakette ya da kedi avında bekleyen kartın sleeve'i değiştirilemez (`onTheMove`). Takas edilen kart **sleeve'iyle gider**. "🐾 Yine gördük" ile seviye atlama sleeve'deyken de çalışır. Örnek kartlara sleeve takılmaz.
 - `cardHTML(c, true)` kartı sleeve'siz çizer. 3D kart için bu kullanılır, çünkü 3D sleeve ayrı bir objedir.
+
+### 🎁 Özel seri kitler
+
+- **Kullanıcı için:** dükkanın en üstünde, 250 💎. CS2 hatıra paketleri gibi yassı, folyo baskılı bir karton kutu (Kuzey fotoğraf gönderdi: kapakta logo, ön kenarda iki yuvarlak çıkartma); dokununca kapağı açılır. İçinden **2 şey** çıkar: köşesine charm takılan özel bir sleeve ve **elindeki kedilerden rastgele birinin özel seri kartı** (o seride henüz kartı olmayan kediler önce gelir). Seriler: İnci, Altın Pati, Nebula, Sakura Rüyası, Yılbaşı Hatırası (bu sadece 15 Aralık – 15 Ocak arası satılır).
+- **Özel seri kartının seviyesi yoktur** (Kuzey'in kuralı): zardan çıkmaz, birleştirilmez, "Yine gördük" ile yükselmez; bir serinin bütün kartları aynı görünür. Kodda `card.rarity` = serinin adı (`KITS` anahtarı), `RAR` listesinde yoktur. Kontrol: `isSeries(c)`. `real()` bu kartları saymaz, çünkü kedi zaten sayılmıştır.
+- **Kod:** `KITS` (index.html; `box` ve `foil` = karton ve folyo rengi, amblem, `card` = kartın basılı renkleri). Paketin baskısı tek yerde çizilir: `kitFaces` (hem dükkan resmi hem 3D kutu), `SERIES_LOOKS` (`card3d-looks.js`; 3D materyal ve efektler), kutu `card3d-box.js` (`card3d.js`'in renderer'ını kullanır). Küçük kartın CSS'i `KITS.….card`'dan kendiliğinden üretilir (`dressSeries`). Açılmamış kitler `DB.kits`; kit vermenin tek yolu `addKit(tür, adet)`. Kart ve sleeve `openKit` içinde animasyondan **önce** kaydedilir.
+- **Charm:** `SLEEVES`'te `slot:1` olan sleeve'in halkası vardır, `card.charm` = `CHARMS` anahtarı. Charm harcanmaz; sleeve çıkarılınca karttan silinir. Halkanın yeri iki yerde aynı olmalı: `SLOT` (index.html ve `card3d-sleeve.js`).
+- Yeni seri: `KITS`'e bir kayıt + `SLEEVES`'e `kit:'…', slot:1` olan bir sleeve + `SERIES_LOOKS`'a bir görünüm.
+- Bilgisayarda denemek için: `http://localhost:5173/?puan=5000` puan ekler (canlı sitede çalışmaz). Kit açmak için en az bir gerçek (örnek olmayan) kedi gerekir.
 
 ### 🪟 Vitrin
 
@@ -95,23 +106,23 @@ Supabase'de çalıştırılacak **yeni SQL yok**: yeni alanlar kartın `data`'s�
 
 ### 🛠️ Kart atölyesi
 
-Kod yazmadan kart tasarlama sayfası: parçalara materyal, renk, parlaklık, kendi resmini yükleme, elle çizme. Gerçek hesaba, kartlara ve canlı siteye dokunmaz; canlı adreste açılmaz.
+Kod yazmadan kart tasarlama sayfası: nadirlikler ve özel seriler için materyal galerisi (arama, favori), renk, parlaklık, efekt, kendi resmini yükleme, elle çizme, özel seri paketi (3D açılışıyla), yeni seri yapma, tasarım saklama, geri al/ileri, bütün kartları yan yana görme. Gerçek hesaba, kartlara ve canlı siteye dokunmaz; canlı adreste açılmaz.
 
 - **Windows:** `atolye.bat`'a çift tıkla. **Mac (Ada):** proje klasöründe `python3 -m http.server 5173`, sonra http://localhost:5173/atolye.html
 - Ayarlar o tarayıcıda saklanır. "Kopyala" ayarları metin olarak verir; resimler metne girmez, onlar için "Kaydet" ile inen `kart-atolyesi.json` da gerekir.
 
 Biri kopyaladığı ayarları yapıştırırsa Claude'un yapacakları:
 
-1. JSON'daki nadirlikleri `card3d-looks.js` içindeki `LOOKS`'a yaz. `"RESİM: kaydedilen dosyada"` yazan yerler için `kart-atolyesi.json` dosyasını iste.
+1. JSON'daki `LOOKS` ve `SERIES_LOOKS`'u `card3d-looks.js`'e, `KITS`'i `index.html`'deki `KITS`'e yaz (`yeni:true` olan yeni bir seridir: `yeni` ve `from` alanlarını sil, `SLEEVES`'te sleeve'i olduğundan emin ol). `"RESİM: kaydedilen dosyada"` yazan yerler için `kart-atolyesi.json` dosyasını iste.
 2. `LOOKS` **sadece 3D kartı** değiştirir. Küçük kartların ve pil tasarrufunun CSS'ini (`.card[data-r=…]`), `CV` renklerini ve paylaşım resmini (`cardPNG`) elle ona benzet.
-3. `?v=` sayısını dört dosyada birlikte artır (yukarıdaki tabloda yazıyor), yoksa telefonlar eski dosyayı kullanır.
+3. `?v=` sayısını altı dosyada birlikte artır (yukarıdaki tabloda yazıyor), yoksa telefonlar eski dosyayı kullanır.
 
 Atölye `index.html`'i metin olarak okuyup bulut adresini ve `indexedDB.open('maemae', 1)` satırını etkisiz hale getirir. **`index.html`'de bu iki satırın yazılışını değiştirirsen `atolye.html`'deki karşılığını da hemen güncelle**; yoksa atölye ya açılmaz ya da gerçek yerel kayda dokunabilir.
 
 ## Yarım kalan iş / nerede kaldık
 
 - **Sleeve, vitrin ve efekt ayarları iPhone'da henüz denenmedi**, sadece bilgisayarda test edildi. Bakılacak: sleeve'li kartı döndürürken takılma ya da ısınma var mı?
-- **Özel seri kit paketleri:** Kuzey'in fikri, ayrıntılarını sonra anlatacak; o anlatmadan yapma. Paketlerden sleeve de çıkacak (`addSleeve` hazır).
+- **Özel seri kitler** yapıldı (30.12.2026); paket Kuzey'in gönderdiği fotoğrafa göre yeniden çizildi. iPhone'da henüz denenmedi: takılıyor mu, ısıtıyor mu bakılacak.
 - **Binder sayfa çevirme iPhone'da hâlâ çalışmıyordu** (Ada, 29.12.2026). `8314c31`: parmak artık `touchstart/touchmove/touchend` ile izleniyor, yatay harekette `preventDefault` (Safari pointer olayını iptal ediyordu). Fare pointer olaylarıyla. **Ada'nın iPhone'da tekrar denemesi bekleniyor.**
 - Nadirliğe göre arka plan desenleri (`ART_PAT`) denendi, Ada beğenmedi: kart görünümü `8314c31`'deki haline geri döndü (Mythic'te Kuzey'in çapraz folyo çizgileri yine var; ay Ada'nın isteğiyle kaldırıldı). Sayfa çevirme hızlandırması (`sheetCache`, `.turn-dim`) duruyor.
 - Sayfa çevirme hızlandırıldı: gölgeler kendi katmanında (`.turn-dim`, `.turn-shade`, kalıtılan `--k` yok), dönen sayfalarda animasyon/parlama kapalı, komşu sayfalar önceden hazırlanıp fotoğrafları çözülüyor (`warmSheets`), açı kare başına bir kez (`setTurnSoon`). Bilgisayarda kare ~38 ms → ~17 ms. Ada iPhone'da kasıyor mu tekrar bakacak.

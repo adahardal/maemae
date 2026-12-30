@@ -4,7 +4,7 @@
    Particles   - snow, rain, season petals, twinkling stars and sparkles that really float in front of the picture
    Coordinates are in "cqw" like the CSS: the card is 100 wide and 140 tall, y goes down. */
 import * as THREE from 'three';
-import { MAT_HEAD, MAT_MAIN, PARTS, MATS, matNo } from './card3d-mats.js?v=9';
+import { MAT_HEAD, MAT_MAIN, PARTS, MATS, matNo, matsOf, matCode } from './card3d-mats.js?v=11';
 
 /* how strong the shiny parts are. A part only gets its effect when the card rolled it (card.fxOff / card.fx) */
 /* tone mapping that leaves every printed colour exactly as it is and only lets light brighter than white bleach out softly */
@@ -40,6 +40,7 @@ export function effectsOf(c, kit, look){
     season: !kit.noSeason && kit.SEASON_EMOJI[c.season] ? 16 : 0, snow: w === 'snow' ? 70 : 0, rain: w === 'rain' ? 80 : w === 'storm' ? 110 : 0,
     flakesFrame: on('frame') || kit.fxOn(c, 'glitter'), flakesArt: on('art')
   };
+  Object.assign(e, look?.fx);   // a special series decides for itself
   // anything that moves by itself? Otherwise the card is only drawn while it is touched
   e.alive = ['rays', 'pearl', 'sweep', 'rim', 'hue', 'sun', 'cloud', 'fog', 'storm', 'stars', 'sparkle', 'floaters', 'season', 'snow', 'rain'].some(k => e[k]);
   return e;
@@ -47,7 +48,8 @@ export function effectsOf(c, kit, look){
 
 /* ---------- effects in the surface: added to Three's physical material ---------- */
 const SURFACE = `
-uniform sampler2D fxZone; uniform float fxT; uniform vec2 fxL; uniform vec4 fxWin, fxWf, fxPl, fxA, fxB, fxC; uniform vec3 fxRay, fxRimC; uniform float fxHue, fxStorm, fxOn, fxGold, fxShiny; uniform vec4 fxD; uniform vec3 fxHoloC; float fxInk = 0., fxEdge = 0.;
+uniform sampler2D fxZone; uniform float fxT; uniform vec2 fxL; uniform vec4 fxWin, fxWf, fxPl, fxA, fxB, fxC; uniform vec3 fxRay, fxRimC; uniform float fxHue, fxStorm, fxOn, fxGold, fxShiny; uniform vec4 fxD; uniform vec3 fxHoloC; float fxInk = 0., fxEdge = 0.;`;
+export const TOOLS = `
 vec3 fxRainbow(float t){ return .62 + .38 * cos(6.2832 * (t + vec3(0., .33, .67))); }
 float fxHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float fxNoise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f);
@@ -63,6 +65,7 @@ vec3 fxTurnHue(vec3 c, float a){ const vec3 k = vec3(.57735); return c * cos(a) 
 const SURFACE_END = `
 #ifdef FX_LOOK
 ${MAT_HEAD}
+MAT_CODE
 #endif
 `;
 const SURFACE_MAIN = `
@@ -153,12 +156,13 @@ ${MAT_MAIN}
 }`;
 const RAY = {mythic:[.62, .11, .09], legendary:[.8, .72, .5]}, RIM = {mythic:[1, .05, .1], legendary:[1, .65, .08]};
 /* does this look need the extra shader code? */
-export const lookCode = look => !!(look && (Object.values(look.mats || {}).some(m => matNo(m.id)) || look.colors?.name || look.colors?.edge));
+export const lookCode = look => { const l = matsOf(look); return l.length || look?.colors?.name || look?.colors?.edge ? 'M' + l.join('_') : ''; };   // '' = no; otherwise which materials: cards with the same ones share a program
 function lookUniforms(look, part, back){
   const col = h => { const c = new THREE.Color(h); return new THREE.Vector3(c.r, c.g, c.b); }, slots = PARTS.map(([k]) => look.mats?.[k] || {}), base = m => MATS[matNo(m.id) - 1] || [], cs = look.colors || {}, nm = cs.name;
   return {
     fxPart:{value:part}, fxBack:{value:back ? 1 : 0},
-    uM:{value:slots.map(m => new THREE.Vector4(matNo(m.id), m.size || 1, m.power ?? 1, m.relief ?? 1))}, uMx:{value:slots.map(m => new THREE.Vector2(m.holo ?? .3, m.shine ?? .5))},
+    uM:{value:slots.map(m => new THREE.Vector4(matNo(m.id), m.size || 1, m.power ?? 1, m.relief ?? 1))}, uMx:{value:slots.map(m => new THREE.Vector3(m.holo ?? .3, m.shine ?? .5, m.metal || 0))},
+    uMy:{value:slots.map(m => new THREE.Vector4((m.turn || 0) * Math.PI / 180, m.tilt ?? 1, m.light ?? 1, ['', 'multiply', 'screen', 'overlay'].indexOf(m.mix || '')))},
     uMa:{value:slots.map(m => col(m.a || base(m)[2] || '#fff'))}, uMb:{value:slots.map(m => col(m.b || base(m)[3] || '#fff'))},
     uNmOn:{value:nm ? 1 : 0}, uNm0:{value:col(nm?.at(-1) || '#fff')}, uNm1:{value:col(nm?.[0] || '#fff')}, uEdOn:{value:cs.edge ? 1 : 0}, uEd:{value:col(cs.edge || '#fff')}
   };
@@ -169,9 +173,9 @@ export function surfaceUniforms(shared, zone, areas, e, r, look, part, back){
     fxT:shared.t, fxL:shared.light, fxZone:{value:zone}, fxOn:{value:e ? 1 : 0},
     fxWin:{value:v(areas?.win || none)}, fxWf:{value:v(areas?.boxes[0] || none)}, fxPl:{value:v(areas?.boxes[1] || none)},
     fxA:{value:new THREE.Vector4(e?.rays || 0, e?.foil || 0, e?.rainbowArt || 0, e?.edge || 0)}, fxB:{value:new THREE.Vector4(e?.rainbowFrame || 0, e?.pearl || 0, e?.sweep || 0, e?.rim || 0)}, fxC:{value:new THREE.Vector4(e?.sun || 0, e?.cloud || 0, e?.fog || 0, e?.night || 0)},
-    fxD:{value:new THREE.Vector4(e?.metal || 0, e?.reflect || 0, e?.name || 0, e?.paper || 0)}, fxHoloC:{value:new THREE.Vector3(1, r === 'mythic' ? .55 : .85, 1.05)}, fxShiny:{value:SHINY.includes(r) ? 1 : 0},
-    fxHue:{value:e?.hue || 0}, fxStorm:{value:e?.storm || 0}, fxGold:{value:r === 'legendary' ? 1 : 0},
-    fxRay:{value:new THREE.Vector3(...RAY[r] || [1, 1, 1])}, fxRimC:{value:new THREE.Vector3(...RIM[r] || [1, 1, 1])},
+    fxD:{value:new THREE.Vector4(e?.metal || 0, e?.reflect || 0, e?.name || 0, e?.paper || 0)}, fxHoloC:{value:new THREE.Vector3(1, look?.base ? 1 : r === 'mythic' ? .55 : .85, 1.05)}, fxShiny:{value:SHINY.includes(r) ? 1 : 0},
+    fxHue:{value:e?.hue || 0}, fxStorm:{value:e?.storm || 0}, fxGold:{value:(look?.base ? look.gold : r === 'legendary') ? 1 : 0},
+    fxRay:{value:new THREE.Vector3(...look?.ray || RAY[r] || [1, 1, 1])}, fxRimC:{value:new THREE.Vector3(...look?.rimLight || RIM[r] || [1, 1, 1])},
     ...(lookCode(look) ? lookUniforms(look, part, back) : {})
   };
 }
@@ -186,7 +190,7 @@ const LEAN = {
 };
 export function surface(shader){   // used as onBeforeCompile: one function for all cards, so they share one program
   Object.assign(shader.uniforms, this.userData.fx);
-  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + SURFACE + SURFACE_END).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + SURFACE_MAIN)
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + SURFACE + TOOLS + SURFACE_END.replace('MAT_CODE', () => matCode((this.defines?.FX_LOOK || '').slice(1).split('_').filter(Boolean).map(Number)))).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + SURFACE_MAIN)
     .replace(/#include <(\w+)>/g, (all, k) => LEAN[k] || all)
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n
 { // printed parts show exactly the colour of the artwork; the light only adds highlights, never a grey haze
@@ -277,13 +281,13 @@ export function atlasTexture(season){
   glow(s * 3.5, s * .46, 1); glow(s * 3.5, s * .3, 1);
   const t = new THREE.CanvasTexture(cv); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.premultiplyAlpha = true; return t;
 }
-export function particleGeometry(c, e){
+export function particleGeometry(c, e, look){
   const P = [], Q = [], C = [], cell = [], R = Math.random, pick = l => l[R() * l.length | 0], hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const add = (n, kind, shape, size, dur, depth, color, cover) => { for (let i = 0; i < n; i++) { P.push(R(), R(), size(), 0); Q.push(R(), dur(), .003 + depth(), KIND[kind]); C.push(...color(), cover); cell.push(shape); } };
   const between = (a, b) => () => a + R() * (b - a), white = () => [1, 1, 1];
   add(e.stars, 'star', 0, between(1.2, 3.4), between(1.6, 4), () => 0, white, 0);
   add(e.sparkle, 'sparkle', 0, between(3, 7), between(1.8, 3.4), between(0, .004), () => pick([[1, 1, 1], [1, .97, .84], [.84, .93, 1]]), 0);
-  const tones = c.shinyCat ? ['#ff9ad8', '#7fe3ff', '#ffe066'] : c.gift ? ['#ffffff', '#ffc4dc'] : c.rarity === 'mythic' ? ['#ffc860', '#ff9a5a'] : c.rarity === 'legendary' ? ['#ffe9a0', '#ffcf5a'] : ['#ffffff'];
+  const tones = look?.tones ? look.tones : c.shinyCat ? ['#ff9ad8', '#7fe3ff', '#ffe066'] : c.gift ? ['#ffffff', '#ffc4dc'] : c.rarity === 'mythic' ? ['#ffc860', '#ff9a5a'] : c.rarity === 'legendary' ? ['#ffe9a0', '#ffcf5a'] : ['#ffffff'];
   add(e.floaters, 'float', c.gift ? 1 : 0, between(5, 10), c.shinyCat ? between(1.5, 2.2) : between(2.2, 3.4), between(.01, .05), () => hex(pick(tones)), 1);
   add(e.season, 'fall', 2, between(4, 7.5), between(5, 10), between(.008, .05), c.season === 'valentine' ? () => hex('#ff6fa8') : white, 1);
   add(e.snow, 'snow', 3, between(1.6, 4), between(4, 8.5), between(.004, .06), white, 1);

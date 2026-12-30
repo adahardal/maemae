@@ -60,7 +60,7 @@ export async function paintFace(host, side, c, kit, parts, look, needPart){
     g.lineWidth = rimW; g.strokeStyle = s; g.beginPath(); g.roundRect(rimW / 2, rimW / 2, W - rimW, H - rimW, 5 * q); g.stroke();
   }
   const edgeOn = on('edge') && c.rarity !== 'epic', winFill = edgeOn ? parts.edgeColor[c.rarity] : T.win, winPart = edgeOn ? parts.edge : parts.border;
-  const line = r => { x.lineWidth = .4 * q; x.strokeStyle = c.rarity === 'mythic' ? '#4a0618' : '#4a2800'; x.strokeRect(r.x, r.y, r.w, r.h); };
+  const line = r => { x.lineWidth = .4 * q; x.strokeStyle = look?.line || (c.rarity === 'mythic' ? '#4a0618' : '#4a2800'); x.strokeRect(r.x, r.y, r.w, r.h); };
   const areas = {win:null, boxes:[]};
 
   if (side === 'front') {
@@ -181,7 +181,7 @@ export async function paintFace(host, side, c, kit, parts, look, needPart){
           else if (el.classList.contains('badge') && T.badgeInk) fill = T.badgeInk;
           if (g === x && name && T.metal) { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = .3 * q; g.shadowOffsetY = .35 * q; }
           if (g === x && foilName) {   // foil letters stand on a soft glow of their own colour
-            g.save(); g.shadowOffsetY = 0; g.shadowBlur = 2.6 * q; g.shadowColor = {epic:'rgba(190,90,255,.75)', mythic:'rgba(255,90,130,.95)', legendary:'rgba(255,190,50,.85)'}[c.rarity]; put(g, l.s, l, s, fill); g.restore();
+            g.save(); g.shadowOffsetY = 0; g.shadowBlur = 2.6 * q; g.shadowColor = look?.glow || {epic:'rgba(190,90,255,.75)', mythic:'rgba(255,90,130,.95)', legendary:'rgba(255,190,50,.85)'}[c.rarity]; put(g, l.s, l, s, fill); g.restore();
           }
           put(g, l.s, l, s, fill);
         }

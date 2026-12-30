@@ -9,33 +9,39 @@
      that goes into card3d-looks.js. -->
 <style>
 *{box-sizing:border-box}
-body{margin:0;height:100vh;display:grid;grid-template-columns:1fr 400px;font:600 14px/1.4 Quicksand,system-ui,sans-serif;color:#4a3350;background:#f6ecf4}
-main{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#fff,#e9d9ea)}
-main.dark{background:radial-gradient(circle at 50% 40%,#6d5a78,#2c2036)}
+body{--p:#d6428c;margin:0;height:100vh;display:grid;grid-template-columns:1fr 470px;font:600 14px/1.4 Quicksand,system-ui,sans-serif;color:#4a3350;background:#f6ecf4}
+main{position:relative;overflow:hidden;background:var(--bg,radial-gradient(circle at 50% 40%,#fff,#e9d9ea))}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s}
 iframe.on{opacity:1}
 #msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:17px;pointer-events:none}
-aside{background:#fffdfb;overflow-y:auto;padding:16px 16px 90px;box-shadow:-8px 0 30px -18px #4a335099}
-h1{font-size:21px;margin:0 0 2px}h1+p{margin:0 0 12px;opacity:.7;font-size:13px}
-details{border:1px solid #f0e2ec;border-radius:14px;margin-bottom:9px;background:#fff}
-summary{cursor:pointer;padding:10px 13px;font-weight:800;font-size:15px}
-details>div{padding:2px 13px 13px}
-label.r{display:grid;grid-template-columns:125px 1fr 44px;gap:8px;align-items:center;margin:7px 0}
-label.r output{text-align:right;font-size:12px;opacity:.6;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:#e0559a}
-input[type=color]{width:38px;height:30px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
-.cl{display:flex;align-items:center;gap:6px;margin:6px 0}.cl span{flex:1}
-select,input[type=text]{font:inherit;color:inherit;border:1px solid #e6d3e0;border-radius:10px;padding:6px 8px;background:#fff;width:100%}
-button,.file{font:inherit;font-weight:800;color:inherit;border:0;border-radius:11px;padding:8px 12px;background:#f7e3ee;cursor:pointer;display:inline-block}
+aside{background:#fffdfb;display:flex;flex-direction:column;min-height:0;height:100vh;box-shadow:-8px 0 30px -18px #4a335099}
+.head{padding:12px 16px 0;border-bottom:1px solid #f0e2ec}
+h1{font-size:19px;margin:0 0 8px}h2{font-size:15px;margin:16px 0 6px}h2:first-child{margin-top:4px}
+#ui{flex:1;overflow-y:auto;padding:12px 16px 20px;scrollbar-width:thin}
+button,.file{font:inherit;font-weight:700;color:inherit;border:0;border-radius:10px;padding:7px 11px;background:#f7e3ee;cursor:pointer;display:inline-block}
 button:hover,.file:hover{background:#f2d2e3}
-button.on{background:#e0559a;color:#fff}button.x{padding:4px 8px;font-size:12px;background:#f3eef2}
-:is(button,select,input,summary):focus-visible{outline:2px solid #b0357a;outline-offset:2px}
-.seg{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 9px}.seg button{padding:6px 10px;font-size:13px}
-small{opacity:.68;display:block}
-.bar{position:absolute;left:0;right:0;bottom:16px;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;pointer-events:none}.bar>*{pointer-events:auto;box-shadow:0 3px 12px -5px #4a3350aa}
-.foot{position:fixed;right:0;bottom:0;width:400px;padding:11px 16px;background:#fffdfbf2;border-top:1px solid #f0e2ec;display:flex;gap:7px}
-.foot .go{flex:1;background:#e0559a;color:#fff}
-#said{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#4a3350;color:#fff;border-radius:99px;padding:8px 16px;opacity:0;transition:opacity .25s;pointer-events:none}
+button.on{background:var(--p);color:#fff}button.x{padding:3px 8px;font-size:12px;background:#f3eef2}button:disabled{opacity:.4;cursor:default}
+:is(button,select,input):focus-visible{outline:2px solid #8b1f5c;outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--p)}
+input[type=color]{width:36px;height:30px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
+input[type=number]{width:58px;font:600 12px Quicksand,system-ui;color:inherit;border:1px solid #eadbe5;border-radius:8px;padding:3px 4px;text-align:right;background:#fff}
+select,input[type=text],input[type=search]{font:inherit;color:inherit;border:1px solid #e6d3e0;border-radius:10px;padding:6px 9px;background:#fff;width:100%}
+.r{display:grid;grid-template-columns:118px 1fr 58px;gap:9px;align-items:center;margin:6px 0}.r>span{cursor:default}.r.ch>span::after{content:" •";color:var(--p)}.r2{display:grid;grid-template-columns:118px 1fr;gap:9px;align-items:center;margin:7px 0}
+.cl{display:flex;align-items:center;gap:6px;margin:6px 0}.cl>span{flex:1}
+.seg{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 9px}.seg button{padding:5px 10px;font-size:13px}
+small{opacity:.72;display:block}
+.tabs{display:flex;gap:2px;margin:8px -6px 0}.tabs button{flex:1;padding:6px 2px 7px;background:none;border-radius:10px 10px 0 0;font-size:11.5px;line-height:1.25}.tabs button b{display:block;font-size:17px;font-weight:400}.tabs button.on{background:#fbe6f0;color:#8b1f5c;box-shadow:inset 0 -3px var(--p)}
+.parts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}.parts button{padding:4px;font-size:11px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:3px;background:#f8f1f6;color:inherit;border:2px solid transparent}.parts button.on{border-color:var(--p);background:#fbe6f0}.parts i{width:100%;height:34px;border-radius:7px;background:#e9e0e7 center/cover}
+.gal{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:8px;max-height:min(38vh,360px);overflow-y:auto;scrollbar-width:thin;padding:2px;align-content:start}.gal>div{position:relative}.gal>div>button{width:100%;padding:3px;background:#f8f1f6;font-size:11px;line-height:1.2;border:2px solid transparent;color:inherit;height:100%}.gal>div>button.on{border-color:var(--p);background:#fbe6f0}.gal i{display:block;aspect-ratio:1;border-radius:8px;background:#e9e0e7 center/cover;margin-bottom:3px}
+.gal .fav{position:absolute;right:6px;top:6px;padding:0;width:22px;height:22px;border-radius:50%;background:#fffc;font-size:12px;line-height:22px;opacity:0}.gal>div:hover .fav,.gal .fav:focus-visible,.gal .fav.on{opacity:1}.gal .fav.on{color:var(--p);background:#fff}
+.pal{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}.pal button{width:30px;height:20px;padding:0;border-radius:6px;box-shadow:inset 0 0 0 1px #0002}
+.tool{position:absolute;left:0;right:0;bottom:16px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:none}.tool>*{pointer-events:auto;box-shadow:0 3px 12px -5px #4a3350aa}
+.foot{padding:11px 16px;border-top:1px solid #f0e2ec;display:flex;gap:7px}.foot .go{flex:1;background:var(--p);color:#fff}
+#said{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#4a3350;color:#fff;border-radius:99px;padding:8px 16px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:5;max-width:90%}
+#all{position:absolute;inset:0;z-index:4;display:none;overflow:auto;padding:22px;background:#e9d9eaf7}#all.on{display:block}#all .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}#all .g button{background:none;padding:4px}#all .g button:hover{background:#fff8}#all img{width:100%;display:block}
+.sv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sv>div{background:#f8f1f6;border-radius:12px;padding:6px;text-align:center;font-size:12px;overflow-wrap:anywhere}.sv img{width:100%;display:block}.sv button{padding:3px 8px;font-size:12px;margin:3px 1px 0}
+.box{width:100%;max-width:300px;display:block;margin:0 auto 8px;filter:drop-shadow(0 8px 8px #4a335055)}
+kbd{font:700 12px system-ui;background:#f3eef2;border-radius:5px;padding:1px 6px}
 #pad{position:absolute;inset:0;display:none;place-items:center;background:#e9d9eaf5;z-index:3}#pad.on{display:grid}
 #pad .sheet{position:relative;margin:0 auto;height:min(76vh,900px);aspect-ratio:5/7;border-radius:3.5%;overflow:hidden;box-shadow:0 10px 40px -12px #4a3350}
 #pad canvas{position:absolute;inset:0;width:100%;height:100%}#ink{touch-action:none;cursor:crosshair}
@@ -44,120 +50,251 @@ small{opacity:.68;display:block}
 </head>
 <body>
 <main id="stage"><div id="msg">Kart hazırlanıyor…</div><div id="said" role="status"></div>
-  <div class="bar"><button id="bFlip">🔄 Çevir</button><button id="bOld" title="Basılı tut">👁️ Basılı tut: eski hali</button><button id="bDark">🌗 Zemin</button><button id="bUndo">↩️ Geri al</button></div>
+  <div class="tool"><button id="bUndo" title="Ctrl+Z">↩️ Geri al</button><button id="bRedo" title="Ctrl+Y">↪️ İleri</button><button id="bFlip" title="F">🔄 Çevir</button><button id="bSpin" title="Boşluk">🎠 Kendi dönsün</button><button id="bHome" title="0">🎯 Düzelt</button><button id="bOld" title="E tuşunu basılı tut">👁️ Basılı tut: eski hali</button><button id="bDark" title="D">🌗 Zemin</button><button id="bDice" title="R">🎲 Şaşırt beni</button><button id="bAll">🗂️ Hepsini gör</button><button id="bShot">📸 Resmini al</button></div>
   <div id="pad"><div><div class="ptools"><input type="color" id="pC" value="#ff5d92" aria-label="Fırça rengi"><label>Kalınlık <input type="range" id="pS" min="3" max="120" value="22" style="width:130px"></label><button id="pE">🧽 Silgi</button><button id="pU">↩️</button><button id="pX">Temizle</button><button id="pOK" class="on">✓ Karta koy</button></div><div class="sheet"><canvas id="under" width="1000" height="1400"></canvas><canvas id="ink" width="1000" height="1400"></canvas></div></div></div>
+  <div id="all"></div>
 </main>
-<aside id="panel"><h1>🛠️ Kart atölyesi</h1><p>Burada yaptıkların sadece bu sayfada görünür, canlı siteye dokunmaz. Beğenince <b>Kopyala</b>'ya bas ve Claude'a yapıştır.</p><div id="ui"></div></aside>
-<div class="foot"><button class="go" id="bCopy">📋 Kopyala</button><button id="bSave" title="Resimlerle birlikte dosyaya kaydet">💾 Kaydet</button><label class="file" title="Kaydettiğin dosyayı aç">📂 Aç<input type="file" id="bLoad" accept=".json" hidden></label></div>
+<aside id="panel"><div class="head"><h1>🛠️ Kart atölyesi</h1><select id="who" aria-label="Hangi kart"></select><div class="tabs" id="tabs"></div></div><div id="ui"></div>
+<div class="foot"><button class="go" id="bCopy">📋 Claude için kopyala</button><button id="bSave" title="Resimler ve kayıtlı tasarımlarla birlikte dosyaya kaydet">💾 Dosya</button><label class="file" title="Kaydettiğin dosyayı aç">📂 Aç<input type="file" id="bLoad" accept=".json" hidden></label></div></aside>
 <script type="module">
 const $ = s => document.querySelector(s), RAR = ['common', 'uncommon', 'rare', 'epic', 'mythic', 'legendary'], CAP = {common:'Common', uncommon:'Uncommon', rare:'Rare', epic:'Epic', mythic:'Mythic', legendary:'Legendary'};
 const say = t => { const e = $('#said'); e.textContent = t; e.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(() => { e.style.opacity = 0; }, 2600); };
 const stop = t => { $('#msg').textContent = t; throw Error(t); };
-if (!['localhost', '127.0.0.1'].includes(location.hostname)) { $('#panel').remove(); $('.foot').remove(); $('.bar').remove(); document.body.style.display = 'block'; $('#stage').style.height = '100vh'; stop('Kart atölyesi sadece bilgisayarda çalışır 🐾'); }
+if (!['localhost', '127.0.0.1'].includes(location.hostname)) { $('#panel').remove(); $('.tool').remove(); document.body.style.display = 'block'; $('#stage').style.height = '100vh'; stop('Kart atölyesi sadece bilgisayarda çalışır 🐾'); }
 
 /* ---- the real card code in a frame, without account and without saved data */
 const src = await (await fetch('index.html', {cache:'no-store'})).text();
 let safe = src.replace(/url: 'https:\/\/[^']*'/, "url: ''").replace("indexedDB.open('maemae', 1)", '(() => { throw 0; })()');
 if (safe.includes('.supabase.co') || safe.includes("indexedDB.open('maemae'")) stop('Güvenlik kontrolü tutmadı: index.html değişmiş. Claude\'a haber ver.');
-safe = safe.replace('<head>', `<head><base href="${new URL('.', location.href).href}">`).replace('</body>', `<style>html,body{background:none!important;overflow:hidden!important}body>*:not(#vScene,.flat3d){display:none!important}#vScene{position:fixed!important;left:50%;top:47%;translate:-50% -50%;width:min(62vw,56vh,520px)!important;margin:0}#vScene .card:not(.shown){visibility:hidden}</style>
-<script>document.body.append(vScene); window.shop = {get db(){ return DB; }, SHINY, PAR:r => fxParts(r), LAYER_NAME, SLEEVES, SHAPES, cardHTML, vScene, drawAll:() => (drawTextures(), TEX), kit:{CV, BGS, FLAKE, WX, SEASON_EMOJI, grad, sticker, loadImg, svgURL, artSrc, fxOff, fxOn, LOGO_SVG, MOON_SVG, HEART_SVG, SLEEVES, SHAPES}};<\/script></body>`);
+safe = safe.replace('<head>', `<head><base href="${new URL('.', location.href).href}">`).replace('</body>', `<style>html,body{background:none!important;overflow:hidden!important}body>*:not(#vScene,.flat3d,#boxHost){display:none!important}#vScene{position:fixed!important;left:50%;top:47%;translate:-50% -50%;width:calc(min(62vw,56vh,520px)*var(--zoom,1))!important;margin:0}#boxHost{position:fixed;inset:0;z-index:9}#vScene .card:not(.shown){visibility:hidden}</style>
+<script>document.body.append(vScene); window.shop = {get db(){ return DB; }, SHINY, PAR:r => fxParts(r), LAYER_NAME, SLEEVES, SHAPES, KITS, CHARMS, dressSeries, kitFaces, kitBack, makeKitPic, cardHTML, vScene, drawAll:() => (drawTextures(), TEX), kit:{CV, BGS, FLAKE, WX, SEASON_EMOJI, grad, sticker, loadImg, svgURL, artSrc, fxOff, fxOn, LOGO_SVG, MOON_SVG, HEART_SVG, SLEEVES, SHAPES}};<\/script></body>`);
 const frame = document.createElement('iframe'); frame.title = 'Kart'; frame.srcdoc = safe; $('#stage').prepend(frame);
 await new Promise((ok, no) => { const end = Date.now() + 15000, t = setInterval(() => { if (frame.contentWindow?.shop?.db) { clearInterval(t); ok(); } else if (Date.now() > end) { clearInterval(t); no(); } }, 60); }).catch(() => stop('Kart açılamadı. Sayfayı yenile, yine olmazsa Claude\'a haber ver.'));
 const win = frame.contentWindow, app = win.shop, scene = app.vScene;
 const load = u => win.eval(`import('${new URL(u, location.href).href}')`);
-const [engine, fx, mats, looks] = await Promise.all(['./card3d.js?v=9', './card3d-fx.js?v=9', './card3d-mats.js?v=9', './card3d-looks.js?v=9'].map(load));
-const {CONFIG} = engine, {POWER} = fx, {PARTS, MATS} = mats, CV = app.kit.CV;
+const [engine, fx, mats, looks, thumbs, boxes] = await Promise.all(['card3d', 'card3d-fx', 'card3d-mats', 'card3d-looks', 'atolye-thumbs', 'card3d-box'].map(n => load(`./${n}.js?v=11`)));
+const {CONFIG} = engine, {POWER} = fx, {PARTS, MATS, GROUPS} = mats, {KITS} = app, SER = looks.SERIES_LOOKS, CV = app.kit.CV, FLAKE = app.kit.FLAKE;
 
-/* ---- state: one look per rarity, saved in this browser */
-const KEY = 'maemae-atolye', copy = o => JSON.parse(JSON.stringify(o));
-let S = {rar:'mythic', sleeve:'', off:[], fx:[], wx:'', season:'', name:'Pamuk', photo:null, looks:copy(looks.LOOKS)};
+/* ---- state, saved in this browser. looks: one per rarity or series; kits: what is changed on a series (package, printed colours) or a new one */
+const KEY = 'maemae-atolye', copy = o => JSON.parse(JSON.stringify(o)), START = copy(SER), KIT0 = copy(KITS);
+let S = {rar:'mythic', tab:'mat', part:'frame', sleeve:'', charm:'', off:[], fx:[], wx:'', season:'', shinyCat:false, cat:0, name:'Pamuk', photo:null, looks:copy(looks.LOOKS), kits:{}, saved:[], favs:[], keep:false, bg:0};
 try { Object.assign(S, JSON.parse(localStorage[KEY] || '{}')); } catch {}
-const L = () => S.looks[S.rar] ||= {}, history = [];
-let before = JSON.stringify(S.looks);
-function store(){ try { localStorage[KEY] = JSON.stringify(S); } catch { say('Resimler çok büyük, otomatik saklanamadı. 💾 Kaydet\'i kullan'); } }
-const shiny = () => app.SHINY.includes(S.rar), full = () => { const l = L(); for (const k of Object.keys(l)) if (l[k] && typeof l[k] === 'object' && !Object.keys(l[k]).length) delete l[k]; return l; };
+const isSer = k => !!KITS[k], baseOf = k => isSer(k) ? SER[k].base : k, first = k => isSer(k) ? copy(START[k] || START[S.kits[k].from]) : {};
+const L = (k = S.rar) => S.looks[k] ||= first(k), T = () => CV[S.rar], shiny = () => app.SHINY.includes(baseOf(S.rar)), title = k => isSer(k) ? `${KITS[k].e} ${KITS[k].t}` : CAP[k], cards = () => [...RAR, ...Object.keys(KITS)];
+const tidy = l => { for (const k of Object.keys(l)) if (l[k] && typeof l[k] === 'object' && !Object.keys(l[k]).length) delete l[k]; return l; };
+function dressKits(){   // KITS in the frame = the real ones + what was changed here
+  for (const k of Object.keys(KITS)) if (!KIT0[k] && !S.kits[k]) { delete KITS[k]; delete SER[k]; }
+  for (const k of new Set([...Object.keys(KIT0), ...Object.keys(S.kits)])) { const own = S.kits[k] || {}; KITS[k] = {...copy(KIT0[k] || KIT0[own.from]), ...own}; if (own.from) SER[k] = first(k); app.dressSeries(k); CV[k] = KITS[k].card; FLAKE[k] ||= FLAKE[own.from]; }
+  if (!cards().includes(S.rar)) S.rar = 'mythic';
+}
+dressKits();
+const snapNow = () => JSON.stringify([S.looks, S.kits]), history = [], future = []; let before = snapNow();
+function store(){ try { localStorage[KEY] = JSON.stringify(S); } catch { say('Resimler çok büyük, otomatik saklanamadı. 💾 Dosya\'yı kullan'); } }
 
 /* ---- the card */
-const pose = {rx:-4, ry:14}; let ctl = null, painting = false, again = false, old = false, painted = '';
-const card = () => ({...app.db.cards[0], sample:true, rarity:S.rar, name:S.name, photo:S.photo, fxOff:shiny() ? S.off : undefined, fx:shiny() ? undefined : S.fx, weather:S.wx ? {k:S.wx, t:18} : undefined, season:S.season || undefined, sleeve:undefined});
+const HOME = {rx:-4, ry:14}, pose = {...HOME}; let ctl = null, painting = false, again = false, old = false, painted = '', boxing = null, zoom = 1, spin = 0;
+const card = (k = S.rar) => ({...app.db.cards[S.cat % app.db.cards.length], sample:true, rarity:k, name:S.name, photo:S.photo, fxOff:app.SHINY.includes(k) ? S.off : undefined, fx:app.SHINY.includes(k) || isSer(k) ? undefined : S.fx, weather:S.wx ? {k:S.wx, t:18} : undefined, season:S.season || undefined, shinyCat:S.shinyCat || undefined, sleeve:undefined});
 // what needs new pictures; everything else is changed on the running card
-const paintKey = l => JSON.stringify([S.rar, S.name, S.photo?.length, S.off, S.fx, S.wx, S.season, l.colors, l.parts, l.images, fx.lookCode(l)]);
+const paintKey = l => JSON.stringify([S.rar, S.name, S.cat, S.shinyCat, S.photo?.length, S.off, S.fx, S.wx, S.season, l.colors, l.parts, l.images, l.fx, l.tones, l.line, l.glow, l.flakes, S.kits[S.rar]?.card, fx.lookCode(l)]);
+const mount = (k, l, quiet, sleeve, charm) => engine.mount({scene, card:card(k), html:app.cardHTML(card(k), true), sleeve, charm, look:l, quiet, kit:{...app.kit, TEX:app.drawAll}, current:() => true, pose:() => ({rx:pose.rx, ry:pose.ry}), onReady(){}, onPose(){}, onLost(){ ctl = null; painted = ''; setTimeout(show, 300); }});
 async function show(){
-  if (painting) { again = true; return; }
-  const l = old ? {} : full(), key = paintKey(l);
-  if (ctl && key === painted) { ctl.tune(l); if (ctl.sleeve !== S.sleeve) ctl.setSleeve(S.sleeve, S.sleeve ? 'in' : 'out'); return; }
+  if (boxing) return; if (painting) { again = true; return; }
+  const l = old ? first(S.rar) : tidy(L()), key = paintKey(l);
+  if (ctl && key === painted) { ctl.tune(l); if (ctl.sleeve !== S.sleeve || (ctl.charm || '') !== S.charm) ctl.setSleeve(S.sleeve, S.sleeve ? ctl.sleeve === S.sleeve ? '' : 'in' : 'out', S.charm); return; }
   painting = true;
   try {
-    const c = card(), first = !ctl; if (first) scene.innerHTML = '';
-    const next = await engine.mount({scene, card:c, html:app.cardHTML(c, true), sleeve:S.sleeve, look:l, quiet:!first, kit:{...app.kit, TEX:app.drawAll}, current:() => true, pose:() => ({rx:pose.rx, ry:pose.ry}), onReady(){}, onPose(){}, onLost(){ ctl = null; painted = ''; setTimeout(show, 300); }});
+    const fresh = !ctl; if (fresh) scene.innerHTML = '';
+    const next = await mount(S.rar, l, !fresh, S.sleeve, S.charm);
     if (next) { ctl = next; painted = key; $('#msg').textContent = ''; frame.classList.add('on'); }
   } catch (e) { console.error(e); say('Bu ayar çizilemedi, geri al ↩️'); }
   painting = false; if (again) { again = false; show(); }
 }
 let wait = 0;
-function changed(){ clearTimeout(changed.h); changed.h = setTimeout(() => { const now = JSON.stringify(S.looks); if (now !== before) { history.push(before); if (history.length > 60) history.shift(); before = now; } store(); }, 350); cancelAnimationFrame(wait); wait = requestAnimationFrame(show); }
+function note(){ clearTimeout(changed.h); const now = snapNow(); if (now !== before) { history.push(before); if (history.length > 80) history.shift(); future.length = 0; before = now; steps(); } store(); }
+function changed(){ clearTimeout(changed.h); changed.h = setTimeout(note, 350); cancelAnimationFrame(wait); wait = requestAnimationFrame(show); }
+const steps = () => { $('#bUndo').disabled = !history.length; $('#bRedo').disabled = !future.length; };
+function travel(from, to){ note(); const p = from.pop(); if (!p) return say('Başka adım yok'); to.push(before); [S.looks, S.kits] = JSON.parse(p); before = p; dressKits(); before = snapNow(); store(); steps(); build(); show(); }
+const undo_ = () => travel(history, future), redo_ = () => { const f = [...future]; note(); if (!f.length) return say('Başka adım yok'); future.splice(0, future.length, ...f); travel(future, history); };
 
+/* turning, zoom, and choosing a part by clicking on it */
 let drag = null;
 scene.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, ...pose}; scene.setPointerCapture(e.pointerId); }, true);
-scene.addEventListener('pointermove', e => { if (!drag) return; pose.ry = drag.ry + (e.clientX - drag.x) * .5; pose.rx = Math.max(-40, Math.min(40, drag.rx - (e.clientY - drag.y) * .35)); ctl?.pose(pose.rx, pose.ry, true); }, true);
-for (const t of ['pointerup', 'pointercancel']) scene.addEventListener(t, () => { if (drag) { drag = null; ctl?.pose(pose.rx, pose.ry, false); } }, true);   // stays where you leave it
-$('#bFlip').onclick = () => { pose.ry += 180; ctl?.pose(pose.rx, pose.ry, false); };
-$('#bDark').onclick = () => $('#stage').classList.toggle('dark');
+scene.addEventListener('pointermove', e => { if (!drag) return; if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) drag.moved = true; if (!drag.moved) return; pose.ry = drag.ry + (e.clientX - drag.x) * .5; pose.rx = Math.max(-40, Math.min(40, drag.rx - (e.clientY - drag.y) * .35)); ctl?.pose(pose.rx, pose.ry, true); }, true);
+for (const t of ['pointerup', 'pointercancel']) scene.addEventListener(t, e => { if (!drag) return; const d = drag; drag = null; ctl?.pose(pose.rx, pose.ry, false); if (t === 'pointerup' && !d.moved) choose(ctl?.pick(e.clientX, e.clientY)); }, true);   // stays where you leave it
+win.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * .0012)); }, {passive:false});
+function setZoom(z){ zoom = Math.max(.6, Math.min(2.2, z)); win.document.documentElement.style.setProperty('--zoom', zoom); }
+function choose(h){
+  if (!h) return; const {x, y, areas} = h, inside = r => r && x > r.x && y > r.y && x < r.x + r.w && y < r.y + r.h, [wf, pl] = areas.boxes, w = areas.win;
+  const rim = Math.min(x, y, 100 - x, 140 - y) < 1.4;
+  let p = rim ? 'rim' : h.back ? inside(wf) ? Math.min(x - wf.x, wf.x + wf.w - x, y - wf.y, wf.y + wf.h - y) < 2 ? 'edge' : 'back' : 'frame'
+    : inside(w) ? Math.hypot((x - w.x - w.w / 2) / w.w, (y - w.y - w.h * .54) / w.h) < .3 ? 'cat' : 'art' : inside(pl) ? Math.min(x - pl.x, pl.x + pl.w - x, y - pl.y, pl.y + pl.h - y) < 1.6 ? 'edge' : Math.abs(x - 50) < 20 && y < pl.y + pl.h * .68 ? 'name' : 'plate' : inside(wf) ? 'edge' : y < wf.y && x > 66 && x < 95 && y > 3 ? 'badge' : 'frame';
+  if (p === 'cat' && S.part === 'cat') p = 'art';   // click again: what is behind the cat
+  S.part = p; S.tab = 'mat'; build(); say(PARTS.find(q => q[0] === p)[1] + ' seçildi');
+}
+const flip = () => { pose.ry += 180; ctl?.pose(pose.rx, pose.ry, false); }, home = () => { Object.assign(pose, HOME); setZoom(1); ctl?.pose(pose.rx, pose.ry, false); };
+function toggleSpin(){ spin = spin ? 0 : 1; $('#bSpin').classList.toggle('on', !!spin); if (!spin) return; const t0 = performance.now(), go = now => { if (!spin) return; const t = (now - t0) / 1000; if (!drag) { pose.ry = 34 * Math.sin(t * .9); pose.rx = 9 * Math.sin(t * 1.35 + 1); ctl?.pose(pose.rx, pose.ry, false); } requestAnimationFrame(go); }; requestAnimationFrame(go); }
+const GROUND = ['', 'radial-gradient(circle at 50% 40%,#6d5a78,#2c2036)', '#fff', '#111', 'linear-gradient(160deg,#ffd3e6,#cfe4ff)', 'linear-gradient(160deg,#3b7a57,#17382a)'];
+const ground = () => { $('#stage').style.setProperty('--bg', GROUND[S.bg] || ''); if (!GROUND[S.bg]) $('#stage').style.removeProperty('--bg'); };
+const nextGround = () => { S.bg = (S.bg + 1) % GROUND.length; ground(); store(); };
 const hold = on => () => { if (old !== on) { old = on; show(); } };
 $('#bOld').onpointerdown = hold(true); for (const t of ['pointerup', 'pointerleave', 'pointercancel']) $('#bOld').addEventListener(t, hold(false));
-$('#bUndo').onclick = () => { clearTimeout(changed.h); const now = JSON.stringify(S.looks), p = now !== before ? before : history.pop(); if (!p) return say('Geri alınacak bir şey yok'); S.looks = JSON.parse(p); before = p; store(); build(); show(); };
+$('#bUndo').onclick = undo_; $('#bRedo').onclick = redo_; $('#bFlip').onclick = flip; $('#bSpin').onclick = toggleSpin; $('#bHome').onclick = home; $('#bDark').onclick = nextGround; $('#bDice').onclick = () => dice(); $('#bAll').onclick = showAll;
+$('#bShot').onclick = () => { if (!ctl) return; const a = document.createElement('a'); a.href = ctl.snap(); a.download = `maemae-${S.rar}.png`; a.click(); say('Resim indirildi'); };
+function keys(e){
+  const box = e.target.closest?.('input:not([type=range],[type=color]),textarea,select'), k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey; if (box && !(c && 'zy'.includes(k) && box.type !== 'text' && box.type !== 'search')) return;
+  if (c && k === 'z') { e.preventDefault(); return e.shiftKey ? redo_() : undo_(); } if (c && k === 'y') { e.preventDefault(); return redo_(); } if (c || e.altKey) return;
+  if (k === 'escape') { $('#all').classList.remove('on'); $('#pad').classList.remove('on'); return; }
+  if (k === 'e') return e.repeat || hold(true)();
+  if (k === ' ') { if (e.target.closest?.('button')) return; e.preventDefault(); return toggleSpin(); }
+  ({f:flip, d:nextGround, r:() => dice(), 0:home})[k]?.();
+}
+for (const w of [window, win]) { w.addEventListener('keydown', keys); w.addEventListener('keyup', e => { if (e.key.toLowerCase() === 'e') hold(false)(); }); }
 
-/* ---- controls */
+/* ---- small controls */
 const el = (h, on = {}) => { const t = document.createElement('template'); t.innerHTML = h.trim(); const e = t.content.firstChild; for (const [k, f] of Object.entries(on)) e.addEventListener(k, f); return e; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
-const section = (title, open, ...kids) => { const d = el(`<details${open ? ' open' : ''}><summary>${title}</summary><div></div></details>`); d.lastChild.append(...kids.flat().filter(Boolean)); d.dataset.t = title; return d; };
-const slider = (label, value, min, max, set, step = .01) => { const r = el(`<label class="r"><span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output>${(+value).toFixed(2)}</output></label>`), i = r.children[1]; i.oninput = () => { r.lastChild.textContent = (+i.value).toFixed(2); set(+i.value); changed(); }; return r; };
-const seg = (list, is, pick) => { const s = el('<div class="seg"></div>'); for (const [k, t] of list) { const b = el(`<button type="button" class="${is(k) ? 'on' : ''}">${t}</button>`); b.onclick = () => { pick(k); build(); changed(); }; s.append(b); } return s; };
+const h2 = t => el(`<h2>${t}</h2>`), hint = t => el(`<small>${t}</small>`), btn = (t, f, tip = '') => el(`<button type="button" title="${tip}">${t}</button>`, {click:f}), row = (...k) => { const r = el('<div class="seg"></div>'); r.append(...k.filter(Boolean)); return r; };
+// def: value to go back to (double click on the name)
+function slider(label, value, min, max, set, def, step = .01){
+  const r = el(`<div class="r"><span title="Çift tıkla: eski değer">${label}</span><input type="range" aria-label="${label}" min="${min}" max="${max}" step="${step}" value="${value}"><input type="number" aria-label="${label}, sayı" min="${min}" max="${max}" step="${step}" value="${+(+value).toFixed(2)}"></div>`), [name, a, b] = r.children;
+  const mark = v => r.classList.toggle('ch', def !== undefined && Math.abs(v - def) > .004), go = v => { v = Math.max(min, Math.min(max, +v || 0)); a.value = v; if (document.activeElement !== b) b.value = +v.toFixed(2); mark(v); set(v); changed(); };
+  mark(value); a.oninput = () => go(a.value); b.oninput = () => { if (b.value !== '') go(b.value); }; name.ondblclick = () => { if (def !== undefined) go(def); }; return r;
+}
+const seg = (list, is, pick) => { const s = el('<div class="seg"></div>'); for (const [k, t] of list) { const b = el(`<button type="button" class="${is(k) ? 'on' : ''}" aria-pressed="${!!is(k)}">${t}</button>`); b.onclick = () => { pick(k); build(); changed(); }; s.append(b); } return s; };
 const put = (group, key, v) => { (L()[group] ||= {})[key] = v; };
-const hex = c => /^#[0-9a-f]{6}/i.test(c) ? c.slice(0, 7) : '#ffffff', three = l => l.length <= 3 ? l : [l[0], l[l.length >> 1], l.at(-1)];
-const reset = f => { const b = el('<button type="button" class="x" title="Eski haline dön">↺</button>'); b.onclick = () => { f(); build(); changed(); }; return b; };
+const hex = c => /^#[0-9a-f]{6}/i.test(c) ? c.slice(0, 7) : '#ffffff', three = l => l.length <= 3 ? l : [l[0], l[l.length >> 1], l.at(-1)], toHex = v => '#' + v.map(x => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, '0')).join(''), toVec = h => [1, 3, 5].map(i => +(parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3));
+const reset = f => btn('↺', () => { f(); build(); changed(); }, 'Eski haline dön'); 
+function swatches(label, list, set, undo){ const r = el(`<div class="cl"><span>${label}</span></div>`), now = list.map(hex); now.forEach((c, i) => { const p = el(`<input type="color" value="${c}" aria-label="${label} ${i + 1}">`); p.oninput = () => { now[i] = p.value; set([...now], i); changed(); }; r.append(p); }); if (undo) { const b = reset(undo); b.className = 'x'; r.append(b); } return r; }
+function kitSet(k, v){ (S.kits[S.rar] ||= {})[k] = v; dressKits(); }
 function colors(label, key, start, one){
-  const now = L().colors?.[key], list = one ? [now || start] : [...(now || three(start))], row = el(`<div class="cl"><span>${label}</span></div>`);
-  list.forEach((c, i) => { const p = el(`<input type="color" value="${hex(c)}" aria-label="${label} ${i + 1}">`); p.oninput = () => { list[i] = p.value; put('colors', key, one ? p.value : [...list]); changed(); }; row.append(p); });
-  row.append(reset(() => { delete L().colors?.[key]; })); return row;
+  const now = L().colors?.[key], list = one ? [now || start] : [...(now || three(start))];
+  return swatches(label, list, v => { put('colors', key, one ? v[0] : v); if (isSer(S.rar) && key in T()) kitSet('card', {...KITS[S.rar].card, [key]:one ? v[0] : v, ...(key === 'art' ? {core:v.length > 1 ? [v[0], v[0]] : null} : {})}); },   // a series: the small card is printed in the same colours
+    () => { const was = first(S.rar).colors?.[key]; if (was) put('colors', key, was); else delete L().colors?.[key]; if (S.kits[S.rar]?.card) kitSet('card', {...KITS[S.rar].card, [key]:(KIT0[S.rar] || KIT0[S.kits[S.rar].from]).card[key], ...(key === 'art' ? {core:(KIT0[S.rar] || KIT0[S.kits[S.rar].from]).card.core} : {})}); });
 }
 const shrink = (file, w, h, type) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { const k = Math.min(1, w / i.width, h / i.height) , c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src); ok(c.toDataURL(type, .88)); }; i.onerror = () => no(); i.src = URL.createObjectURL(file); });
-function picture(label, key, hint, type){
-  const row = el(`<div class="cl"><span>${label}<small>${hint}</small></span><label class="file">${L().images?.[key] ? '✓ Değiştir' : 'Seç'}<input type="file" accept="image/*" hidden></label></div>`);
-  row.querySelector('input').onchange = async e => { try { put('images', key, await shrink(e.target.files[0], 1024, 1434, type)); build(); changed(); } catch { say('Bu dosya açılamadı'); } };
-  if (L().images?.[key]) row.append(reset(() => { delete L().images[key]; })); return row;
+
+function picture(label, key, tip, type){
+  const r = el(`<div class="cl"><span>${label}<small>${tip}</small></span><label class="file">${L().images?.[key] ? '✓ Değiştir' : 'Seç'}<input type="file" accept="image/*" hidden></label></div>`);
+  r.querySelector('input').onchange = async e => { try { put('images', key, await shrink(e.target.files[0], 1024, 1434, type)); build(); changed(); } catch { say('Bu dosya açılamadı'); } };
+  if (L().images?.[key]) r.append(reset(() => { delete L().images[key]; })); return r;
 }
-function material([key, label]){
-  const all = L().mats || {}, m = all[key], box = el('<div style="border-top:1px solid #f5eaf1;padding:7px 0"></div>'), def = m && MATS.find(x => x[0] === m.id);
-  const pick = el(`<label class="r" style="grid-template-columns:125px 1fr"><span>${label}</span><select><option value="">Standart</option>${MATS.map(x => `<option value="${x[0]}"${m?.id === x[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></label>`);
-  pick.lastChild.onchange = e => { const v = e.target.value; if (v) put('mats', key, {size:1, power:1, relief:1, holo:.3, shine:.5, ...(m || {}), id:v, a:MATS.find(x => x[0] === v)[2], b:MATS.find(x => x[0] === v)[3]}); else delete L().mats?.[key]; build(); changed(); };
-  box.append(pick);
-  if (def) {
-    const row = el(`<div class="cl"><span><small>${def[4]}</small></span></div>`);
-    for (const k of ['a', 'b']) { const p = el(`<input type="color" value="${m[k]}" aria-label="${label} renk ${k === 'a' ? 1 : 2}">`); p.oninput = () => { m[k] = p.value; changed(); }; row.append(p); }
-    box.append(row, slider('Desen boyu', m.size, .3, 4, v => m.size = v), slider('Güç', m.power, 0, 1, v => m.power = v), slider('Kabartma', m.relief, 0, 3, v => m.relief = v), slider('Parlaklık', m.shine, 0, 1, v => m.shine = v), slider('Üstündeki holo', m.holo, 0, 1, v => m.holo = v));
-  }
-  return box;
+
+/* ---- materials */
+const PAL = [['#ff5d92', '#ffe0ec'], ['#ffb3d1', '#b9d8ff'], ['#7a3be0', '#8ff7ee'], ['#1b0d5a', '#d04dff'], ['#0b86c9', '#d9fbff'], ['#0f6b5c', '#7dffcf'], ['#2f9a6a', '#fff3b0'], ['#e2a52a', '#fff6d2'], ['#ff7a1a', '#ffe14d'], ['#a00e2a', '#ff8a9c'], ['#7a4524', '#f3d59a'], ['#23262e', '#8f9bb0'], ['#0b0a12', '#ffc93c'], ['#f7f5f2', '#5b6070'], ['#ffffff', '#ffd9f4'], ['#143a7a', '#f4f8ff']];
+const mat = id => MATS.find(m => m[0] === id), blank = (id, was) => ({size:1, power:1, relief:1, holo:.3, shine:.5, ...(was || {}), id, a:S.keep && was ? was.a : mat(id)[2], b:S.keep && was ? was.b : mat(id)[3]}), slot = () => L().mats?.[S.part]; let clip = null, group = '', find = '';
+let galTop = 0;
+const setMat = (part, m) => { if (m) put('mats', part, m); else delete L().mats?.[part]; };
+function dice(){
+  const any = l => l[Math.random() * l.length | 0], p = any(PAL), q = any(PAL), side = m => ({...m, size:+(.7 + Math.random() * 1.3).toFixed(2), holo:+(Math.random() * .8).toFixed(2)});
+  setMat('frame', side({...blank(any(MATS)[0]), a:p[0], b:p[1]})); setMat('art', side({...blank(any(MATS)[0]), a:q[0], b:q[1]})); if (Math.random() < .5) setMat('edge', {...blank(any(MATS)[0]), a:p[1], b:p[0]}); else setMat('edge'); build(); changed(); say('🎲 Beğenmezsen tekrar bas, ya da ↩️');
 }
+const pic = m => { try { return `background-image:url('${thumbs.thumb(m.id, m.a, m.b, m.size || 1, m.relief ?? 1)}')`; } catch (e) { console.error(e); return ''; } };
+// the gallery is made once; its pictures appear one after another
+const gallery = el('<div><div class="cl"><input type="search" placeholder="🔍 Materyal ara (örn. çiçek, altın, kedi)" aria-label="Materyal ara"></div><div class="seg"></div><div class="gal"></div></div>'), tiles = new Map(), plain = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+const WORDS = {sakura:'çiçek pembe', daisy:'çiçek', paws:'kedi', calico:'kedi', fish:'kedi', wicker:'kedi sepet', kintsugi:'altın', leaf:'altın', deco:'altın', selcuk:'altın türk', cini:'türk seramik', kilim:'türk halı', ebru:'türk', nazar:'türk göz mavi', hearts:'aşk', flake:'kış yılbaşı', knit:'kış yılbaşı kazak', candy:'yılbaşı', leopard:'kedi hayvan', tiger:'kedi hayvan', snake:'hayvan', galaxy:'uzay yıldız', cosmos:'uzay', meteor:'uzay', starfoil:'yıldız'};
+for (const m of MATS) { const d = el(`<div><button type="button" title="${esc(m[4])}"><i></i>${m[1]}</button><button type="button" class="fav" aria-label="${m[1]}: favori">★</button></div>`); d.children[0].onclick = () => { setMat(S.part, {...(S.part === 'cat' ? {mix:'multiply'} : {}), ...blank(m[0], slot())}); build(); changed(); }; d.children[1].onclick = () => { S.favs = S.favs.includes(m[0]) ? S.favs.filter(x => x !== m[0]) : [...S.favs, m[0]]; store(); sift(); }; tiles.set(m[0], d); gallery.children[2].append(d); }
+gallery.children[2].addEventListener('scroll', () => { if (gallery.isConnected) galTop = gallery.children[2].scrollTop; });
+gallery.querySelector('input').oninput = e => { find = plain(e.target.value.trim()); sift(); };
+function sift(){
+  gallery.children[1].replaceChildren(...[['', `Hepsi (${MATS.length})`], ['fav', `★ Favoriler (${S.favs.length})`], ...GROUPS].map(([k, t]) => { const b = btn(t, () => { group = k; sift(); }); b.classList.toggle('on', group === k); return b; })); let n = 0;
+  for (const m of MATS) { const d = tiles.get(m[0]), on = (!group || (group === 'fav' ? S.favs.includes(m[0]) : m[5] === group)) && (!find || plain([m[0], m[1], m[4], WORDS[m[0]] || '', GROUPS.find(g => g[0] === m[5])[1]].join(' ')).includes(find)); d.style.display = on ? '' : 'none'; n += on; d.children[0].classList.toggle('on', slot()?.id === m[0]); d.children[1].classList.toggle('on', S.favs.includes(m[0])); }
+  gallery.children[2].dataset.n = n;
+}
+(async () => { for (const m of MATS) { while (painting || S.tab !== 'mat') await new Promise(r => setTimeout(r, 120)); tiles.get(m[0]).querySelector('i').style.cssText = pic({id:m[0]}); await new Promise(r => setTimeout(r, 8)); } })();
+function tabMat(){
+  const all = L().mats || {}, m = slot(), chips = el('<div class="parts"></div>'), name = PARTS.find(p => p[0] === S.part)[1];
+  for (const [k, t] of PARTS) { const b = el(`<button type="button" class="${k === S.part ? 'on' : ''}" title="${all[k] ? mat(all[k].id)?.[1] : 'Standart'}"><i style="${all[k] ? pic(all[k]) : ''}"></i>${t}</button>`); b.onclick = () => { S.part = k; build(); store(); }; chips.append(b); }
+  const out = [hint('Bir parça seç (kartın üstüne de tıklayabilirsin), sonra aşağıdan materyal ver'), chips];
+  const keep = el(`<label class="cl"><input type="checkbox"${S.keep ? ' checked' : ''}><span>Materyal değişince renklerim kalsın</span></label>`); keep.firstChild.onchange = e => { S.keep = e.target.checked; store(); };
+  out.push(gallery, keep);
+  if (m) {
+    const def = {size:1, power:1, relief:1, shine:.5, holo:.3, turn:0, tilt:1, light:1, metal:0}, sl = (t, k, a, b, st) => slider(t, m[k] ?? def[k], a, b, v => { m[k] = v; }, def[k], st), pal = el('<div class="pal"></div>');
+    PAL.forEach(p => { const b = el(`<button type="button" title="Bu renkleri kullan" aria-label="Renk çifti ${p.join(' ')}" style="background:linear-gradient(105deg,${p[0]} 50%,${p[1]} 50%)"></button>`); b.onclick = () => { [m.a, m.b] = p; build(); changed(); }; pal.append(b); });
+    out.push(h2(`${name}: ${mat(m.id)[1]}`), swatches(mat(m.id)[4], [m.a, m.b], v => { [m.a, m.b] = v; }, () => { m.a = mat(m.id)[2]; m.b = mat(m.id)[3]; }), pal,
+      row(btn('⇄ Renkleri değiştir', () => { [m.a, m.b] = [m.b, m.a]; build(); changed(); }), btn('Kopyala', () => { clip = copy(m); build(); say('Kopyalandı, başka parçada Yapıştır\'a bas'); }), clip && btn('Yapıştır', () => { setMat(S.part, copy(clip)); build(); changed(); }), btn('Her parçaya ver', () => { for (const [k] of PARTS) if (!['cat', 'name', 'badge', 'back'].includes(k)) setMat(k, copy(m)); build(); changed(); }, 'Kedi, yazılar ve arka yüz hariç'), btn('✕ Kaldır', () => { setMat(S.part); build(); changed(); })),
+      sl('Desen boyu', 'size', .3, 4), sl('Açı', 'turn', -180, 180, 1), sl('Güç', 'power', 0, 1), sl('Kabartma', 'relief', 0, 3), sl('Parlaklık', 'shine', 0, 1), sl('Metallik', 'metal', -1, 1), sl('Işık', 'light', .3, 2), sl('Eğmeye tepki', 'tilt', 0, 3), sl('Üstündeki holo', 'holo', 0, 1),
+      el('<small>Altındaki baskıyla karışımı</small>'), seg([['', 'Kapla'], ['multiply', 'Çarp'], ['screen', 'Aydınlat'], ['overlay', 'Kaynaştır']], k => (m.mix || '') === k, k => { if (k) m.mix = k; else delete m.mix; }));
+  } else out.push(h2(`${name}: standart`), row(clip && btn('Yapıştır', () => { setMat(S.part, copy(clip)); build(); changed(); })));
+  sift(); return out;
+}
+
+/* ---- the other tabs */
+function tabColor(){
+  const P = CONFIG.parts, r = baseOf(S.rar), t = T(), sh = shiny(), bodyC = isSer(S.rar) ? t.frame : sh ? S.off.includes('frame') ? t.flat : P.bodyColor[r] : t.frame, l = L();
+  return [h2('Baskı renkleri'), colors('Çerçeve', 'frame', bodyC), colors('İç kenarlık', 'edge', P.edgeColor[r] || t.win, true), colors('Resmin arkası', 'art', t.art), colors('İsim plakası', 'plate', t.plate), colors('İsim yazısı', 'name', t.name), colors('Rozet', 'badge', t.badge), colors('Logo yazısı', 'brand', t.brand, true), colors('Kartın kalınlığı', 'side', CONFIG.sideColor[r], true),
+    ...(sh ? [h2('Işık ve çizgi renkleri'), swatches('İnce çizgiler', [l.line || (r === 'mythic' ? '#4a0618' : '#4a2800')], v => { l.line = v[0]; }, () => back('line')), swatches('İsmin arkasındaki parıltı', [glowHex(l.glow)], v => { l.glow = v[0]; }, () => back('glow')), swatches('Kenarda dönen ışık', [toHex(l.rimLight || [1, .4, .3])], v => { l.rimLight = toVec(v[0]); }, () => back('rimLight')), swatches('Güneş ışınları ve folyo', [toHex(l.ray || [.7, .5, .4])], v => { l.ray = toVec(v[0]); }, () => back('ray'))] : []),
+    swatches('Sim renkleri', l.flakes || FLAKE[S.rar].slice(0, 3).map(v => toHex(v.map(x => x / 255))), v => { l.flakes = v; }, () => back('flakes')), swatches('Uçuşan yıldızlar', l.tones || ['#ffffff', '#ffe9a0'], v => { l.tones = v; }, () => back('tones'))];
+}
+const back = k => { const f = first(S.rar)[k]; if (f === undefined) delete L()[k]; else L()[k] = f; }, glowHex = g => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(g || ''); return m ? toHex(m.slice(1).map(v => v / 255)) : g || '#ffb0d0'; };
+function tabShine(){
+  const r = baseOf(S.rar), l = L(), pw = l.power || {}, fin = l.finish || {}, sh = shiny(), top = ['mythic', 'legendary'].includes(r), coat = sh ? 'shiny' : S.fx.includes('lam') ? 'lam' : 'plain', P = CONFIG.parts, was = first(S.rar);
+  const base = k => (typeof POWER[k] === 'number' ? POWER[k] : POWER[k][r]) ?? (k === 'holoFrame' ? {common:.1, uncommon:.12, rare:.16}[r] : 0) ?? 0, power = (t, k, max, min = 0) => slider(t, pw[k] ?? base(k), min, max, v => put('power', k, v), was.power?.[k] ?? base(k)), f = (t, k, d, a, b) => slider(t, fin[k] ?? d, a, b, v => put('finish', k, v), d);
+  const surf = (t, k) => { const std = Array.isArray(P[k]) ? P[k] : P[k][r], now = l.parts?.[k] || std, set = i => v => { const n = [...(L().parts?.[k] || std)]; n[i] = v; put('parts', k, n); }; return [el(`<small style="margin-top:9px"><b>${t}</b></small>`), slider('Gökkuşağı', now[0], 0, 1, set(0), std[0]), slider('Matlık', now[1], .04, 1, set(1), std[1]), slider('Metal', now[2], 0, 1, set(2), std[2])]; };
+  return [h2('Parıltı'), ...(sh ? [power('Metal', 'metal', 2), power('Işık yansıması', 'reflect', 1, -.6), power('İsim parlaması', 'name', 1)] : [power('Kâğıt dokusu', 'paper', 2)]), power('Çerçevede holo', 'holoFrame', 1.2), power('Resimde holo', 'holoArt', 1.2), ...(top ? [power('Sedef kenarlık', 'edge', 1), power('Kenarda dönen ışık', 'rim', 4)] : []),
+    h2('Cila'), f('Cila', 'coat', CONFIG.clearcoat[coat], 0, 1), f('Cila matlığı', 'coatRough', CONFIG.clearcoatRoughness[coat], .02, .7), f('Gökkuşağı filmi', 'film', CONFIG.iridescence, 0, 1), f('Kendi ışığı', 'selfLight', CONFIG.selfLight, 0, .8),
+    h2('Yüzeyler'), ...surf('Çerçeve', sh ? 'body' : 'satin'), ...surf('Resmin arkası', sh ? 'art' : 'paper'), ...(sh ? surf('İsim yazısı', 'name') : []), ...surf('İsim plakası', 'plate'), ...surf('Kedi', 'cat'),
+    btn('↺ Bu sayfayı sıfırla', () => { for (const k of ['power', 'finish', 'parts']) back(k); build(); changed(); })];
+}
+function tabFx(){
+  const l = L(), k0 = card(), d = fx.effectsOf({...k0, rarity:baseOf(S.rar)}, app.kit, {...l, fx:undefined}), was = first(S.rar).fx || {}, s = (t, k, max, st = .01) => slider(t, +(l.fx?.[k] ?? d[k] ?? 0), 0, max, v => put('fx', k, v), +(was[k] ?? d[k] ?? 0), st);
+  return [hint('Bu ayarlar bu kartın her kopyasında geçerli olur. Hareketli efekt çoğaldıkça telefon ısınır.'), h2('Işık'), ...(shiny() ? [s('Güneş ışınları', 'rays', 1), s('Folyo çizgileri', 'foil', 1), s('Sedef dalgası', 'pearl', 1), s('Geçen parlama', 'sweep', 1)] : []), s('Kedi renk değiştirsin', 'hue', 1, 1),
+    h2('Uçuşanlar'), s('Yanıp sönen yıldız', 'stars', 150, 1), s('Işıltı', 'sparkle', 100, 1), s('Süzülen yıldız', 'floaters', 40, 1), s('Kar', 'snow', 150, 1), s('Yağmur', 'rain', 200, 1), h2('Gökyüzü'), s('Güneş', 'sun', 1), s('Bulut', 'cloud', 1), s('Sis', 'fog', 1), s('Gece', 'night', 1), s('Fırtına', 'storm', 1, 1),
+    h2('Sim'), seg([['flakesFrame', 'Çerçevede'], ['flakesArt', 'Resimde']], k => l.fx?.[k] ?? d[k], k => put('fx', k, !(l.fx?.[k] ?? d[k]))), btn('↺ Efektleri sıfırla', () => { back('fx'); build(); changed(); })];
+}
+const tabPic = () => [picture('Çerçeve resmi', 'frame', 'Bütün kartı kaplar, 1000×1400 iyi olur', 'image/jpeg'), picture('Resmin arka planı', 'art', 'Kedinin arkasına gelir', 'image/jpeg'), picture('Üst katman', 'over', 'Şeffaf PNG: süs, desen, kenarlık. Kedi ve isim üstte kalır', 'image/png'), btn('🖌️ Elle çiz', () => openPad())];
+function tabBox(){
+  const k = S.rar;
+  const maker = [h2('➕ Yeni seri yap'), hint('Var olan bir seriden başlar, sonra istediğin gibi değiştirirsin'), el('<div class="r2"><span>Adı</span><input type="text" id="nT" maxlength="18" placeholder="Okyanus"></div>'), el('<div class="r2"><span>Emojisi</span><input type="text" id="nE" maxlength="4" placeholder="🌊"></div>'), el(`<div class="r2"><span>Şundan başla</span><select id="nF">${Object.keys(KIT0).map(x => `<option value="${x}">${title(x)}</option>`).join('')}</select></div>`), btn('Seriyi oluştur', () => {
+    const t = $('#nT').value.trim(), from = $('#nF').value; if (!t) return say('Önce bir ad yaz'); let id = plain(t).replace(/[^a-z0-9]/g, '') || 'seri'; while (cards().includes(id)) id += '2';
+    S.kits[id] = {from, t, e:$('#nE').value.trim() || '✨', label:t.toLocaleUpperCase('tr') + ' SERİSİ'}; dressKits(); S.rar = id; L(); build(); changed(); say(t + ' serisi hazır, renk ve materyal verebilirsin'); })];
+  if (!isSer(k)) return [hint('Paket sadece özel seri kartlarında var. Yukarıdaki listeden bir özel seri seç ya da yenisini yap.'), ...maker];
+  const K = KITS[k], img = el('<img class="box" alt="Paketin görünüşü">'), draw = () => { clearTimeout(tabBox.t); tabBox.t = setTimeout(async () => { try { img.src = await app.makeKitPic(k); } catch (e) { console.error(e); } }, 60); }, set = (key, v) => { kitSet(key, v); draw(); }, was = key => { if (S.kits[k]) { delete S.kits[k][key]; dressKits(); } }; draw();
+  const text = (t, key, max) => { const i = el(`<div class="r2"><span>${t}</span><input type="text" maxlength="${max}" value="${esc(K[key])}"></div>`); i.lastChild.oninput = e => { set(key, e.target.value); if (key === 't') { kitSet('label', e.target.value.toLocaleUpperCase('tr') + ' SERİSİ'); } who(); changed(); }; return i; };
+  return [img, btn('📦 3D paketi aç ve dene', () => playBox(k)), h2('Paket'), text('Adı', 't', 18), text('Emojisi', 'e', 4), swatches('Karton', K.box, v => set('box', v), () => was('box')), swatches('Folyo baskı', [K.foil], v => set('foil', v[0]), () => was('foil')), swatches('Amblem', [K.a, K.b], v => { set('a', v[0]); set('b', v[1]); }, () => { was('a'); was('b'); }), swatches('Çıkartmanın zemini', [K.ink], v => set('ink', v[0]), () => was('ink')), swatches('Işık', [K.glow], v => set('glow', v[0]), () => was('glow')), swatches('Kapalı kartın arkası', K.art, v => set('art', v), () => was('art')),
+    el('<small>Amblemin şekli</small>'), seg(Object.keys(app.SHAPES).filter(x => !app.SHAPES[x].some(q => q.gem)).map(x => [x, {heart:'Kalp', star:'Yıldız', paw:'Pati', flower:'Çiçek', ear:'Kulak', bow:'Fiyonk', crown:'Taç', snow:'Kar', pearl:'İnci', planet:'Gezegen'}[x] || x]), x => K.shape === x, x => set('shape', x)),
+    el('<small>İçinden çıkan sleeve</small>'), seg(Object.entries(app.SLEEVES).filter(([, s]) => s.slot).map(([x, s]) => [x, s.e + ' ' + s.t]), x => K.sleeve === x, x => set('sleeve', x)),
+    S.kits[k]?.from && btn('🗑️ Bu seriyi sil', () => { delete S.kits[k]; delete S.looks[k]; dressKits(); build(); changed(); say('Silindi. ↩️ ile geri gelir'); }), ...maker].filter(Boolean);
+}
+async function playBox(k){   // the real opening, on top of the card
+  if (boxing) return; while (painting) await new Promise(r => setTimeout(r, 40)); const doc = win.document, host = doc.createElement('div'), K = KITS[k]; host.id = 'boxHost'; boxing = {}; 
+  const end = () => { if (!boxing) return; boxing.b?.destroy(); boxing = null; host.remove(); painted = ''; ctl = null; show(); };
+  try {
+    const [faces, cv] = await Promise.all([app.kitFaces(k), app.kitBack(k)]); ctl?.unmount(); ctl = null; doc.body.append(host); const c = () => scene.getBoundingClientRect();
+    boxing.b = await boxes.openBox({host, scene, kit:K, shapes:app.SHAPES, sleeve:app.SLEEVES[K.sleeve], faces, card:cv, alive:() => !!boxing, places:() => { const r = c(), w = r.width * .46, h = w * 1.4, y = r.top + r.height / 2 - h / 2; return [-.55, .55].map(d => new win.DOMRect(r.left + r.width / 2 + d * w * 1.1 - w / 2, y, w, h)); }, onTap(){}, onOpen(){}, done:() => setTimeout(end, 300)}); say('Sürükle: çevir · Dokun: aç');
+  } catch (e) { console.error(e); end(); say('Paket açılamadı'); }
+}
+function tabTest(){
+  const parts = app.PAR(S.rar), sh = shiny(), name = el(`<div class="r2"><span>Kedinin adı</span><input type="text" maxlength="24" value="${esc(S.name)}"></div>`), photo = el('<div class="cl"><span>Denemelik fotoğraf</span><label class="file">Seç<input type="file" accept="image/*" hidden></label></div>');
+  name.lastChild.oninput = e => { S.name = e.target.value; changed(); }; photo.querySelector('input').onchange = async e => { try { S.photo = await shrink(e.target.files[0], 700, 900, 'image/jpeg'); build(); changed(); } catch { say('Bu dosya açılamadı'); } }; if (S.photo) photo.append(reset(() => { S.photo = null; }));
+  const names = app.db.cards.slice(0, 6).map((c, i) => [i, esc(c.name)]);
+  return [hint('Buradakiler sadece deneme için, tasarıma yazılmaz'), h2('Kedi'), S.photo ? '' : seg(names, i => S.cat === i, i => { S.cat = i; S.name = app.db.cards[i].name; }), name, photo, seg([['s', '🌈 Shiny kedi']], () => S.shinyCat, () => { S.shinyCat = !S.shinyCat; }),
+    ...(parts.length ? [h2('Parıltı katmanları'), hint('Gerçek kartlarda zarla çıkar'), seg(parts.map(k => [k, app.LAYER_NAME[k]]), k => sh ? !S.off.includes(k) : S.fx.includes(k), k => { const key = sh ? 'off' : 'fx'; S[key] = S[key].includes(k) ? S[key].filter(x => x !== k) : [...S[key], k]; })] : []),
+    h2('Sleeve'), seg([['', 'Yok'], ...Object.entries(app.SLEEVES).map(([k, s]) => [k, s.e + ' ' + s.t])], k => k === S.sleeve, k => { S.sleeve = k; if (!app.SLEEVES[k]?.slot) S.charm = ''; }), ...(app.SLEEVES[S.sleeve]?.slot ? [el('<small>Charm</small>'), seg([['', 'Yok'], ...Object.keys(app.CHARMS).slice(0, 24).map(k => [k, typeof app.CHARMS[k] === 'string' && app.CHARMS[k].length < 5 ? app.CHARMS[k] : k])], k => k === S.charm, k => { S.charm = k; })] : []),
+    h2('Hava'), seg([['', 'Yok'], ...Object.entries(app.kit.WX).map(([k, w]) => [k, w[0]])], k => k === S.wx, k => { S.wx = k; }), h2('Dönem'), seg([['', 'Yok'], ...Object.entries(app.kit.SEASON_EMOJI)], k => k === S.season, k => { S.season = k; })].filter(Boolean);
+}
+function tabSaved(){
+  const name = el('<input type="text" maxlength="30" placeholder="Tasarımın adı" aria-label="Tasarımın adı">'), list = el('<div class="sv"></div>');
+  S.saved.forEach((d, i) => { const e = el(`<div>${d.pic ? `<img src="${d.pic}" alt="">` : ''}<b>${esc(d.n)}</b><br></div>`); e.append(btn('Uygula', () => { S.looks[S.rar] = {...copy(d.look), ...(isSer(S.rar) ? {base:SER[S.rar].base} : {})}; if (!isSer(S.rar)) for (const k of ['base', 'gold']) delete S.looks[S.rar][k]; build(); changed(); say(`${title(S.rar)} kartına uygulandı`); }), btn('Sil', () => { if (confirm(`"${d.n}" silinsin mi?`)) { S.saved.splice(i, 1); store(); build(); } })); list.append(e); });
+  const other = el(`<select aria-label="Başka karttan al"><option value="">Kart seç…</option>${cards().filter(k => k !== S.rar && (S.looks[k] || isSer(k))).map(k => `<option value="${k}">${title(k)}</option>`).join('')}</select>`); other.onchange = () => { const l = copy(L(other.value)); if (isSer(S.rar)) l.base = SER[S.rar].base; else { delete l.base; delete l.gold; } S.looks[S.rar] = l; build(); changed(); say('Alındı'); };
+  return [h2('Bu tasarımı sakla'), row(name, btn('⭐ Sakla', () => { S.saved.unshift({n:name.value.trim() || title(S.rar), look:copy(L()), pic:ctl ? small() : ''}); store(); build(); say('Saklandı'); })), S.saved.length ? list : hint('Henüz saklanan tasarım yok. Farklı denemelerini burada biriktirebilirsin.'), h2('Başka bir kartın tasarımını al'), other,
+    h2('Sıfırla'), row(btn(`🗑️ ${title(S.rar)} tasarımını sıfırla`, () => { S.looks[S.rar] = first(S.rar); if (KIT0[S.rar]) delete S.kits[S.rar]; dressKits(); build(); changed(); say('Sıfırlandı. ↩️ ile dönebilirsin'); })),
+    h2('Kısayollar'), el('<small><kbd>Ctrl Z</kbd> geri al · <kbd>Ctrl Y</kbd> ileri · <kbd>F</kbd> çevir · <kbd>Boşluk</kbd> kendi dönsün · <kbd>0</kbd> düzelt · <kbd>E</kbd> basılı tut: eski hali · <kbd>D</kbd> zemin · <kbd>R</kbd> şaşırt beni · tekerlek: yakınlaştır · ayarın adına çift tıkla: eski değer</small>')];
+}
+function small(){ ctl.snap(); const c = document.createElement('canvas'), src = scene.querySelector('canvas.card3d'); c.width = 200; c.height = Math.round(200 * src.height / src.width); ctl.snap(); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c.toDataURL('image/webp', .8); }
+async function showAll(){   // every card once, as it looks now
+  if (boxing) return; const a = $('#all'), g = el('<div class="g"></div>'), top = el('<div class="cl"><span><b>Bütün kartlar</b> · birine tıkla, onu düzenle</span></div>'); top.append(btn('✕ Kapat', () => a.classList.remove('on'))); a.replaceChildren(top, g); a.classList.add('on');
+  while (painting) await new Promise(r => setTimeout(r, 40)); painting = true; const was = {...pose}; Object.assign(pose, HOME);
+  try { for (const k of cards()) { if (!a.classList.contains('on')) break; const n = await mount(k, tidy(copy(S.looks[k] || first(k))), !!ctl, '', ''); if (!n) continue; ctl = n; const b = el(`<button type="button"><img src="${small()}" alt="">${title(k)}</button>`); b.onclick = () => { S.rar = k; a.classList.remove('on'); build(); changed(); }; g.append(b); } } catch (e) { console.error(e); }
+  Object.assign(pose, was); painting = false; painted = ''; show();
+}
+
+const TABS = {mat:['💎', 'Materyal', tabMat], col:['🎨', 'Renk', tabColor], shine:['✨', 'Parlaklık', tabShine], fx:['🌟', 'Efekt', tabFx], pic:['🖼️', 'Çizim', tabPic], box:['📦', 'Paket', tabBox], test:['🧪', 'Deneme', tabTest], saved:['⭐', 'Tasarımlar', tabSaved]};
+function who(){ $('#who').innerHTML = `<optgroup label="Nadirlikler">${RAR.map(k => `<option value="${k}">${CAP[k]}</option>`).join('')}</optgroup><optgroup label="Özel seriler">${Object.keys(KITS).map(k => `<option value="${k}">${esc(title(k))}</option>`).join('')}</optgroup>`; $('#who').value = S.rar; }
+$('#who').onchange = e => { S.rar = e.target.value; S.off = []; S.fx = []; build(); changed(); };
+let shown = '';
 function build(){
-  const opened = Object.fromEntries([...document.querySelectorAll('#ui details')].map(d => [d.dataset.t, d.open])), top = $('#panel').scrollTop, r = S.rar, T = CV[r], P = CONFIG.parts, l = L(), pw = l.power || {}, fin = l.finish || {}, sh = shiny();
-  const coat = sh ? 'shiny' : S.fx.includes('lam') ? 'lam' : 'plain', base = k => typeof POWER[k] === 'number' ? POWER[k] : POWER[k][r];
-  const power = (label, k, max, min = 0) => slider(label, pw[k] ?? base(k) ?? 0, min, max, v => put('power', k, v));
-  const parts = app.PAR(r), layers = sh ? parts.map(k => [k, app.LAYER_NAME[k]]) : parts.map(k => [k, app.LAYER_NAME[k]]);
-  const list = [
-    section('🃏 Kart', true, seg(RAR.map(k => [k, CAP[k]]), k => k === r, k => { S.rar = k; S.off = []; S.fx = []; }),
-      el('<small>Hangi parıltı katmanları açık olsun (gerçek kartlarda zarla çıkar)</small>'), seg(layers, k => sh ? !S.off.includes(k) : S.fx.includes(k), k => { const key = sh ? 'off' : 'fx'; S[key] = S[key].includes(k) ? S[key].filter(x => x !== k) : [...S[key], k]; }),
-      (() => { const i = el(`<label class="r" style="grid-template-columns:125px 1fr"><span>Kedinin adı</span><input type="text" maxlength="24" value="${esc(S.name)}"></label>`); i.lastChild.oninput = e => { S.name = e.target.value; changed(); }; return i; })(),
-      (() => { const f = el(`<div class="cl"><span>Denemelik fotoğraf</span><label class="file">Seç<input type="file" accept="image/*" hidden></label></div>`); f.querySelector('input').onchange = async e => { try { S.photo = await shrink(e.target.files[0], 700, 900, 'image/jpeg'); build(); changed(); } catch { say('Bu dosya açılamadı'); } }; if (S.photo) f.append(reset(() => { S.photo = null; })); return f; })()),
-    section('💎 Materyaller', true, el('<small>Kartın her parçasına ayrı bir materyal seç</small>'), PARTS.map(material)),
-    section('🎨 Renkler', false, colors('Çerçeve', 'frame', sh ? (S.off.includes('frame') ? T.flat : P.bodyColor[r]) : T.frame), colors('İç kenarlık', 'edge', P.edgeColor[r] || T.win, true), colors('Resmin arkası', 'art', T.art), colors('İsim plakası', 'plate', T.plate), colors('İsim yazısı', 'name', T.name), colors('Rozet', 'badge', T.badge), colors('Logo yazısı', 'brand', T.brand, true), colors('Kartın kalınlığı', 'side', CONFIG.sideColor[r], true)),
-    section('✨ Parlaklık', false, sh && [power('Metal', 'metal', 2), power('Işık yansıması', 'reflect', 1, -.6), power('İsim parlaması', 'name', 1)], power('Çerçevede holo', 'holoFrame', 1.2), power('Resimde holo', 'holoArt', 1.2), ['mythic', 'legendary'].includes(r) && [power('Sedef/altın kenarlık', 'edge', 1), power('Dış ışık', 'rim', 4)], !sh && power('Kâğıt dokusu', 'paper', 2),
-      slider('Cila', fin.coat ?? CONFIG.clearcoat[coat], 0, 1, v => put('finish', 'coat', v)), slider('Cila matlığı', fin.coatRough ?? CONFIG.clearcoatRoughness[coat], .02, .7, v => put('finish', 'coatRough', v)), slider('Gökkuşağı filmi', fin.film ?? CONFIG.iridescence, 0, 1, v => put('finish', 'film', v)), slider('Kendi ışığı', fin.selfLight ?? CONFIG.selfLight, 0, .8, v => put('finish', 'selfLight', v)), reset(() => { delete l.power; delete l.finish; })),
-    section('🖼️ Kendi çizimin', false, picture('Çerçeve resmi', 'frame', 'Bütün kartı kaplar, 1000×1400 iyi olur', 'image/jpeg'), picture('Resmin arka planı', 'art', 'Kedinin arkasına gelir', 'image/jpeg'), picture('Üst katman', 'over', 'Şeffaf PNG: süs, desen, kenarlık. Kedi ve isim üstte kalır', 'image/png'), (() => { const b = el('<button type="button">🖌️ Elle çiz</button>'); b.onclick = openPad; return b; })()),
-    section('🛡️ Sleeve ve ortam', false, el('<small>Sadece deneme için, ayarlara yazılmaz</small>'), seg([['', 'Sleeve yok'], ...Object.entries(app.SLEEVES).map(([k, s]) => [k, s.e + ' ' + s.t])], k => k === S.sleeve, k => { S.sleeve = k; }), seg([['', 'Hava yok'], ...Object.entries(app.kit.WX).map(([k, w]) => [k, w[0]])], k => k === S.wx, k => { S.wx = k; }), seg([['', 'Dönem yok'], ...Object.entries(app.kit.SEASON_EMOJI)], k => k === S.season, k => { S.season = k; })),
-    (() => { const b = el(`<button type="button">🗑️ ${CAP[r]} ayarlarını sıfırla</button>`); b.onclick = () => { S.looks[r] = {}; build(); changed(); say('Sıfırlandı. Geri al ↩️ ile dönebilirsin'); }; return b; })()
-  ];
-  list.forEach(d => { if (d.dataset.t in opened) d.open = opened[d.dataset.t]; }); $('#ui').replaceChildren(...list); $('#panel').scrollTop = top;
+  who(); $('#tabs').replaceChildren(...Object.entries(TABS).map(([k, [e, t]]) => { const b = btn(`<b>${e}</b>${t}`, () => { S.tab = k; build(); store(); }); b.classList.toggle('on', S.tab === k); b.setAttribute('aria-pressed', S.tab === k); return b; }));
+  const ui = $('#ui'), at = [S.tab, S.rar].join(), top = shown === at ? ui.scrollTop : 0; shown = at; ui.replaceChildren(...(TABS[S.tab] || TABS.mat)[2]()); ui.scrollTop = top; if (S.tab === 'mat' && gallery.isConnected) gallery.children[2].scrollTop = galTop;
 }
 
 /* ---- drawing by hand: a layer behind the cat and the name */
@@ -166,7 +303,7 @@ async function openPad(){
   const u = $('#under').getContext('2d'); u.clearRect(0, 0, 1000, 1400); ix.clearRect(0, 0, 1000, 1400); undo.length = 0;
   const put = (s, c) => new Promise(ok => { const i = new Image(); i.onload = () => { c.drawImage(i, 0, 0, 1000, 1400); ok(); }; i.onerror = ok; i.src = s; });
   // the card itself, flat, as a guide under the drawing
-  const paint = await load('./card3d-paint.js?v=9'), c = card(), host = await paint.layOut(app.cardHTML(c, true));
+  const paint = await load('./card3d-paint.js?v=11'), c = card(), host = await paint.layOut(app.cardHTML(c, true));
   try { const l = full(), f = await paint.paintFace(host, 'front', c, {...app.kit, TEX:app.drawAll}, CONFIG.parts, {...l, images:{...l.images, over:undefined}}); u.globalAlpha = .75; u.drawImage(f.color, 0, 0, 1000, 1400); u.globalAlpha = 1; } finally { host.remove(); }
   if (L().images?.over) await put(L().images.over, ix);
   $('#pad').classList.add('on');
@@ -181,19 +318,25 @@ $('#pU').onclick = () => { const d = undo.pop(); if (d) ix.putImageData(d, 0, 0)
 $('#pX').onclick = () => { undo.push(ix.getImageData(0, 0, 1000, 1400)); ix.clearRect(0, 0, 1000, 1400); };
 $('#pOK').onclick = () => { const any = ix.getImageData(0, 0, 1000, 1400).data.some((v, i) => i % 4 === 3 && v); if (any) put('images', 'over', ink.toDataURL('image/png')); else delete L().images?.over; $('#pad').classList.remove('on'); build(); changed(); };
 
-/* ---- out and in */
-const result = pictures => { const out = {}; for (const r of RAR) { const l = copy(S.looks[r] || {}); for (const k of Object.keys(l)) if (l[k] && typeof l[k] === 'object' && !Object.keys(l[k]).length) delete l[k]; if (l.images && !pictures) l.images = Object.fromEntries(Object.keys(l.images).map(k => [k, 'RESİM: kaydedilen dosyada'])); if (Object.keys(l).length) out[r] = l; } return out; };
-$('#bCopy').onclick = async () => {
-  const o = result(false), text = JSON.stringify(o); if (text === '{}') return say('Henüz hiçbir şey değiştirmedin');
-  const pics = text.includes('RESİM:'), all = 'Kart atölyesi ayarları (card3d-looks.js):\n' + text;
-  try { await navigator.clipboard.writeText(all); } catch { const t = el('<textarea></textarea>'); t.value = all; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
-  say(pics ? 'Kopyalandı! Kendi resmin de var: 💾 Kaydet ile dosyayı da al' : 'Kopyalandı! Claude\'a yapıştırabilirsin');
-};
-$('#bSave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({maemaeLook:1, looks:result(true)})], {type:'application/json'})); a.download = 'kart-atolyesi.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('İndirilenler klasörüne kaydedildi: kart-atolyesi.json'); };
-$('#bLoad').onchange = async e => { try { const o = JSON.parse(await e.target.files[0].text()); if (!o.maemaeLook) throw 0; S.looks = o.looks; build(); changed(); say('Açıldı'); } catch { say('Bu bir atölye dosyası değil'); } e.target.value = ''; };
 
-build(); show();
-window.atolye = {S, L, build, changed, show, get ctl(){ return ctl; }, get busy(){ return painting; }, result, openPad};
+/* ---- out and in */
+function result(pictures){
+  const out = {LOOKS:{}, SERIES_LOOKS:{}, KITS:{}};
+  for (const k of cards()) { if (!S.looks[k]) continue; const l = tidy(copy(S.looks[k])); if (l.images && !pictures) l.images = Object.fromEntries(Object.keys(l.images).map(i => [i, 'RESİM: kaydedilen dosyada'])); if (isSer(k)) { if (S.kits[k]?.from || JSON.stringify(l) !== JSON.stringify(tidy(first(k)))) out.SERIES_LOOKS[k] = l; } else if (Object.keys(l).length) out.LOOKS[k] = l; }
+  for (const [k, v] of Object.entries(S.kits)) if (Object.keys(v).length) out.KITS[k] = v.from ? {yeni:true, ...KITS[k]} : v;
+  for (const k of Object.keys(out)) if (!Object.keys(out[k]).length) delete out[k]; return out;
+}
+$('#bCopy').onclick = async () => {
+  const text = JSON.stringify(result(false)); if (text === '{}') return say('Henüz hiçbir şey değiştirmedin');
+  const all = 'Kart atölyesi ayarları (LOOKS ve SERIES_LOOKS: card3d-looks.js, KITS: index.html):\n' + text;
+  try { await navigator.clipboard.writeText(all); } catch { const t = el('<textarea></textarea>'); t.value = all; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  say(text.includes('RESİM:') ? 'Kopyalandı! Kendi resmin de var: 💾 ile dosyayı da al' : 'Kopyalandı! Claude\'a yapıştırabilirsin');
+};
+$('#bSave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({maemaeLook:2, looks:S.looks, kits:S.kits, saved:S.saved, result:result(true)})], {type:'application/json'})); a.download = 'kart-atolyesi.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('İndirilenler klasörüne kaydedildi: kart-atolyesi.json'); };
+$('#bLoad').onchange = async e => { try { const o = JSON.parse(await e.target.files[0].text()); if (!o.maemaeLook) throw 0; S.looks = o.looks; S.kits = o.kits || {}; for (const d of o.saved || []) if (!S.saved.some(x => JSON.stringify(x) === JSON.stringify(d))) S.saved.push(d); dressKits(); build(); changed(); say('Açıldı'); } catch { say('Bu bir atölye dosyası değil'); } e.target.value = ''; };
+
+ground(); steps(); build(); show();
+window.atolye = {S, L, build, changed, show, dice, choose, playBox, showAll, get ctl(){ return ctl; }, get busy(){ return painting; }, get boxing(){ return boxing; }, result, openPad};
 </script>
 </body>
 </html>

@@ -2,10 +2,10 @@
    a card is opened. If anything here fails, index.html simply keeps showing the CSS card. */
 import * as THREE from 'three';
 import { HDRLoader } from './vendor/three/HDRLoader.js';
-import { layOut, paintFace } from './card3d-paint.js?v=9';
-import { effectsOf, surface, surfaceUniforms, lookCode, flakeMaterial, flakeGeometry, particleMaterial, particleGeometry, atlasTexture } from './card3d-fx.js?v=9';
-import { makeSleeve, SLEEVE_SCALE } from './card3d-sleeve.js?v=9';
-import { LOOKS } from './card3d-looks.js?v=9';
+import { layOut, paintFace } from './card3d-paint.js?v=11';
+import { effectsOf, surface, surfaceUniforms, lookCode, flakeMaterial, flakeGeometry, particleMaterial, particleGeometry, atlasTexture } from './card3d-fx.js?v=11';
+import { makeSleeve, SLEEVE_SCALE } from './card3d-sleeve.js?v=11';
+import { LOOKS, SERIES_LOOKS } from './card3d-looks.js?v=11';
 
 /* ---------- everything worth tuning ---------- */
 export const CONFIG = {
@@ -53,7 +53,7 @@ export const preload = () => { if (!stage) studioPhoto().catch(() => {}); };
 export const warm = () => { getStage().catch(() => {}); };   // builds the stage before a card is opened
 
 /* renderer, light and card shape are made once and shared by every card: there is only ever one WebGLRenderer */
-function getStage(){
+export function getStage(){
   return stageP ||= makeStage().catch(e => { stageP = null; throw e; });
 }
 async function makeStage(){
@@ -148,7 +148,7 @@ function faceMaterial(s, t, coat, fx, look){
     iridescence:CONFIG.iridescence, iridescenceMap:t.mask, iridescenceIOR:CONFIG.iridescenceIOR, iridescenceThicknessMinimum:CONFIG.iridescenceThickness[0], iridescenceThicknessMaximum:CONFIG.iridescenceThickness[1], iridescenceThicknessMap:s.film,
     clearcoat:CONFIG.clearcoat[coat], clearcoatRoughness:CONFIG.clearcoatRoughness[coat]
   });
-  m.userData.fx = fx; m.onBeforeCompile = surface; if (lookCode(look)) m.defines = {...m.defines, FX_LOOK:''}; polish(m, coat, look); return m;
+  m.userData.fx = fx; m.onBeforeCompile = surface; const code = lookCode(look); if (code) m.defines = {...m.defines, FX_LOOK:code}; polish(m, coat, look); return m;
 }
 function polish(m, coat, look){   // settings of a look that need no new pictures
   const f = look?.finish || {}; m.clearcoat = f.coat ?? CONFIG.clearcoat[coat]; m.clearcoatRoughness = f.coatRough ?? CONFIG.clearcoatRoughness[coat]; m.iridescence = f.film ?? CONFIG.iridescence; m.emissiveIntensity = f.selfLight ?? CONFIG.selfLight;
@@ -170,9 +170,11 @@ const breathe = () => new Promise(r => setTimeout(r));   // let the page draw be
    look: used instead of LOOKS (workshop), quiet: replaces the card on screen without a fade or a nudge → controller, or null when closed meanwhile */
 export async function mount(o){
   const s = await getStage(); if (!o.current()) return null;
+  const own = SERIES_LOOKS[o.card.rarity];   // a special series card is drawn like its base rarity, with its own colours, materials and effects
+  if (own) { const r = o.card.rarity, b = own.base, K = o.kit; o = {...o, look:o.look || own, card:{...o.card, rarity:b}, kit:{...K, CV:{...K.CV, [b]:K.CV[r]}, FLAKE:{...K.FLAKE, [b]:K.FLAKE[r]}}}; }
   if (!o.quiet) current?.unmount();
   let look = o.look || LOOKS[o.card.rarity]; const styled = withLook(o.kit, o.card.rarity, look), needPart = lookCode(look);
-  const {renderer, canvas, scene, camera, group} = s, c = o.card, textures = [], materials = [], shapes = [], extras = [], retune = [];
+  const {renderer, canvas, scene, camera, group} = s, c = o.card, textures = [], materials = [], shapes = [], extras = [], retune = [], zones = [];
   const free = () => { textures.forEach(t => t.dispose()); materials.forEach(m => m.dispose()); shapes.forEach(g => g.dispose()); };
   const shiny = ['epic', 'mythic', 'legendary'].includes(c.rarity), e = effectsOf(c, o.kit, look), still = matchMedia('(prefers-reduced-motion:reduce)').matches, alive3d = e.alive && !still;
   const host = await layOut(o.html); let frontZone;
@@ -181,7 +183,7 @@ export async function mount(o){
     for (const side of ['front', 'back']) {
       const f = await paintFace(host, side, c, styled.kit, styled.parts, look, needPart); await breathe();
       const map = new THREE.CanvasTexture(f.color), mask = new THREE.CanvasTexture(f.mask), zone = new THREE.CanvasTexture(f.zone), part = f.part && new THREE.CanvasTexture(f.part), front = side === 'front', maps = part ? [map, mask, zone, part] : [map, mask, zone];
-      const flakes = [];
+      const flakes = []; zones.push(f.areas);
       if (e.flakesFrame || front && e.flakesArt) flakes.push(new THREE.Points(glitter(s, f.areas, !!e.flakesFrame, front && !!e.flakesArt), s.flakes));
       if (front) frontZone = zone;
       map.colorSpace = THREE.SRGBColorSpace;
@@ -192,7 +194,7 @@ export async function mount(o){
       const values = () => surfaceUniforms(s.shared, zone, f.areas, front ? e : shiny ? {metal:e.metal, reflect:e.reflect, edge:e.edge, rainbowFrame:e.rainbowFrame, pearl:e.pearl, sweep:e.sweep, rim:e.rim} : {paper:e.paper}, c.rarity, look, part, !front);
       const face = faceMaterial(s, {map, mask}, coat, values(), look); materials.push(face);
       retune.push(() => { for (const [k, u] of Object.entries(values())) face.userData.fx[k].value = u.value; polish(face, coat, look); });
-      const g = front && particleGeometry(c, e);
+      const g = front && particleGeometry(c, e, look);
       if (g) {
         const atlas = atlasTexture(o.kit.SEASON_EMOJI[c.season]); textures.push(atlas); shapes.push(g); flakes.push(new THREE.Mesh(g, s.bits));
         const u = s.bits.uniforms, w = f.areas.win; u.uAtlas.value = atlas; u.fxZone.value = zone; u.uWin.value.set(w.x, w.y, w.w, w.h);
@@ -207,15 +209,15 @@ export async function mount(o){
   const z = CONFIG.thickness / 2 + .0004, front = new THREE.Mesh(s.face, materials[0]), back = new THREE.Mesh(s.face, materials[1]);
   front.position.z = z; back.position.z = -z; back.rotation.y = Math.PI;
   extras[0].forEach(m => front.add(m)); extras[1].forEach(m => back.add(m));
-  const fu = s.flakes.uniforms; fu.uZone.value = frontZone; fu.uPal.value = o.kit.FLAKE[c.rarity].map(p => new THREE.Vector3(...p).divideScalar(255)); fu.uGain.value = shiny ? 1.4 : 2.4; fu.uCover.value = shiny ? 0 : 1;
+  const fu = s.flakes.uniforms; fu.uZone.value = frontZone; fu.uPal.value = (look?.flakes ? Array.from({length:6}, (_, i) => { const n = parseInt(look.flakes[i % look.flakes.length].slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }) : o.kit.FLAKE[c.rarity]).map(p => new THREE.Vector3(...p).divideScalar(255)); fu.uGain.value = shiny ? 1.4 : 2.4; fu.uCover.value = shiny ? 0 : 1;
   group.clear(); group.add(new THREE.Mesh(s.body, materials[2]), front, back);
   // the sleeve: made when the card has one, or later while the card is open
   let slv = null, dress = null;   // dress: the sleeve goes on or bursts, {t: 0..1, out}
   const fit = t => group.scale.setScalar(1 + (SLEEVE_SCALE - 1) * t);
-  function setSleeve(k, how){
-    ctl.sleeve = k || '';
+  function setSleeve(k, how, charm = ''){
+    ctl.sleeve = k || ''; ctl.charm = charm;
     if (how === 'out' && slv && !still) dress = {t:0, out:true};
-    else { slv?.free(); slv = dress = null; fit(k ? 1 : 0); if (k) { slv = makeSleeve(s, o.kit.SLEEVES[k], o.kit.SHAPES); group.add(slv.group); if (how === 'in' && !still) { dress = {t:0}; fit(0); } slv.pose(dress ? 0 : 1); } }
+    else { slv?.free(); slv = dress = null; fit(k ? 1 : 0); if (k) { slv = makeSleeve(s, o.kit.SLEEVES[k], o.kit.SHAPES, charm); group.add(slv.group); if (how === 'in' && !still) { dress = {t:0}; fit(0); } slv.pose(dress ? 0 : 1); } }
     if (alive) { dirty = true; kick(); }
   }
   function dressStep(dt){
@@ -242,7 +244,7 @@ export async function mount(o){
   function draw(){
     const L = s.shared, k = v => Math.max(0, Math.min(1, v));   // the light spot moves with the tilt, like --mx / --my
     L.light.value.set(k(.5 + .7 * Math.sin(S.y * RAD)), k(.5 - .9 * Math.sin(S.x * RAD))); L.turn.value = (S.x + S.y) / 14 % 6 + 6;
-    dirty = false; group.rotation.set(-S.x * RAD, S.y * RAD, 0, 'XYZ');   // CSS turns x the other way round
+    dirty = false; group.rotation.set(-S.x * RAD, S.y * RAD, 0, 'XYZ'); slv?.swing(S.vx, S.vy);   // CSS turns x the other way round
     // only the side you can see is drawn
     const facing = Math.cos(S.x * RAD) * Math.cos(S.y * RAD) * camera.position.z; front.visible = facing > z; back.visible = -facing > z;
     living = alive3d && !!(front.visible || backLives);
@@ -277,19 +279,25 @@ export async function mount(o){
       }
       S.held = held; S.tx = rx; S.ty = ry; dirty = true; kick();
     },
-    setSleeve, sleeve:'',
+    setSleeve, sleeve:'', charm:'',
     // a changed look without painting again: strengths, materials that were already there, finish
     tune(next){ look = next; Object.assign(e, effectsOf(c, o.kit, look)); retune.forEach(f => f()); dirty = true; kick(); },
     // degrees the card would still travel when let go now
     fling(){ return S.held && performance.now() - S.at < 80 ? S.vy * CONFIG.inertia : 0; },
     lost(){ o.onLost(); },
+    // for the workshop: which place of the card is under the pointer (in cqw), and a picture of the card as it is now
+    pick(x, y){
+      const r = canvas.getBoundingClientRect(), ray = new THREE.Raycaster(), isBack = !front.visible; group.updateMatrixWorld(true); ray.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2), camera);
+      const hit = ray.intersectObject(isBack ? back : front, false)[0]; return hit ? {back:isBack, x:hit.uv.x * 100, y:(1 - hit.uv.y) * 140, areas:zones[isBack ? 1 : 0]} : null;
+    },
+    snap(type = 'image/png'){ draw(); return canvas.toDataURL(type, .85); },
     unmount(){
       if (!alive) return; alive = false; if (current === ctl) current = null;
       cancelAnimationFrame(raf); watch.disconnect(); canvas.remove(); slv?.free(); group.clear(); group.scale.setScalar(1); free(); renderer.renderLists.dispose();
     },
     info:() => ({...renderer.info.memory, programs:renderer.info.programs.length})
   };
-  current = ctl; if (o.sleeve) setSleeve(o.sleeve);
+  current = ctl; if (o.sleeve) setSleeve(o.sleeve, '', o.charm);
   const q = o.pose(); S.x = S.tx = q.rx; S.y = S.ty = q.ry;   // the finger may have moved while the pictures were painted
   resize(); draw();
   if (o.quiet) canvas.style.transition = 'none'; canvas.style.opacity = o.quiet ? 1 : 0; o.scene.append(canvas);
