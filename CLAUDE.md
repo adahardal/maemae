@@ -53,6 +53,7 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 
 - Yerel kayıt IndexedDB `store.get/set('data')` → `DB` nesnesi. `migrate()` eski veriyi yeni alanlara uyarlar.
 - Senkron: `persist()` → 1.5 sn sonra `refreshCloud()` (`pushLocal` → `pullMine` → `loadSocial`). Değişiklik tespiti `hcard()` = **anahtar sırası sabit** JSON özeti (jsonb anahtar sırasını değiştirdiği için şart). Örnek kartlar (`sample:true`) buluta gitmez.
+- **İndirme kotası (egress, ücretsiz 5 GB/ay):** Aralık 2026'da aşıldı, Supabase uyardı (29.01.2027'den sonra kısıtlama). Sebep: `refreshCloud` her 20 sn'de bütün kartları fotoğraflarıyla indiriyordu. Şimdi `pullMine` önce `id,updated_at` alır, sadece zamanı değişen kartı indirir (`DB.sync.at`, `cardRows`); arkadaş kartları `friendCards` ile önbellekte. Buluttan `data` çeken yeni sorgu yazarken buna dikkat.
 - Kart alanları: `rarity` (common/uncommon/rare/epic/mythic/legendary), `name, place, loc, gender, ageCat, age, stats{13 anahtar}, comment, photo (dataURL ~80KB), pixel/pixelSrc, demo, bg, season, weather{k,t}, shinyCat, rolled, catId, notes[], seen/seenTotal/lastSeen, createdAt, fx/fxOff` (Kuzey'in katmanları), `gift/note/from` (hediye kartı).
 
 ## Tamamlananlar (hepsi yayında)

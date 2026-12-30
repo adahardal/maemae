@@ -1578,7 +1578,7 @@ function migrate(){
   if (DB.paws == null) DB.paws = 50;   // a small welcome gift so the shop is not empty-handed on day one
   DB.streak ??= {count:0, best:0, last:null}; DB.players ??= ['Ben', 'O'];
   DB.sound ??= true; DB.quizRight ??= 0; DB.quizBest ??= 0;
-  DB.sync ??= {cards:{}, binders:{}}; DB.seenTrades ??= []; DB.tradesDone ??= 0;
+  DB.sync ??= {cards:{}, binders:{}}; DB.sync.at ??= {}; DB.seenTrades ??= []; DB.tradesDone ??= 0;
   DB.secrets ??= {}; DB.pets ??= 0;
   DB.questsDone ??= 0; DB.huntsWon ??= 0; DB.theme ??= ''; DB.push ??= false;
   for (const k of ['quiz', 'sQuiz']) delete DB.badges[k];
@@ -3672,7 +3672,7 @@ async function upsertCards(list, now){
   for (let i = 0; i < list.length; i += 8) {
     const chunk = list.slice(i, i + 8);
     const {error} = await sb.from('cards').upsert(chunk.map(row));
-    if (!error) { chunk.forEach(c => S.cards[c.id] = hcard(c)); continue; }
+    if (!error) { chunk.forEach(c => { S.cards[c.id] = hcard(c); S.at[c.id] = Date.parse(now); }); continue; }
     for (const c of chunk) {
       const r = await sb.from('cards').upsert(row(c));
       if (!r.error || r.error.code === '42501') S.cards[c.id] = hcard(c);   // 42501: card now belongs to someone else
@@ -3708,13 +3708,26 @@ async function pushLocal(){
     goneB.forEach(id => delete S.binders[id]);
   }
 }
+// whole cards (with their photo) only for the ids asked: the free plan allows 5 GB of downloads a month
+async function cardRows(ids){
+  const out = [];
+  for (let i = 0; i < ids.length; i += 20) {
+    const {data, error} = await sb.from('cards').select('id,data,updated_at').in('id', ids.slice(i, i + 20));
+    if (error) throw error;
+    out.push(...data);
+  }
+  return out;
+}
 async function pullMine(){
   const S = DB.sync;
-  const {data, error} = await sb.from('cards').select('id,data').eq('owner', me);
+  // first only the ids and when each card last changed; a card is downloaded again only when that time moved
+  const {data:heads, error} = await sb.from('cards').select('id,updated_at').eq('owner', me);
   if (error) throw error;
-  const server = new Map(data.map(r => [r.id, r.data]));
+  const server = new Set(heads.map(r => r.id));
+  const rows = await cardRows(heads.filter(r => S.at[r.id] !== Date.parse(r.updated_at)).map(r => r.id));
   const arrived = [];
-  for (const [id, sc] of server) {
+  for (const {id, data:sc, updated_at} of rows) {
+    S.at[id] = Date.parse(updated_at);
     const i = DB.cards.findIndex(c => c.id === id);
     if (i < 0 && S.cards[id]) continue;   // deleted here a moment ago, the next push removes it there too
     if (i < 0) { DB.cards.push(sc); S.cards[id] = hcard(sc); if (sc.binderId === INBOX) arrived.push(sc); }
@@ -3725,11 +3738,16 @@ async function pullMine(){
     DB.cards = DB.cards.filter(c => !gone.includes(c));
     gone.forEach(c => delete S.cards[c.id]);
   }
+  for (const id in S.at) if (!server.has(id)) delete S.at[id];
   if (DB.cards.some(c => c.binderId === INBOX) && !DB.binders.some(b => b.id === INBOX))
     DB.binders.unshift({id:INBOX, name:'📬 Takastan gelenler', color:'sky', charms:['💌','✨'], stickers:[]});
   // binders that live on the server but not here (after moving to a new phone)
-  const bs = await sb.from('binders').select('id,data').eq('owner', me);
-  for (const r of bs.data || []) if (!DB.binders.some(b => b.id === r.id)) { DB.binders.push(r.data); S.binders[r.id] = hcard(r.data); }
+  const bs = await sb.from('binders').select('id').eq('owner', me);
+  const missing = (bs.data || []).map(r => r.id).filter(id => !DB.binders.some(b => b.id === id));
+  if (missing.length) {
+    const {data} = await sb.from('binders').select('id,data').eq('owner', me).in('id', missing);
+    for (const r of data || []) { DB.binders.push(r.data); S.binders[r.id] = hcard(r.data); }
+  }
   return arrived;
 }
 async function loadSocial(){
@@ -3890,10 +3908,16 @@ $('#tradeBody').addEventListener('click', async e => {
   if (can) { await sb.rpc('cancel_trade', {trade_id:can.dataset.cancel}); notify('↩️ Teklif geri alındı'); return refreshCloud(); }
 });
 
+const friendCards = {};   // friend id → Map(card id → {t, data}): photos already seen are not downloaded again
 async function loadFriendCards(fid){
-  const {data, error} = await sb.from('cards').select('data').eq('owner', fid);
-  if (error) { notify('😿 Arkadaşının kartları yüklenemedi'); return null; }
-  return data.map(r => r.data);
+  try {
+    const {data:heads, error} = await sb.from('cards').select('id,updated_at').eq('owner', fid);
+    if (error) throw error;
+    const m = friendCards[fid] ??= new Map();
+    for (const r of await cardRows(heads.filter(r => m.get(r.id)?.t !== Date.parse(r.updated_at)).map(r => r.id)))
+      m.set(r.id, {t:Date.parse(r.updated_at), data:r.data});
+    return heads.filter(r => m.has(r.id)).map(r => m.get(r.id).data);
+  } catch { notify('😿 Arkadaşının kartları yüklenemedi'); return null; }
 }
 async function openFriend(fid){
   const f = friends.find(x => x.id === fid); if (!f) return;
@@ -4261,7 +4285,7 @@ $('#accBody').addEventListener('click', async e => {
     DB = {v:2, binders:[], cards:[]}; migrate();
     const p = await sb.from('profiles').select('extra').eq('id', me).single();
     if (p.data?.extra) Object.assign(DB, p.data.extra);
-    DB.sync = {cards:{}, binders:{}};
+    DB.sync = {cards:{}, binders:{}, at:{}};
     await refreshCloud();
     restoring = false;
     persist(); applyTheme(); renderShelf(); hide('#accountView');
