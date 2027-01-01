@@ -30,7 +30,7 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 | `card3d-mats.js` | Kuzey: 108 materyal (8 grup) ve konabildikleri 9 kart parçası. Her kart sadece kullandığı materyalleri derler (`matCode`), liste uzasa da telefon yavaşlamaz. |
 | `atolye-thumbs.js` | Kuzey: atölyedeki materyal resimleri. Uygulama bunu yüklemez. |
 | `card3d-looks.js` | Kuzey: nadirliğe göre özel görünüm ayarları (`LOOKS`). **Şu an boş**, yani kartlar standart görünümde. |
-| `atolye.html`, `atolye.bat` | Kuzey: kart atölyesi, sadece bilgisayarda. Aşağıda "Kart atölyesi" bölümüne bak. |
+| `atolye.html`, `atolye.bat` (Windows), `atolye.command` (Mac) | Kuzey: kart atölyesi, sadece bilgisayarda. Aşağıda "Kart atölyesi" bölümüne bak. |
 | `vendor/three/` | Three.js 0.188.0 (MIT) ve HDRLoader, repoda. |
 | `assets/studio_small_09_512.hdr` | 3D ışık (Poly Haven, CC0). |
 | `sw.js` | Sadece bildirim gösteren service worker; önbellek yok (bilerek). |
@@ -71,7 +71,7 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 - ☰ Menü listesi, 🔑 hesap kurtarma kodu (uçtan uca test edildi), 🔔 bildirimler (isteğe bağlı), 🔋 pil tasarrufu (3D'yi kapatır), paylaşılabilir kart resmi (`cardPNG`).
 - Kuzey (30.12.2026): sleeve'ler, vitrin, hava/dönem efektlerini kapatma, kart atölyesi. Ayrıntı hemen aşağıda.
 
-## Son güncelleme: sleeve, vitrin, efekt ayarları, atölye (30.12.2026, `main`'de)
+## Son güncelleme: sleeve, vitrin, efekt ayarları, atölye (30.12.2026, `main`'de) + özel seri kitler ve 108 materyal (02.01.2027)
 
 Supabase'de çalıştırılacak **yeni SQL yok**: yeni alanlar kartın `data`'sında ve profilin `extra`'sında (`EXTRA` listesi) taşınır.
 
@@ -86,11 +86,11 @@ Supabase'de çalıştırılacak **yeni SQL yok**: yeni alanlar kartın `data`'s�
 
 ### 🎁 Özel seri kitler
 
-- **Kullanıcı için:** dükkanın en üstünde, 250 💎. CS2 hatıra paketleri gibi yassı, folyo baskılı bir karton kutu (Kuzey fotoğraf gönderdi: kapakta logo, ön kenarda iki yuvarlak çıkartma); dokununca kapağı açılır. İçinden **2 şey** çıkar: köşesine charm takılan özel bir sleeve ve **elindeki kedilerden rastgele birinin özel seri kartı** (o seride henüz kartı olmayan kediler önce gelir). Seriler: İnci, Altın Pati, Nebula, Sakura Rüyası, Yılbaşı Hatırası (bu sadece 15 Aralık – 15 Ocak arası satılır).
+- **Kullanıcı için:** dükkanın en üstünde, 250 💎. CS2 hatıra paketleri gibi yassı, folyo baskılı bir karton kutu (Kuzey fotoğraf gönderdi: kapakta logo, ön kenarda iki yuvarlak çıkartma); dokununca kapağı açılır. İçinden **3 şey** çıkar: köşesine charm takılan özel bir sleeve, **o seriye özel bir charm** (istiridye, altın zil, kedi gezegen, kiraz çiçeği, kardan kedi) ve **elindeki kedilerden rastgele birinin özel seri kartı** (o seride henüz kartı olmayan kediler önce gelir). Seriler: İnci, Altın Pati, Nebula, Sakura Rüyası, Yılbaşı Hatırası (bu sadece 15 Aralık – 15 Ocak arası satılır).
 - **Özel seri kartının seviyesi yoktur** (Kuzey'in kuralı): zardan çıkmaz, birleştirilmez, "Yine gördük" ile yükselmez; bir serinin bütün kartları aynı görünür. Kodda `card.rarity` = serinin adı (`KITS` anahtarı), `RAR` listesinde yoktur. Kontrol: `isSeries(c)`. `real()` bu kartları saymaz, çünkü kedi zaten sayılmıştır.
-- **Kod:** `KITS` (index.html; `box` ve `foil` = karton ve folyo rengi, amblem, `card` = kartın basılı renkleri). Paketin baskısı tek yerde çizilir: `kitFaces` (hem dükkan resmi hem 3D kutu), `SERIES_LOOKS` (`card3d-looks.js`; 3D materyal ve efektler), kutu `card3d-box.js` (`card3d.js`'in renderer'ını kullanır). Küçük kartın CSS'i `KITS.….card`'dan kendiliğinden üretilir (`dressSeries`). Açılmamış kitler `DB.kits`; kit vermenin tek yolu `addKit(tür, adet)`. Kart ve sleeve `openKit` içinde animasyondan **önce** kaydedilir.
-- **Charm:** `SLEEVES`'te `slot:1` olan sleeve'in halkası vardır, `card.charm` = `CHARMS` anahtarı. Charm harcanmaz; sleeve çıkarılınca karttan silinir. Halkanın yeri iki yerde aynı olmalı: `SLOT` (index.html ve `card3d-sleeve.js`).
-- Yeni seri: `KITS`'e bir kayıt + `SLEEVES`'e `kit:'…', slot:1` olan bir sleeve + `SERIES_LOOKS`'a bir görünüm.
+- **Kod:** `KITS` (index.html; `box` ve `foil` = karton ve folyo rengi, amblem, `card` = kartın basılı renkleri). Paketin baskısı tek yerde çizilir: `kitFaces` (hem dükkan resmi hem 3D kutu), `SERIES_LOOKS` (`card3d-looks.js`; 3D materyal ve efektler), kutu `card3d-box.js` (`card3d.js`'in renderer'ını kullanır). Küçük kartın CSS'i `KITS.….card`'dan kendiliğinden üretilir (`dressSeries`). Açılmamış kitler `DB.kits`; kit vermenin tek yolu `addKit(tür, adet)`. Kart, sleeve, charm ve 💎 `openKit` içinde animasyondan **önce** kaydedilir.
+- **Charm:** `SLEEVES`'te `slot:1` olan sleeve'in halkası vardır, `card.charm` = `CHARMS` anahtarı. Serilerin charm'ları `CHARM_ART`'ta (şekli `SHAPES`'ten gelir, 3D'de kabarık obje olur); `KITS.….charm` hangisinin çıkacağını söyler. Açılanlar `DB.unlocked.charms`'a yazılır, binder'a da asılabilir; ikinci kez çıkarsa yerine 50 💎 verilir (`CHARM_AGAIN`). Charm harcanmaz; sleeve çıkarılınca karttan silinir. Halkanın yeri iki yerde aynı olmalı: `SLOT` (index.html ve `card3d-sleeve.js`).
+- Yeni seri: `KITS`'e bir kayıt (`charm` dahil) + `SLEEVES`'e `kit:'…', slot:1` olan bir sleeve + `SERIES_LOOKS`'a bir görünüm.
 - Bilgisayarda denemek için: `http://localhost:5173/?puan=5000` puan ekler (canlı sitede çalışmaz). Kit açmak için en az bir gerçek (örnek olmayan) kedi gerekir.
 
 ### 🪟 Vitrin
@@ -108,8 +108,25 @@ Supabase'de çalıştırılacak **yeni SQL yok**: yeni alanlar kartın `data`'s�
 
 Kod yazmadan kart tasarlama sayfası: nadirlikler ve özel seriler için materyal galerisi (arama, favori), renk, parlaklık, efekt, kendi resmini yükleme, elle çizme, özel seri paketi (3D açılışıyla), yeni seri yapma, tasarım saklama, geri al/ileri, bütün kartları yan yana görme. Gerçek hesaba, kartlara ve canlı siteye dokunmaz; canlı adreste açılmaz.
 
-- **Windows:** `atolye.bat`'a çift tıkla. **Mac (Ada):** proje klasöründe `python3 -m http.server 5173`, sonra http://localhost:5173/atolye.html
-- Ayarlar o tarayıcıda saklanır. "Kopyala" ayarları metin olarak verir; resimler metne girmez, onlar için "Kaydet" ile inen `kart-atolyesi.json` da gerekir.
+- **Windows (Kuzey):** `atolye.bat`'a çift tıkla.
+- **Mac (Ada):** Finder'da proje klasöründeki `atolye.command`'a çift tıkla; sunucuyu başlatır, atölyeyi tarayıcıda açar. İş bitince açılan Terminal penceresini kapat. Kuzey Windows'ta yazdı, **Mac'te henüz denenmedi**. Aşağıda "Ada'nın Mac'inde ilk kurulum" var.
+- Ayarlar o tarayıcıda saklanır. "Kopyala" ayarları metin olarak verir; resimler metne girmez, onlar için "Dosya" düğmesiyle inen `kart-atolyesi.json` da gerekir.
+
+#### Ada'nın Mac'inde ilk kurulum (Ada'nın Claude'u için)
+
+Ada "atölyeyi aç" derse ya da ilk kez kullanacaksa bunları sen yap, Ada'ya komut yazdırma:
+
+1. `git pull --ff-only`, sonra `ls -l atolye.command` ile çalıştırma izni (`x`) var mı bak; yoksa `chmod +x atolye.command`.
+2. `python3 --version` çalışıyor mu bak. Çalışmazsa Apple'ın Command Line Tools'u eksiktir: `xcode-select --install` (Ada'nın ekranda onaylaması gerekir).
+3. `lsof -nP -iTCP:5173 -sTCP:LISTEN` ile kapıya bak. Eski bir klasörden çalışan sunucu varsa atölye açılmaz ya da eski halini gösterir; Ada'ya sorup onu kapat.
+4. Aç: `open atolye.command`. Ya da `.claude/launch.json`'daki `maemae` sunucusu çalışıyorsa doğrudan http://localhost:5173/atolye.html. `launch.json` gitignore'da olduğu için pull ile gelmez; Ada'nın Mac'inde zaten var, değiştirmek gerekmez.
+5. Kart, sağdaki sekmeler ve Paket → "3D paketi aç ve dene" çalışıyor mu kontrol et. Açılmazsa Chrome'da dene: atölye şimdiye kadar sadece Chrome'da test edildi, Safari'de denenmedi.
+
+- Adres hep **`localhost:5173`** olsun. Ayarlar tarayıcıya ve adrese bağlı saklanır: başka tarayıcıda, başka kapıda, `127.0.0.1`'de ya da Claude'un tarayıcı panelinde Ada'nın tasarımları görünmez.
+- Kuzey'in tasarımları Ada'ya git ile gelmez. "Dosya" düğmesiyle inen `kart-atolyesi.json` gönderilir, öbür tarafta "Aç" ile yüklenir.
+- Kısayollarda Ctrl yerine ⌘ da çalışır.
+
+#### Atölyeden gelen ayarları uygulamaya koyma
 
 Biri kopyaladığı ayarları yapıştırırsa Claude'un yapacakları:
 

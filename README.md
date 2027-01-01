@@ -35,7 +35,7 @@ Sokakta gördüğümüz kedileri fotoğraflayıp koleksiyon kartına dönüştü
 | `card3d-sleeve.js` | 3D sleeve: şeffaf plastik, renkli kenar, kabarık süsler. |
 | `card3d-mats.js` | 108 materyal (karbon fiber, kırık buz, ejderha pulu…) ve konabildikleri kart parçaları. |
 | `card3d-looks.js` | Nadirliklere özel görünüm ayarları. Atölyeden kopyalanan ayarlar buraya yazılır. Şu an boş. |
-| `atolye.html`, `atolye.bat` | **Kart atölyesi:** kod yazmadan kart tasarlama sayfası, sadece bilgisayarda (localhost) çalışır. Windows'ta `atolye.bat`'a çift tıkla. |
+| `atolye.html`, `atolye.bat`, `atolye.command` | **Kart atölyesi:** kod yazmadan kart tasarlama sayfası, sadece bilgisayarda (localhost) çalışır. Windows'ta `atolye.bat`'a, Mac'te `atolye.command`'a çift tıkla. |
 | `vendor/three/`, `assets/*.hdr` | Three.js 0.188.0 ve stüdyo ışığı. Sadece ilk kart açılınca iner. |
 | `supabase.sql` | Veritabanı: tablolar, güvenlik kuralları (RLS), takas fonksiyonları. |
 | `manifest.webmanifest`, `apple-touch-icon.png`, `icon-512.png`, `icon.svg` | Ana ekrana eklenince görünen isim ve ikon. |

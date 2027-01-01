@@ -56,12 +56,19 @@ function crystal(){
   const g = new THREE.LatheGeometry([[0, -1], [.36, -.55], [.36, .5], [0, 1]].map(p => new THREE.Vector2(...p)), 6).toNonIndexed(); g.computeVertexNormals(); return g;   // flat facets
 }
 
+/* a charm of a special series (CHARM_ART in index.html): its shape blown up; about 2 wide */
+export function puffCharm(c, shapes, keep){
+  const g = new THREE.Group(), paints = new Map(), paint = (color, metal) => { const key = color + metal; if (!paints.has(key)) paints.set(key, keep(new THREE.MeshPhysicalMaterial({color, emissive:color, emissiveIntensity:metal ? .16 : .3, roughness:metal ? .16 : .24, metalness:metal ? 1 : .04, clearcoat:1, clearcoatRoughness:.06}))); return paints.get(key); };
+  for (const q of shapes[c.shape]) { const m = new THREE.Mesh(keep(q.ring ? new THREE.TorusGeometry(.98, .07, 10, 48) : balloon(q.p, q.d)), paint(q.col || (q.c ? c.b : c.a), !q.col && (q.ring || c.kind === 'metal'))); if (q.ring) { m.position.y = -.05; m.rotation.set(-1.25, .12, 0); } g.add(m); }
+  return g;
+}
 /* a charm on a ring in the corner of a sleeve with look.slot; the place is the same as in the CSS (SLOT in index.html) */
 const SLOT = [.455, -.7];
-function hanging(emoji, keep, s){
+function hanging(emoji, keep, s, shapes){   // emoji: text, or an entry of CHARM_ART
   const g = new THREE.Group(), gold = keep(new THREE.MeshPhysicalMaterial({color:'#ffe3a0', metalness:1, roughness:.15, clearcoat:1})), ring = (r, x, y, turn) => { const m = new THREE.Mesh(keep(new THREE.TorusGeometry(r, r * .2, 8, 28)), gold); m.position.set(x, y, 0); m.rotation.y = turn; return m; };
   g.position.set(SLOT[0], SLOT[1], 0); const eye = ring(.03, 0, 0, 0); g.add(eye); const drop = new THREE.Group(); g.add(drop);
-  if (emoji) {
+  if (emoji?.shape) { const c = puffCharm(emoji, shapes, keep); c.scale.setScalar(.098); c.position.y = -.135; drop.add(c, ring(.018, 0, -.036, 1.2)); }
+  else if (emoji) {
     const n = 192, cv = document.createElement('canvas'), ink = document.createElement('canvas'); cv.width = cv.height = ink.width = ink.height = n; const x = cv.getContext('2d'), i = ink.getContext('2d');
     for (const c of [x, i]) { c.font = `${n * .62}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; } i.fillText(emoji, n / 2, n * .54); i.globalCompositeOperation = 'source-in'; i.fillStyle = '#fff'; i.fillRect(0, 0, n, n);
     for (let a = 0; a < 20; a++) x.drawImage(ink, Math.cos(a / 20 * 6.283) * n * .05, Math.sin(a / 20 * 6.283) * n * .05);   // white edge, like a printed plastic charm
@@ -95,7 +102,7 @@ export function makeSleeve(s, look, shapes, charm = ''){
     charm.scale.setScalar(size); charm.rotation.z = -turn * Math.PI / 180;
     charm.position.set(x, y, 0); charm.userData = {x, y, size}; charms.push(charm); group.add(charm);   // in the middle of the thickness, so both sides show half of it
   }
-  const hook = look.slot ? hanging(charm, keep, s) : null; if (hook) group.add(hook.group);
+  const hook = look.slot ? hanging(charm, keep, s, shapes) : null; if (hook) group.add(hook.group);
   return {
     group,
     swing(vx, vy){ if (hook) { hook.drop.rotation.z = Math.max(-.7, Math.min(.7, vy * -.0016)); hook.drop.rotation.x = Math.max(-.6, Math.min(.6, vx * .0016)); } },   // speed of the card in degrees per second

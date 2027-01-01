@@ -67,12 +67,12 @@ const src = await (await fetch('index.html', {cache:'no-store'})).text();
 let safe = src.replace(/url: 'https:\/\/[^']*'/, "url: ''").replace("indexedDB.open('maemae', 1)", '(() => { throw 0; })()');
 if (safe.includes('.supabase.co') || safe.includes("indexedDB.open('maemae'")) stop('Güvenlik kontrolü tutmadı: index.html değişmiş. Claude\'a haber ver.');
 safe = safe.replace('<head>', `<head><base href="${new URL('.', location.href).href}">`).replace('</body>', `<style>html,body{background:none!important;overflow:hidden!important}body>*:not(#vScene,.flat3d,#boxHost){display:none!important}#vScene{position:fixed!important;left:50%;top:47%;translate:-50% -50%;width:calc(min(62vw,56vh,520px)*var(--zoom,1))!important;margin:0}#boxHost{position:fixed;inset:0;z-index:9}#vScene .card:not(.shown){visibility:hidden}</style>
-<script>document.body.append(vScene); window.shop = {get db(){ return DB; }, SHINY, PAR:r => fxParts(r), LAYER_NAME, SLEEVES, SHAPES, KITS, CHARMS, dressSeries, kitFaces, kitBack, makeKitPic, cardHTML, vScene, drawAll:() => (drawTextures(), TEX), kit:{CV, BGS, FLAKE, WX, SEASON_EMOJI, grad, sticker, loadImg, svgURL, artSrc, fxOff, fxOn, LOGO_SVG, MOON_SVG, HEART_SVG, SLEEVES, SHAPES}};<\/script></body>`);
+<script>document.body.append(vScene); window.shop = {get db(){ return DB; }, SHINY, PAR:r => fxParts(r), LAYER_NAME, SLEEVES, SHAPES, KITS, CHARMS, CHARM_ART, charm3D, dressSeries, kitFaces, kitBack, makeKitPic, cardHTML, vScene, drawAll:() => (drawTextures(), TEX), kit:{CV, BGS, FLAKE, WX, SEASON_EMOJI, grad, sticker, loadImg, svgURL, artSrc, fxOff, fxOn, LOGO_SVG, MOON_SVG, HEART_SVG, SLEEVES, SHAPES}};<\/script></body>`);
 const frame = document.createElement('iframe'); frame.title = 'Kart'; frame.srcdoc = safe; $('#stage').prepend(frame);
 await new Promise((ok, no) => { const end = Date.now() + 15000, t = setInterval(() => { if (frame.contentWindow?.shop?.db) { clearInterval(t); ok(); } else if (Date.now() > end) { clearInterval(t); no(); } }, 60); }).catch(() => stop('Kart açılamadı. Sayfayı yenile, yine olmazsa Claude\'a haber ver.'));
 const win = frame.contentWindow, app = win.shop, scene = app.vScene;
 const load = u => win.eval(`import('${new URL(u, location.href).href}')`);
-const [engine, fx, mats, looks, thumbs, boxes] = await Promise.all(['card3d', 'card3d-fx', 'card3d-mats', 'card3d-looks', 'atolye-thumbs', 'card3d-box'].map(n => load(`./${n}.js?v=11`)));
+const [engine, fx, mats, looks, thumbs, boxes] = await Promise.all(['card3d', 'card3d-fx', 'card3d-mats', 'card3d-looks', 'atolye-thumbs', 'card3d-box'].map(n => load(`./${n}.js?v=12`)));
 const {CONFIG} = engine, {POWER} = fx, {PARTS, MATS, GROUPS} = mats, {KITS} = app, SER = looks.SERIES_LOOKS, CV = app.kit.CV, FLAKE = app.kit.FLAKE;
 
 /* ---- state, saved in this browser. looks: one per rarity or series; kits: what is changed on a series (package, printed colours) or a new one */
@@ -100,11 +100,11 @@ const mount = (k, l, quiet, sleeve, charm) => engine.mount({scene, card:card(k),
 async function show(){
   if (boxing) return; if (painting) { again = true; return; }
   const l = old ? first(S.rar) : tidy(L()), key = paintKey(l);
-  if (ctl && key === painted) { ctl.tune(l); if (ctl.sleeve !== S.sleeve || (ctl.charm || '') !== S.charm) ctl.setSleeve(S.sleeve, S.sleeve ? ctl.sleeve === S.sleeve ? '' : 'in' : 'out', S.charm); return; }
+  if (ctl && key === painted) { ctl.tune(l); if (ctl.sleeve !== S.sleeve || (ctl.charm || '') !== app.charm3D(S.charm)) ctl.setSleeve(S.sleeve, S.sleeve ? ctl.sleeve === S.sleeve ? '' : 'in' : 'out', app.charm3D(S.charm)); return; }
   painting = true;
   try {
     const fresh = !ctl; if (fresh) scene.innerHTML = '';
-    const next = await mount(S.rar, l, !fresh, S.sleeve, S.charm);
+    const next = await mount(S.rar, l, !fresh, S.sleeve, app.charm3D(S.charm));
     if (next) { ctl = next; painted = key; $('#msg').textContent = ''; frame.classList.add('on'); }
   } catch (e) { console.error(e); say('Bu ayar çizilemedi, geri al ↩️'); }
   painting = false; if (again) { again = false; show(); }
@@ -251,8 +251,9 @@ function tabBox(){
   const K = KITS[k], img = el('<img class="box" alt="Paketin görünüşü">'), draw = () => { clearTimeout(tabBox.t); tabBox.t = setTimeout(async () => { try { img.src = await app.makeKitPic(k); } catch (e) { console.error(e); } }, 60); }, set = (key, v) => { kitSet(key, v); draw(); }, was = key => { if (S.kits[k]) { delete S.kits[k][key]; dressKits(); } }; draw();
   const text = (t, key, max) => { const i = el(`<div class="r2"><span>${t}</span><input type="text" maxlength="${max}" value="${esc(K[key])}"></div>`); i.lastChild.oninput = e => { set(key, e.target.value); if (key === 't') { kitSet('label', e.target.value.toLocaleUpperCase('tr') + ' SERİSİ'); } who(); changed(); }; return i; };
   return [img, btn('📦 3D paketi aç ve dene', () => playBox(k)), h2('Paket'), text('Adı', 't', 18), text('Emojisi', 'e', 4), swatches('Karton', K.box, v => set('box', v), () => was('box')), swatches('Folyo baskı', [K.foil], v => set('foil', v[0]), () => was('foil')), swatches('Amblem', [K.a, K.b], v => { set('a', v[0]); set('b', v[1]); }, () => { was('a'); was('b'); }), swatches('Çıkartmanın zemini', [K.ink], v => set('ink', v[0]), () => was('ink')), swatches('Işık', [K.glow], v => set('glow', v[0]), () => was('glow')), swatches('Kapalı kartın arkası', K.art, v => set('art', v), () => was('art')),
-    el('<small>Amblemin şekli</small>'), seg(Object.keys(app.SHAPES).filter(x => !app.SHAPES[x].some(q => q.gem)).map(x => [x, {heart:'Kalp', star:'Yıldız', paw:'Pati', flower:'Çiçek', ear:'Kulak', bow:'Fiyonk', crown:'Taç', snow:'Kar', pearl:'İnci', planet:'Gezegen'}[x] || x]), x => K.shape === x, x => set('shape', x)),
+    el('<small>Amblemin şekli</small>'), seg(Object.keys(app.SHAPES).filter(x => !app.SHAPES[x].some(q => q.gem || q.col)).map(x => [x, {heart:'Kalp', star:'Yıldız', paw:'Pati', flower:'Çiçek', ear:'Kulak', bow:'Fiyonk', crown:'Taç', snow:'Kar', pearl:'İnci', planet:'Gezegen'}[x] || x]), x => K.shape === x, x => set('shape', x)),
     el('<small>İçinden çıkan sleeve</small>'), seg(Object.entries(app.SLEEVES).filter(([, s]) => s.slot).map(([x, s]) => [x, s.e + ' ' + s.t]), x => K.sleeve === x, x => set('sleeve', x)),
+    el('<small>İçinden çıkan charm</small>'), seg(Object.entries(app.CHARM_ART).map(([x, c]) => [x, c.e + ' ' + c.t]), x => K.charm === x, x => set('charm', x)),
     S.kits[k]?.from && btn('🗑️ Bu seriyi sil', () => { delete S.kits[k]; delete S.looks[k]; dressKits(); build(); changed(); say('Silindi. ↩️ ile geri gelir'); }), ...maker].filter(Boolean);
 }
 async function playBox(k){   // the real opening, on top of the card
@@ -260,7 +261,7 @@ async function playBox(k){   // the real opening, on top of the card
   const end = () => { if (!boxing) return; boxing.b?.destroy(); boxing = null; host.remove(); painted = ''; ctl = null; show(); };
   try {
     const [faces, cv] = await Promise.all([app.kitFaces(k), app.kitBack(k)]); ctl?.unmount(); ctl = null; doc.body.append(host); const c = () => scene.getBoundingClientRect();
-    boxing.b = await boxes.openBox({host, scene, kit:K, shapes:app.SHAPES, sleeve:app.SLEEVES[K.sleeve], faces, card:cv, alive:() => !!boxing, places:() => { const r = c(), w = r.width * .46, h = w * 1.4, y = r.top + r.height / 2 - h / 2; return [-.55, .55].map(d => new win.DOMRect(r.left + r.width / 2 + d * w * 1.1 - w / 2, y, w, h)); }, onTap(){}, onOpen(){}, done:() => setTimeout(end, 300)}); say('Sürükle: çevir · Dokun: aç');
+    boxing.b = await boxes.openBox({host, scene, kit:K, shapes:app.SHAPES, sleeve:app.SLEEVES[K.sleeve], charm:app.CHARM_ART[K.charm], faces, card:cv, alive:() => !!boxing, places:() => { const r = c(), w = r.width * .46, h = w * 1.4, y = r.top + r.height / 2 - h / 2; return [...[-.55, .55].map(d => new win.DOMRect(r.left + r.width / 2 + d * w * 1.1 - w / 2, y, w, h)), new win.DOMRect(r.left + r.width / 2 - w * .2, y + h * 1.08, w * .4, w * .4)]; }, onTap(){}, onOpen(){}, done:() => setTimeout(end, 300)}); say('Sürükle: çevir · Dokun: aç');
   } catch (e) { console.error(e); end(); say('Paket açılamadı'); }
 }
 function tabTest(){
@@ -269,7 +270,7 @@ function tabTest(){
   const names = app.db.cards.slice(0, 6).map((c, i) => [i, esc(c.name)]);
   return [hint('Buradakiler sadece deneme için, tasarıma yazılmaz'), h2('Kedi'), S.photo ? '' : seg(names, i => S.cat === i, i => { S.cat = i; S.name = app.db.cards[i].name; }), name, photo, seg([['s', '🌈 Shiny kedi']], () => S.shinyCat, () => { S.shinyCat = !S.shinyCat; }),
     ...(parts.length ? [h2('Parıltı katmanları'), hint('Gerçek kartlarda zarla çıkar'), seg(parts.map(k => [k, app.LAYER_NAME[k]]), k => sh ? !S.off.includes(k) : S.fx.includes(k), k => { const key = sh ? 'off' : 'fx'; S[key] = S[key].includes(k) ? S[key].filter(x => x !== k) : [...S[key], k]; })] : []),
-    h2('Sleeve'), seg([['', 'Yok'], ...Object.entries(app.SLEEVES).map(([k, s]) => [k, s.e + ' ' + s.t])], k => k === S.sleeve, k => { S.sleeve = k; if (!app.SLEEVES[k]?.slot) S.charm = ''; }), ...(app.SLEEVES[S.sleeve]?.slot ? [el('<small>Charm</small>'), seg([['', 'Yok'], ...Object.keys(app.CHARMS).slice(0, 24).map(k => [k, typeof app.CHARMS[k] === 'string' && app.CHARMS[k].length < 5 ? app.CHARMS[k] : k])], k => k === S.charm, k => { S.charm = k; })] : []),
+    h2('Sleeve'), seg([['', 'Yok'], ...Object.entries(app.SLEEVES).map(([k, s]) => [k, s.e + ' ' + s.t])], k => k === S.sleeve, k => { S.sleeve = k; if (!app.SLEEVES[k]?.slot) S.charm = ''; }), ...(app.SLEEVES[S.sleeve]?.slot ? [el('<small>Charm</small>'), seg([['', 'Yok'], ...Object.entries(app.CHARM_ART).map(([k, c]) => [k, c.e + ' ' + c.t]), ...Object.entries(app.CHARMS).filter(([k]) => !app.CHARM_ART[k]).slice(0, 30)], k => k === S.charm, k => { S.charm = k; })] : []),
     h2('Hava'), seg([['', 'Yok'], ...Object.entries(app.kit.WX).map(([k, w]) => [k, w[0]])], k => k === S.wx, k => { S.wx = k; }), h2('Dönem'), seg([['', 'Yok'], ...Object.entries(app.kit.SEASON_EMOJI)], k => k === S.season, k => { S.season = k; })].filter(Boolean);
 }
 function tabSaved(){
@@ -303,7 +304,7 @@ async function openPad(){
   const u = $('#under').getContext('2d'); u.clearRect(0, 0, 1000, 1400); ix.clearRect(0, 0, 1000, 1400); undo.length = 0;
   const put = (s, c) => new Promise(ok => { const i = new Image(); i.onload = () => { c.drawImage(i, 0, 0, 1000, 1400); ok(); }; i.onerror = ok; i.src = s; });
   // the card itself, flat, as a guide under the drawing
-  const paint = await load('./card3d-paint.js?v=11'), c = card(), host = await paint.layOut(app.cardHTML(c, true));
+  const paint = await load('./card3d-paint.js?v=12'), c = card(), host = await paint.layOut(app.cardHTML(c, true));
   try { const l = full(), f = await paint.paintFace(host, 'front', c, {...app.kit, TEX:app.drawAll}, CONFIG.parts, {...l, images:{...l.images, over:undefined}}); u.globalAlpha = .75; u.drawImage(f.color, 0, 0, 1000, 1400); u.globalAlpha = 1; } finally { host.remove(); }
   if (L().images?.over) await put(L().images.over, ix);
   $('#pad').classList.add('on');

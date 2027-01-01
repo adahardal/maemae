@@ -2,10 +2,10 @@
    a card is opened. If anything here fails, index.html simply keeps showing the CSS card. */
 import * as THREE from 'three';
 import { HDRLoader } from './vendor/three/HDRLoader.js';
-import { layOut, paintFace } from './card3d-paint.js?v=11';
-import { effectsOf, surface, surfaceUniforms, lookCode, flakeMaterial, flakeGeometry, particleMaterial, particleGeometry, atlasTexture } from './card3d-fx.js?v=11';
-import { makeSleeve, SLEEVE_SCALE } from './card3d-sleeve.js?v=11';
-import { LOOKS, SERIES_LOOKS } from './card3d-looks.js?v=11';
+import { layOut, paintFace } from './card3d-paint.js?v=12';
+import { effectsOf, surface, surfaceUniforms, lookCode, flakeMaterial, flakeGeometry, particleMaterial, particleGeometry, atlasTexture } from './card3d-fx.js?v=12';
+import { makeSleeve, SLEEVE_SCALE } from './card3d-sleeve.js?v=12';
+import { LOOKS, SERIES_LOOKS } from './card3d-looks.js?v=12';
 
 /* ---------- everything worth tuning ---------- */
 export const CONFIG = {
