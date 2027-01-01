@@ -90,13 +90,20 @@ Supabase'de çalıştırılacak **yeni SQL yok**: yeni alanlar kartın `data`'s�
 - **Özel seri kartının seviyesi yoktur** (Kuzey'in kuralı): zardan çıkmaz, birleştirilmez, "Yine gördük" ile yükselmez; bir serinin bütün kartları aynı görünür. Kodda `card.rarity` = serinin adı (`KITS` anahtarı), `RAR` listesinde yoktur. Kontrol: `isSeries(c)`. `real()` bu kartları saymaz, çünkü kedi zaten sayılmıştır.
 - **Kod:** `KITS` (index.html; `box` ve `foil` = karton ve folyo rengi, amblem, `card` = kartın basılı renkleri). Paketin baskısı tek yerde çizilir: `kitFaces` (hem dükkan resmi hem 3D kutu), `SERIES_LOOKS` (`card3d-looks.js`; 3D materyal ve efektler), kutu `card3d-box.js` (`card3d.js`'in renderer'ını kullanır). Küçük kartın CSS'i `KITS.….card`'dan kendiliğinden üretilir (`dressSeries`). Açılmamış kitler `DB.kits`; kit vermenin tek yolu `addKit(tür, adet)`. Kart, sleeve, charm ve 💎 `openKit` içinde animasyondan **önce** kaydedilir.
 - **Charm:** `SLEEVES`'te `slot:1` olan sleeve'in halkası vardır, `card.charm` = `CHARMS` anahtarı. Serilerin charm'ları `CHARM_ART`'ta (şekli `SHAPES`'ten gelir, 3D'de kabarık obje olur); `KITS.….charm` hangisinin çıkacağını söyler. Açılanlar `DB.unlocked.charms`'a yazılır, binder'a da asılabilir; ikinci kez çıkarsa yerine 50 💎 verilir (`CHARM_AGAIN`). Charm harcanmaz; sleeve çıkarılınca karttan silinir. Halkanın yeri iki yerde aynı olmalı: `SLOT` (index.html ve `card3d-sleeve.js`).
+- **Arkadaşa kutu gönderme:** dükkanda kutunun altındaki "📤 Gönder" ya da Takas sayfasında arkadaşın yanındaki "📦 Kutu". **SQL yok, ayrı tablo yok:** gönderen kutuyu `DB.kitGifts`'te tutar (`{id, to, k, note, at}`), arkadaşı onu gönderenin `profiles.extra`'sından okur (`syncKits`), alınca id'yi kendi `DB.gotKits`'ine yazar (`takeKit`); gönderen bunu görünce kaydı siler. Alınana kadar geri alınabilir (`takeBackKit`). Telefon bildirimi (push) gitmez, sadece uygulama içinde haber verir; push için `packs` gibi bir tablo ve SQL gerekir.
 - Yeni seri: `KITS`'e bir kayıt (`charm` dahil) + `SLEEVES`'e `kit:'…', slot:1` olan bir sleeve + `SERIES_LOOKS`'a bir görünüm.
 - Bilgisayarda denemek için: `http://localhost:5173/?puan=5000` puan ekler (canlı sitede çalışmaz). Kit açmak için en az bir gerçek (örnek olmayan) kedi gerekir.
 
 ### 🪟 Vitrin
 
 - Menü → Vitrin. 9 yer var, **sadece sleeve'deki kartlar** konur. Arkadaşın vitrini, onun kütüphanesinin en üstünde görünür (`openFriend` → `friendCaseHTML`): sadece bakılır, boşsa hiç çıkmaz. Bilgi arkadaşın `profiles.extra.display` alanından okunur (mevcut RLS yetiyor, SQL gerekmez).
+- "✏️ Düzenle"deyken kart sürüklenerek ya da önce karta, sonra yeni yerine dokunularak yer değiştirir (`dpSwap`); ✕ kartı kaldırır.
 - `DB.display` = yerlere göre kart id'leri. Doğrudan okuma, `displayCards()` kullan: takas edilen, silinen ya da sleeve'den çıkan kartı kendisi ayıklar.
+
+### 📂 Kartı başka binder'a taşıma
+
+- Binder'ın altındaki "📂 Kart taşı" (birden çok kart seçilir) ya da açık kartta "📂 Taşı". Sadece `card.binderId` değişir (`openMove`). "Takastan gelenler" hedef olarak çıkmaz.
+- Binder deseni: özel renklerin (`clear`, `gold`, `galaxy`, `bubble`) kendi noktaları vardır; başka desen seçilince `.has-pat` kuralı bunları kaldırır. Yeni özel renk eklenirse ona da `.has-pat` kuralı yaz.
 
 ### 🌦️ ❄️ Efekt ayarları
 
@@ -138,6 +145,7 @@ Atölye `index.html`'i metin olarak okuyup bulut adresini ve `indexedDB.open('ma
 
 ## Yarım kalan iş / nerede kaldık
 
+- **Kart taşıma, vitrinde sürükleme ve kutu gönderme** (02.01.2027) sadece bilgisayarda test edildi. Kutu gönderme sahte arkadaşla denendi, iki gerçek telefon arasında denenmedi.
 - **Sleeve, vitrin ve efekt ayarları iPhone'da henüz denenmedi**, sadece bilgisayarda test edildi. Bakılacak: sleeve'li kartı döndürürken takılma ya da ısınma var mı?
 - **Özel seri kitler** yapıldı (30.12.2026); paket Kuzey'in gönderdiği fotoğrafa göre yeniden çizildi. iPhone'da henüz denenmedi: takılıyor mu, ısıtıyor mu bakılacak.
 - **Binder sayfa çevirme iPhone'da hâlâ çalışmıyordu** (Ada, 29.12.2026). `8314c31`: parmak artık `touchstart/touchmove/touchend` ile izleniyor, yatay harekette `preventDefault` (Safari pointer olayını iptal ediyordu). Fare pointer olaylarıyla. **Ada'nın iPhone'da tekrar denemesi bekleniyor.**

@@ -255,6 +255,10 @@ button{font:inherit;color:inherit}
 .dp-card.empty{border-radius:10px;border:2px dashed rgba(255,235,245,.4);box-sizing:border-box;display:grid;place-items:center;color:#ffe9f3;font:800 30px Grandstander;filter:none}
 .dp-card em{position:absolute;right:-7px;top:-9px;width:26px;height:26px;border-radius:50%;background:#ff5d7e;color:#fff;display:grid;place-items:center;font:800 13px Grandstander;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .fv-h{font:800 18px Grandstander;margin:4px 4px 10px}
+.dp-card.edit{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dp-card em::before{content:"";position:absolute;inset:-9px}
+.dp-card.sel,.dp-card.over{outline:3px solid #ffd76a;outline-offset:3px;border-radius:10px}
+.dp-card.drag{z-index:6;pointer-events:none;transition:none;filter:drop-shadow(0 16px 14px rgba(10,0,20,.6))}
 .showcase+.fv-h{margin-top:22px}
 .dp-foot{color:var(--ink);justify-content:space-between;align-items:center;margin-top:12px;background:#fffdfb;border-radius:18px;padding:8px 14px}
 .dp-foot p{margin:0;flex:1}
@@ -815,7 +819,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 .h-prize{width:96px;margin-bottom:8px}
 #huntEditor{z-index:30}
 #huntEditor .txt+.txt{margin-top:8px}
-.friend-row .row{flex-wrap:nowrap}
+.friend-row .row{flex-wrap:wrap;justify-content:flex-end}
 /* ---------- menu list, account ---------- */
 .lib-head{justify-content:space-between}
 .menu-btn{border:0;cursor:pointer;font-family:Grandstander;font-weight:800;font-size:15px;color:var(--ink);background:#fff;border-radius:99px;padding:10px 16px;box-shadow:0 3px 0 rgba(61,44,62,.12);display:flex;align-items:center;gap:4px}
@@ -836,6 +840,11 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 #accountView,#menuView{z-index:12}
 /* ---------- patterns ---------- */
 .binder.plain.has-pat{background:linear-gradient(160deg,var(--a),var(--b))}
+/* the special colours have their own dots: with another pattern only the colour stays */
+.binder.clear.has-pat{background:repeating-linear-gradient(120deg,rgba(255,170,220,.55) 0 8%,rgba(170,230,255,.55) 16%,rgba(210,255,200,.5) 24%,rgba(220,190,255,.55) 32%),linear-gradient(#ffffffcc,#f1eaffcc)}
+.binder.gold.has-pat{background:linear-gradient(135deg,#fff3c4,#e8b84a 38%,#fff0b3 55%,#d39a2c 80%,#ffe08a)}
+.binder.galaxy.has-pat{background:radial-gradient(circle at 30% 30%,#8a5cff99,transparent 50%),radial-gradient(circle at 70% 75%,#ff6fb599,transparent 50%),linear-gradient(160deg,#2a1f5e,#0f0b2e)}
+.binder.bubble.has-pat{background:linear-gradient(160deg,#c9f2ff,#e8d6ff 50%,#ffd6ec)}
 .binder .b-pat{position:absolute;inset:0;pointer-events:none}
 .pat-sw button{width:64px!important;height:52px!important;border-radius:14px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0 0 4px}
 .pat-sw button span{font-family:Grandstander;font-weight:800;font-size:11px;color:var(--ink);background:rgba(255,255,255,.85);border-radius:99px;padding:1px 6px}
@@ -892,7 +901,15 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
 /* the ring of a special sleeve and the charm on it */
 .slv-ch{position:absolute;width:7cqw;height:7cqw;margin:-3.5cqw;border-radius:50%;box-shadow:inset 0 0 0 1.2cqw #f3c95c,inset 0 0 0 1.6cqw #a06c12,0 .4cqw .8cqw rgba(50,15,60,.4)}
 .slv-ch em{position:absolute;left:50%;top:78%;translate:-50% 0;font-style:normal;font-size:14cqw;line-height:1;filter:drop-shadow(.6cqw 0 0 #fff) drop-shadow(-.6cqw 0 0 #fff) drop-shadow(0 .6cqw 0 #fff) drop-shadow(0 -.6cqw 0 #fff) drop-shadow(0 .8cqw 1cqw rgba(50,15,60,.35))}
-#charmView{z-index:24}
+#charmView,#moveView,#kitSend{z-index:24}
+.mv-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-height:38vh;overflow-y:auto;padding:8px;margin:0 -4px 14px;background:var(--soft);border-radius:16px}
+.mv-to{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.mv-to .charms{display:none}
+.ks-kits{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px}
+.ks-kits button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;background:var(--soft);border-radius:16px;padding:8px;font-weight:700;font-size:13px}
+.ks-kits button.on{background:#ffd6ea;box-shadow:0 0 0 3px #ff8fc0}
+.ks-kits button:focus-visible{outline:3px solid #b23c76}
+.trow .kit-pic{margin:0 auto 8px}
 .scene:has(.slv-ch)~.v-hint{margin-top:42px}   /* room for the charm below the card */
 /* special series cards: colours come from KITS (see "special series" in JS), the build is the same for all of them */
 .card[data-series]{--hf:.5;--ha:.4;--gl:.8;--glare:.4;--tex:var(--nacre);--hb:var(--holo-mix);--ab:soft-light;--flakes:var(--flakes-epic);--aura:255,255,255}
@@ -975,7 +992,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
     <span id="pageNo"></span>
     <button class="icon-btn" id="nextPage" aria-label="Sonraki sayfa">›</button>
   </div>
-  <div class="row" style="margin-top:14px"><button class="btn" id="addCard">📷 Yeni kedi ekle</button></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="addCard">📷 Yeni kedi ekle</button><button class="btn soft" id="bvMove">📂 Kart taşı</button></div>
 </div>
 
 <!-- ===== FAME ===== -->
@@ -1155,6 +1172,7 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
       <button class="btn soft" id="vEdit">✏️ Düzenle</button>
       <button class="btn soft hidden" id="vSleeve">🛡️ Sleeve</button>
       <button class="btn soft hidden" id="vCharm">🔗 Charm tak</button>
+      <button class="btn soft hidden" id="vMove">📂 Taşı</button>
       <button class="btn soft hidden" id="vTrade">🔄 Takas et</button>
       <button class="btn hidden" id="vAsk">🔄 Bunu iste</button>
       <button class="btn soft hidden" id="vGyro">📱 Eğerek oyna</button>
@@ -1180,6 +1198,28 @@ body.dark-page .next-reward,body.dark-page .goal,body.dark-page .anniv,body.dark
     <p class="hint-txt" style="text-align:center;margin:-6px 0 14px">Sahip olduğun charm'lar burada. Charm harcanmaz, istediğin zaman değiştirebilirsin.</p>
     <div class="charm-pick" id="chGrid"></div>
     <div class="sheet-foot"><button class="btn soft" id="chOff">Charm'ı çıkar</button><button class="btn" id="chClose">Vazgeç</button></div>
+  </div>
+</div>
+
+<!-- ===== MOVE CARDS TO ANOTHER BINDER ===== -->
+<div class="overlay" id="moveView">
+  <div class="sheet">
+    <h2 id="mvTitle"></h2>
+    <div class="field" id="mvPick"><div class="lbl">Hangi kartlar? <button type="button" class="btn soft small" id="mvAll"></button></div><div class="mv-cards" id="mvCards"></div></div>
+    <div class="field"><div class="lbl">Hangi binder'a?</div><div class="mv-to" id="mvTo"></div></div>
+    <div class="sheet-foot"><span></span><button class="btn" id="mvClose">Vazgeç</button></div>
+  </div>
+</div>
+
+<!-- ===== SEND A KIT ===== -->
+<div class="overlay" id="kitSend">
+  <div class="sheet">
+    <h2>🎁 Kutu gönder</h2>
+    <div class="field"><div class="lbl">Hangi kutu?</div><div class="ks-kits" id="ksKits"></div></div>
+    <div class="field"><div class="lbl">Kime?</div><div class="seg" id="ksTo"></div></div>
+    <div class="field"><label for="ksNote">Not <small>(istersen)</small></label><input class="txt" id="ksNote" maxlength="200" placeholder="Açarken beni düşün 💕"></div>
+    <p class="hint-txt">Kutu kapalı gider, içinden ne çıkacağı arkadaşın açınca belli olur. O alana kadar geri alabilirsin.</p>
+    <div class="sheet-foot"><button class="btn soft" id="ksClose">Vazgeç</button><button class="btn" id="ksGo">🎁 Gönder</button></div>
   </div>
 </div>
 
@@ -1695,7 +1735,7 @@ function migrate(){
   }
   DB.added ??= DB.cards.filter(c => !c.sample && !c.gift).length;
   DB.tokens ??= {luck:0, mythic:0, legend:0};
-  DB.sleeves ??= {}; DB.kits ??= {}; DB.display ??= [];   // unused sleeves and closed kits {kind: how many}; card ids in the display case, by place
+  DB.sleeves ??= {}; DB.kits ??= {}; DB.display ??= []; DB.kitGifts ??= []; DB.gotKits ??= [];   // unused sleeves and closed kits {kind: how many}; card ids in the display case, by place
   DB.claimed ??= []; DB.badges ??= {}; DB.unlocked ??= {charms:[], colors:[]};
   DB.upgrades ??= 0; DB.rarities ??= [];
   DB.unlocked.bgs ??= [];
@@ -2042,6 +2082,7 @@ function renderPage(){
   if (!curBinder) return;
   page = clamp(page, 0, pageCount() - 1);
   $('#grid').innerHTML = gridHTML(page);
+  $('#bvMove').classList.toggle('hidden', bvReadonly || !binderCards().length);
   $('#pageNo').textContent = `Sayfa ${page + 1} / ${pageCount()}`;
   $('#prevPage').disabled = page === 0;
   $('#nextPage').disabled = page >= pageCount() - 1;
@@ -2246,6 +2287,7 @@ function syncViewerButtons(){
   const c = curCard, ro = !!viewOpts.readonly;
   $('#vSeen').classList.toggle('hidden', ro || !!c.sample || c.rarity === 'legendary' || isSeries(c));
   $('#vEdit').classList.toggle('hidden', ro);
+  $('#vMove').classList.toggle('hidden', ro || !DB.cards.some(x => x.id === c.id));
   $('#vTrade').classList.toggle('hidden', ro || !sb || !friends.length || !!c.sample);
   $('#vAsk').classList.toggle('hidden', !ro);
   const slot = !ro && !c.sample && SLEEVES[cardSleeve(c)]?.slot; $('#vCharm').classList.toggle('hidden', !slot); $('#vCharm').innerHTML = CHARMS[c.charm] ? `${CHARMS[c.charm]} Charm'ı değiştir` : '🔗 Charm tak';
@@ -2603,7 +2645,7 @@ $('#slClose').onclick = () => hide('#sleeveView');
 $('#slShop').onclick = () => { hide('#sleeveView'); closeViewer(); renderShop(); show('#shopView'); $('#shopBody').querySelector('.si-slv')?.closest('.panel').scrollIntoView(); };
 
 const DISPLAY_N = 9;
-let dpEditing = false;
+let dpEditing = false, dpSel = -1, dpDrag = null, dpMoved = false;   // dpSel: the place chosen with a tap
 const displayCards = (ids = DB.display, cards = DB.cards) => Array.from({length:DISPLAY_N}, (_, i) => { const c = cards.find(c => c.id === ids[i]); return c && cardSleeve(c) ? c : null; });   // traded, deleted or unsleeved cards leave by themselves
 // a friend's display case, only to look at: shelves without cards are left out
 function friendCaseHTML(cs){
@@ -2611,21 +2653,47 @@ function friendCaseHTML(cs){
   return rows.length ? `<h3 class="fv-h">🪟 Vitrini</h3><div class="showcase">${rows.map(r => `<div class="dp-row">${r.map(c => c ? `<button class="dp-card" data-show="${esc(c.id)}" aria-label="${esc(c.name || 'İsimsiz')}">${miniHTML(c)}</button>` : '<span></span>').join('')}</div>`).join('')}</div><h3 class="fv-h">📚 Binder'ları</h3>` : '';
 }
 function renderDisplay(){
-  const cs = displayCards(), n = cs.filter(Boolean).length; if (!n) dpEditing = false;
+  const cs = displayCards(), n = cs.filter(Boolean).length; if (!n) dpEditing = false; if (!dpEditing || !cs[dpSel]) dpSel = -1;
   $('#dpCase').innerHTML = [0, 1, 2].map(row => `<div class="dp-row">${cs.slice(row * 3, row * 3 + 3).map((c, i) => c
-    ? `<button class="dp-card${dpEditing ? ' edit' : ''}" data-i="${row * 3 + i}" aria-label="${esc(c.name || 'İsimsiz')}">${miniHTML(c)}${dpEditing ? '<em>✕</em>' : ''}</button>`
+    ? `<button class="dp-card${dpEditing ? ' edit' : ''}${dpSel === row * 3 + i ? ' sel' : ''}" data-i="${row * 3 + i}" aria-label="${esc(c.name || 'İsimsiz')}">${miniHTML(c)}${dpEditing ? '<em>✕</em>' : ''}</button>`
     : `<button class="dp-card empty" data-i="${row * 3 + i}" aria-label="Kart ekle"><span>+</span></button>`).join('')}</div>`).join('');
-  $('#dpInfo').textContent = n ? `${n}/${DISPLAY_N} kart sergileniyor` : "Vitrine sadece sleeve'deki kartlar konur. Boş bir yere dokun!";
+  $('#dpInfo').textContent = dpEditing ? dpSel < 0 ? 'Yerini değiştirmek için sürükle ya da dokun' : 'Şimdi yeni yerine dokun' : n ? `${n}/${DISPLAY_N} kart sergileniyor` : "Vitrine sadece sleeve'deki kartlar konur. Boş bir yere dokun!";
   $('#dpEdit').textContent = dpEditing ? '✓ Tamam' : '✏️ Düzenle'; $('#dpEdit').classList.toggle('hidden', !n);
 }
 $('#displayBtn').onclick = () => { dpEditing = false; renderDisplay(); show('#displayView'); };
 $('#dpClose').onclick = () => hide('#displayView');
 $('#dpEdit').onclick = () => { dpEditing = !dpEditing; renderDisplay(); };
+// two places of the case change cards (or a card moves to an empty place)
+function dpSwap(a, b){
+  const d = Array.from({length:DISPLAY_N}, (_, i) => DB.display[i] ?? null); [d[a], d[b]] = [d[b], d[a]];
+  DB.display = d; dpSel = -1; persist(); renderDisplay(); sfx.chime();
+}
+$('#dpCase').addEventListener('dragstart', e => e.preventDefault());
+$('#dpCase').addEventListener('pointerdown', e => {
+  dpMoved = false; const el = e.target.closest('.dp-card.edit');
+  if (el && !dpDrag && e.button === 0 && !e.target.closest('em')) { dpDrag = {el, id:e.pointerId, x:e.clientX, y:e.clientY, to:null}; el.setPointerCapture(e.pointerId); }
+});
+$('#dpCase').addEventListener('pointermove', e => {
+  const D = dpDrag; if (!D || e.pointerId !== D.id) return;
+  const dx = e.clientX - D.x, dy = e.clientY - D.y; if (!dpMoved && Math.hypot(dx, dy) < 8) return;
+  dpMoved = true; D.el.classList.add('drag'); D.el.style.transform = `translate(${dx}px,${dy}px) scale(1.07)`;
+  const to = document.elementFromPoint(e.clientX, e.clientY)?.closest('#dpCase .dp-card') || null;
+  if (to !== D.to) { D.to?.classList.remove('over'); to?.classList.add('over'); D.to = to; }
+});
+function dpDrop(e){
+  const D = dpDrag; if (!D || e.pointerId !== D.id) return; dpDrag = null;
+  D.to?.classList.remove('over'); D.el.classList.remove('drag'); D.el.style.transform = '';
+  if (dpMoved && D.to && D.to !== D.el && e.type === 'pointerup') dpSwap(+D.el.dataset.i, +D.to.dataset.i);
+}
+for (const t of ['pointerup', 'pointercancel']) $('#dpCase').addEventListener(t, dpDrop);
 $('#dpCase').onclick = e => {
-  const b = e.target.closest('.dp-card'); if (!b) return;
+  const b = e.target.closest('.dp-card'); if (!b) return; if (dpMoved) { dpMoved = false; return; }   // the click that ends a drag
   const i = +b.dataset.i, cs = displayCards(), c = cs[i];
   const put = id => { DB.display = Array.from({length:DISPLAY_N}, (_, j) => j === i ? id : DB.display[j] ?? null); persist(); renderDisplay(); };
-  if (c) return dpEditing ? put(null) : openViewer(c);
+  if (dpEditing && e.target.closest('em')) return put(null);
+  if (dpEditing && dpSel >= 0 && dpSel !== i) return dpSwap(dpSel, i);
+  if (c && dpEditing) { dpSel = dpSel === i ? -1 : i; return renderDisplay(); }
+  if (c) return openViewer(c);
   const list = DB.cards.filter(x => cardSleeve(x) && !cs.includes(x));
   if (!list.length) return notify(cs.some(Boolean) ? "Sleeve'deki bütün kartların zaten vitrinde 🪟" : "Önce bir kartı sleeve'e koy: karta dokun → 🛡️ Sleeve'e koy");
   openPicker('Hangi kart sergilensin?', list, false, x => { hide('#pickView'); put(x.id); sfx.chime(); });
@@ -3040,7 +3108,7 @@ $('#bSave').onclick = () => {
   bDraft.name = $('#bName').value.trim() || 'Yeni binder';
   if (bIsNew) DB.binders.push(bDraft);
   else DB.binders[DB.binders.findIndex(b => b.id === bDraft.id)] = bDraft;
-  persist(); hide('#bEditor'); renderShelf(); checkAwards();
+  persist(); hide('#bEditor'); renderShelf(); checkAwards(); if (isOpen('#moveView')) renderMove();
   if (bDraft.stickers.length || bDraft.charms.length) questEvent('binder');
   if (!bIsNew && curBinder?.id === bDraft.id) {
     curBinder = bDraft;
@@ -3049,6 +3117,39 @@ $('#bSave').onclick = () => {
     $('#bvCover').innerHTML = coverHTML(bDraft) + charmsHTML(bDraft);
   }
 };
+
+/* ---------- moving cards to another binder ---------- */
+let mv = null;   // {from: binder id, ids: chosen cards, one: opened from a single card}
+function openMove(from, one){ mv = {from, ids:new Set(one ? [one.id] : []), one}; renderMove(); show('#moveView'); }
+function renderMove(){
+  const list = DB.cards.filter(c => c.binderId === mv.from);
+  $('#mvTitle').textContent = mv.one ? `📂 ${mv.one.name || 'İsimsiz'} taşınsın` : '📂 Kartları taşı';
+  $('#mvPick').classList.toggle('hidden', !!mv.one);
+  if (!mv.one) $('#mvCards').innerHTML = list.map(c => `<button type="button" class="pocket${mv.ids.has(c.id) ? ' sel' : ''}" data-cid="${esc(c.id)}" aria-label="${esc(c.name || 'İsimsiz')}">${miniHTML(c)}</button>`).join('');
+  mvCount();
+  $('#mvTo').innerHTML = DB.binders.filter(b => b.id !== mv.from && b.id !== INBOX).map(b => `<button type="button" class="binder-tile" data-bid="${esc(b.id)}">${coverHTML(b)}</button>`).join('')
+    + '<button type="button" class="binder-tile" data-new="1"><div class="add-tile"><div><b>+</b>Yeni binder</div></div></button>';
+}
+function mvCount(){ $('#mvAll').textContent = mv.ids.size ? `${mv.ids.size} seçili · bırak` : 'Hepsini seç'; }
+$('#mvCards').onclick = e => {   // only the mark changes, so the list keeps its scroll place
+  const p = e.target.closest('.pocket'); if (!p) return; const id = p.dataset.cid;
+  if (!mv.ids.delete(id)) mv.ids.add(id); p.classList.toggle('sel', mv.ids.has(id)); mvCount();
+};
+$('#mvAll').onclick = () => {
+  const ps = [...$('#mvCards').children], on = !mv.ids.size; mv.ids = new Set(on ? ps.map(p => p.dataset.cid) : []);
+  ps.forEach(p => p.classList.toggle('sel', on)); mvCount();
+};
+$('#mvTo').onclick = e => {
+  const t = e.target.closest('.binder-tile'); if (!t) return; if (t.dataset.new) return openBinderEditor(null);
+  const b = DB.binders.find(x => x.id === t.dataset.bid), cs = DB.cards.filter(c => mv.ids.has(c.id)); if (!b) return;
+  if (!cs.length) return notify('Önce taşınacak kartları seç 👆');
+  cs.forEach(c => c.binderId = b.id); if (curCard && mv.ids.has(curCard.id)) curCard.binderId = b.id;
+  persist(); hide('#moveView'); renderPage(); renderShelf(); sfx.chime();
+  notify(`📂 ${cs.length > 1 ? cs.length + ' kart' : esc(cs[0].name || 'İsimsiz')} → <b>${esc(b.name || 'Binder')}</b>`, true);
+};
+$('#mvClose').onclick = () => hide('#moveView');
+$('#bvMove').onclick = () => openMove(curBinder.id);
+$('#vMove').onclick = () => { const c = DB.cards.find(x => x.id === curCard?.id); if (c) openMove(c.binderId, c); };
 
 /* ---------- hall of fame ---------- */
 function renderFame(){
@@ -3987,7 +4088,7 @@ async function upsertCards(list, now){
 }
 // everything that is not a card or binder (badges, tokens, quests…) rides along on the profile
 const EXTRA = ['added','tokens','claimed','badges','unlocked','upgrades','rarities','streak','players','secrets','pets',
-  'questsDone','huntsWon','tradesDone','quests','theme','themePat','nightAuto','fog','sound','giftOpened','recovery','paws','lowPower','wxOff','seasonOff','sleeves','kits','display'];
+  'questsDone','huntsWon','tradesDone','quests','theme','themePat','nightAuto','fog','sound','giftOpened','recovery','paws','lowPower','wxOff','seasonOff','sleeves','kits','display','kitGifts','gotKits'];
 const extraOf = () => Object.fromEntries(EXTRA.filter(k => DB[k] !== undefined).map(k => [k, DB[k]]));
 async function pushLocal(){
   const S = DB.sync, now = new Date().toISOString();
@@ -4068,10 +4169,10 @@ async function loadSocial(){
   friends = []; friendLite = [];
   if (ids.length) {
     const [ps, lc] = await Promise.all([
-      sb.from('profiles').select('id,name').in('id', ids),
+      sb.from('profiles').select('id,name,kg:extra->kitGifts,gk:extra->gotKits').in('id', ids),
       sb.from('cards').select('id,owner,by:data->>by,gift:data->>gift').in('owner', ids)
     ]);
-    friends = ps.data || [];
+    friends = ps.data || []; if (!ps.error) syncKits();
     friendLite = (lc.data || []).filter(c => c.gift !== 'true');
     if (friends[0]) DB.players[1] = friends[0].name;
   }
@@ -4133,7 +4234,7 @@ function onArrived(list){
 }
 function renderTradeBadge(){
   const n = trades.filter(t => t.status === 'pending' && t.to_user === me).length
-    + packs.filter(x => x.status === 'pending' && x.to_user === me).length + huntsIn.filter(h => h.status === 'active').length;
+    + packs.filter(x => x.status === 'pending' && x.to_user === me).length + kitsIn.length + huntsIn.filter(h => h.status === 'active').length;
   $('#tradeCnt').textContent = n; $('#tradeCnt').classList.toggle('hidden', !n);
   renderMenu();
 }
@@ -4166,11 +4267,11 @@ async function renderTrades(){
     <div class="panel"><h3>👫 Arkadaşlar</h3>
       <div class="my-code">Senin kodun: <b>${esc(myProfile?.code || '…')}</b><button class="btn soft small" id="shareCode">📤 Gönder</button></div>
       <div class="field" style="margin:12px 0 4px"><label for="myName">Adın <small>(arkadaşın böyle görecek)</small></label><input class="txt" id="myName" maxlength="12" value="${esc(myProfile?.name === 'Kedi sever' ? '' : DB.players[0])}" placeholder="Adını yaz"></div>
-      ${friends.map(f => `<div class="friend-row"><b>${esc(f.name)}</b><span class="row"><button class="btn small" data-friend="${f.id}">📚 Kütüphanesi</button><button class="btn soft small" data-pack="${f.id}">🎁 Sürpriz paket</button></span></div>`).join('')
+      ${friends.map(f => `<div class="friend-row"><b>${esc(f.name)}</b><span class="row"><button class="btn small" data-friend="${f.id}">📚 Kütüphanesi</button><button class="btn soft small" data-pack="${f.id}">🎁 Sürpriz paket</button><button class="btn soft small" data-kitto="${f.id}">📦 Kutu</button></span></div>`).join('')
         || '<p class="hint-txt" style="margin-top:8px">Henüz arkadaş yok. Kodunu arkadaşına gönder ya da onun kodunu yaz 👇</p>'}
       <div class="p-names" style="margin-top:10px"><input class="txt" id="friendCode" maxlength="6" placeholder="Arkadaşının kodu" autocapitalize="characters" autocomplete="off"><button class="btn" id="addFriend">Ekle</button></div>
     </div>
-    ${surpriseHTML()}${huntHTML()}
+    ${kitGiftHTML()}${surpriseHTML()}${huntHTML()}
     <div class="panel"><h3>📥 Gelen teklifler</h3>${incoming.map(t => row(t, true)).join('') || '<p class="hint-txt">Şu an gelen teklif yok</p>'}</div>
     <div class="panel"><h3>📤 Gönderdiklerin</h3>${outgoing.map(t => row(t, false)).join('') || '<p class="hint-txt">Bekleyen teklifin yok. Bir kartını açıp "🔄 Takas et" de, ya da arkadaşının kütüphanesinden "🔄 Bunu iste" de!</p>'}</div>
     ${done.length ? `<div class="panel"><h3>🕘 Geçmiş</h3>${done.map(t => `<div class="hist">${ICON[t.status]} ${esc(t.from_user === me ? 'Sen' : friendName(t.from_user))}: ${esc(t.offer_name || '?')}${t.want_card ? ` ⇄ ${esc(t.want_name || '?')}` : ' 🎁'}</div>`).join('')}</div>` : ''}`;
@@ -4185,6 +4286,9 @@ $('#tradeBody').addEventListener('click', async e => {
     try { if (navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); notify('📋 Kod kopyalandı'); } } catch {}
     return;
   }
+  const kt = t.closest('[data-kitto]'); if (kt) return openKitSend('', kt.dataset.kitto);
+  const tk = t.closest('[data-takekit]'); if (tk) return takeKit(tk.dataset.takekit, !!tk.dataset.now);
+  const bk = t.closest('[data-backkit]'); if (bk) return takeBackKit(bk.dataset.backkit);
   const pk = t.closest('[data-pack]'); if (pk) return sendPack(pk.dataset.pack);
   const op = t.closest('[data-openpack]'); if (op) return openSurprise(op.dataset.openpack);
   const cp = t.closest('[data-cancelpack]'); if (cp) { await sb.rpc('cancel_pack', {pack_id:cp.dataset.cancelpack}); notify('↩️ Paket geri alındı'); return refreshCloud(); }
@@ -4458,6 +4562,75 @@ function surpriseHTML(){
       <div class="row"><button class="btn soft small" data-cancelpack="${x.id}">↩️ Geri al</button></div></div>`).join('')}</div>`;
 }
 
+/* ---------- a closed kit for a friend ----------
+   No table of its own. The sender keeps the parcel in DB.kitGifts [{id, to, k, note, at}], the friend reads it from the
+   sender's profile (extra), adds the kit to their own and writes its id to DB.gotKits; the sender sees that and forgets the parcel. */
+let kitsIn = [], ks = null, kitBusy = false;
+const arr = v => Array.isArray(v) ? v : [];
+function syncKits(){
+  kitsIn = friends.flatMap(f => arr(f.kg).filter(g => g?.to === me && Object.hasOwn(KITS, g.k) && !DB.gotKits.includes(g.id)).map(g => ({...g, from:f.id})));
+  const got = new Map(friends.flatMap(f => arr(f.gk).map(id => [id, f]))), taken = DB.kitGifts.filter(g => got.has(g.id));
+  if (taken.length) { DB.kitGifts = DB.kitGifts.filter(g => !got.has(g.id)); persist(); }
+  taken.forEach(g => notify(`🎁 ${esc(got.get(g.id).name)} gönderdiğin ${KITS[g.k].t} kutusunu aldı!`, true));
+  for (const g of kitsIn) {
+    const key = 'K' + g.id; if (DB.seenTrades.includes(key)) continue; DB.seenTrades.push(key);
+    notify(`🎁 ${esc(friendName(g.from))} sana ${KITS[g.k].t} kutusu gönderdi! Takas sayfasına bak`, true); sfx.chime();
+  }
+}
+function openKitSend(k, to){
+  if (!sb || !friends.length) return notify('👫 Önce Takas sayfasından bir arkadaş ekle');
+  const own = Object.keys(KITS).filter(x => DB.kits[x] > 0);
+  if (!own.length) { notify('Göndermek için önce dükkandan bir kutu al 🎁'); hide('#tradeView'); renderShop(); return show('#shopView'); }
+  ks = {k:own.includes(k) ? k : own[0], to:to || friends[0].id}; $('#ksNote').value = ''; renderKitSend(); show('#kitSend');
+}
+function renderKitSend(){
+  $('#ksKits').innerHTML = Object.keys(KITS).filter(x => DB.kits[x] > 0).map(x => `<button type="button" data-k="${x}" class="${x === ks.k ? 'on' : ''}">${kitPic(x)}${KITS[x].t} <small>(${DB.kits[x]})</small></button>`).join('');
+  $('#ksTo').innerHTML = friends.map(f => `<button type="button" data-f="${esc(f.id)}" class="${f.id === ks.to ? 'on' : ''}">${esc(f.name)}</button>`).join('');
+}
+$('#ksKits').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { ks.k = b.dataset.k; renderKitSend(); } };
+$('#ksTo').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { ks.to = b.dataset.f; renderKitSend(); } };
+$('#ksClose').onclick = () => hide('#kitSend');
+$('#ksGo').onclick = () => {
+  const {k, to} = ks; if (!isOpen('#kitSend') || !(DB.kits[k] > 0)) return;
+  DB.kits[k]--; DB.kitGifts.push({id:uid(), to, k, note:$('#ksNote').value.trim().slice(0, 200), at:Date.now()}); persist();
+  hide('#kitSend'); notify(`🎁 ${KITS[k].t} kutusu ${esc(friendName(to))} için yola çıktı!`, true); sfx.sparkle(3); questEvent('trade');
+  if (isOpen('#shopView')) renderShop(); if (isOpen('#tradeView')) renderTrades(); refreshCloud();
+};
+async function takeKit(id, open){
+  const g = kitsIn.find(x => x.id === id); if (!g || kitBusy) return; kitBusy = true;
+  try {
+    const {data, error} = await sb.from('profiles').select('kg:extra->kitGifts').eq('id', g.from).maybeSingle();   // still there? the sender may have taken it back
+    if (error) return notify('☁️ Bağlantı yok, birazdan tekrar dene');
+    kitsIn = kitsIn.filter(x => x.id !== id);
+    if (!arr(data?.kg).some(x => x?.id === id)) notify('↩️ Bu kutu geri alınmış');
+    else if (!DB.gotKits.includes(id)) {
+      DB.gotKits = [...DB.gotKits, id].slice(-60); addKit(g.k); refreshCloud();
+      if (open && real().length) openKit(g.k); else { notify(`🎁 ${KITS[g.k].t} kutusu artık senin, dükkandan açabilirsin`, true); sfx.chime(); }
+    }
+    renderTradeBadge(); if (isOpen('#tradeView')) renderTrades();
+  } finally { kitBusy = false; }
+}
+async function takeBackKit(id){
+  if (kitBusy) return; kitBusy = true;
+  try {
+    const {data, error} = await sb.from('profiles').select('gk:extra->gotKits').neq('id', me);   // the friends' profiles
+    if (error) return notify('☁️ Bağlantı yok, birazdan tekrar dene');
+    const g = DB.kitGifts.find(x => x.id === id); if (!g) return;
+    DB.kitGifts = DB.kitGifts.filter(x => x !== g);
+    if (data.some(p => arr(p.gk).includes(id))) { persist(); notify('Arkadaşın kutuyu çoktan almış 🎁'); }
+    else { addKit(g.k); notify('↩️ Kutu geri alındı'); }
+    refreshCloud(); if (isOpen('#tradeView')) renderTrades();
+  } finally { kitBusy = false; }
+}
+function kitGiftHTML(){
+  if (!kitsIn.length && !DB.kitGifts.length) return '';
+  return `<div class="panel"><h3>🎁 Özel seri kutuları</h3>
+    ${kitsIn.map(g => `<div class="trow">${kitPic(g.k)}<p><b>${esc(friendName(g.from))}</b> sana ${KITS[g.k].t} kutusu gönderdi!</p>
+      ${g.note ? `<p class="t-note">💌 “${esc(String(g.note).slice(0, 200))}”</p>` : ''}<div class="row"><button class="btn" data-takekit="${esc(g.id)}" data-now="1">🎁 Aç!</button><button class="btn soft" data-takekit="${esc(g.id)}">Sakla</button></div></div>`).join('')}
+    ${DB.kitGifts.map(g => `<div class="trow"><p>${KITS[g.k].t} kutun <b>${esc(friendName(g.to))}</b> için bekliyor</p>
+      <div class="row"><button class="btn soft small" data-backkit="${esc(g.id)}">↩️ Geri al</button></div></div>`).join('')}</div>`;
+}
+
 /* ---------- cat hunt: hide a card at a real place, the friend walks there to win it ---------- */
 let hDraft = null;
 const hotCold = d => d < 300 ? '🔥 Çok sıcak!' : d < 800 ? '♨️ Sıcak' : d < 2000 ? '🌤️ Ilık' : d < 5000 ? '❄️ Soğuk' : '🧊 Buz gibi';
@@ -4662,7 +4835,7 @@ function renderShop(){
     ${SHOP.map(g => `<div class="panel"><h3>${g.g}</h3><div class="shop-grid">${g.items.map(i => { const own = i.own?.();
       return `<div class="shop-item${own ? ' own' : ''}">${i.pic ? i.pic() : `<span class="si-e"${i.sw ? ` style="background:${i.sw}"` : ''}>${i.e}</span>`}
         <b>${esc(i.t)}</b><small>${esc(i.have ? i.have() : i.d)}</small>
-        ${i.kit ? `<span class="kit-btns">${DB.kits[i.kit] ? `<button class="btn small" data-openkit="${i.kit}">🎁 Aç</button>` : ''}` : ''}
+        ${i.kit ? `<span class="kit-btns">${DB.kits[i.kit] ? `<button class="btn small" data-openkit="${i.kit}">🎁 Aç</button>${friends.length ? `<button class="btn soft small" data-sendkit="${i.kit}">📤 Gönder</button>` : ''}` : ''}` : ''}
         ${own ? '<span class="si-own">✓ Sende</span>' : i.off?.() ? '<span class="hint-txt">Zamanı değil 🔒</span>' : `<button class="btn small${DB.kits[i.kit] ? ' soft' : ''}" data-buy="${esc(i.id)}"${w < i.p ? ' disabled' : ''}>💎 ${i.p}</button>`}${i.kit ? '</span>' : ''}</div>`; }).join('')}</div>${g.foot?.() || ''}</div>`).join('')}
     <div class="panel"><h3>💎 Nasıl kazanılır?</h3>
       <p class="hint-txt">Zarla açılan her kart: Common 1 · Uncommon 2 · Rare 5 · Epic 10 · Mythic 25 · Legendary 50 (shiny 2 kat, mevsim kartı +5). Nadirliği elle seçilen kartlar puan getirmez.</p>
@@ -4672,6 +4845,7 @@ $('#shopBtn').onclick = $('#pawChip').onclick = () => { renderShop(); show('#sho
 $('#shopClose').onclick = () => hide('#shopView');
 $('#shopBody').addEventListener('click', e => {
   const o = e.target.closest('[data-openkit]'); if (o) return openKit(o.dataset.openkit);
+  const sk = e.target.closest('[data-sendkit]'); if (sk) return openKitSend(sk.dataset.sendkit);
   const b = e.target.closest('[data-buy]'); if (!b) return;
   const i = SHOP_ITEM[b.dataset.buy]; if (!i || i.own?.() || i.off?.() || (DB.paws || 0) < i.p) return;
   if (i.p >= 300 && !confirm(`${i.t} için 💎 ${i.p} harcansın mı?`)) return;
@@ -4684,7 +4858,7 @@ addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (fusing) return;
   if (isOpen('#kitView')) { return kitRun?.box ? dealKit() : closeKit(); }   // the first Escape skips the box
-  for (const id of ['#sleeveView', '#charmView']) if (isOpen(id)) return hide(id);
+  for (const id of ['#bEditor', '#sleeveView', '#charmView', '#moveView', '#kitSend']) if (isOpen(id)) return hide(id);
   if (isOpen('#pickView')) return hide('#pickView');
   for (const id of ['#shopView', '#accountView', '#huntEditor', '#themeView', '#questView', '#menuView']) if (isOpen(id)) return hide(id);
   for (const id of ['#editor','#bEditor']) if (isOpen(id)) return hide(id);
