@@ -1588,7 +1588,7 @@ const KITS = {
   blossom: {e:'🌸', t:'Sakura Rüyası', label:'SAKURA SERİSİ', p:250, art:['#ffd9ea', '#ff7db8', '#b56bff'], ink:'#8a1f63', box:['#ff9fc9', '#e8619f', '#b13a86'], foil:'#fff3cf', glow:'#ff8cc6', shape:'flower', a:'#ffb3d6', b:'#ffe066', sleeve:'blossom', charm:'kit-blossom', color:'#ff6fae',
     card:{frame:['#ffe3ef', '#ff9cc9', '#d977dd'], win:'#ffffff', art:['#ffe9f3', '#ffb9d9'], core:['#ffffff', '#ffd9ea'], plate:['#ffffff', '#fff1f8'], name:['#ff5fa6', '#b3246f', '#ff5fa6'], meta:'#c2679a', brand:'#8a1f63', badge:['#ff5fa6', '#b56bff'], holo:.4, blend:'soft-light', flat:['#ffc4dd', '#d977dd'], flatName:'#b3246f', art2:.25, artBlend:'soft-light', edge:['#ffc4dd', '#ffffff', '#ff9fd0', '#ffe9f4', '#e7b8ff', '#ffc4dd'], glow:'rgba(255,130,190,.95)'}},
   frost:   {e:'❄️', t:'Yılbaşı Hatırası', label:'YILBAŞI SERİSİ', p:250, art:['#e9fcff', '#5db9f2', '#2f55c4'], ink:'#173a8a', box:['#2b62bd', '#153f8c', '#0b2356'], foil:'#ffc64a', glow:'#a6e4ff', shape:'snow', a:'#ffffff', b:'#8fdcff', sleeve:'frost', charm:'kit-frost', color:'#3f93e0', season:'winter', when:'15 Aralık – 15 Ocak',
-    card:{frame:['#f2fdff', '#93d2f8', '#4a7fd8'], win:'#ffffff', art:['#2f6fd0', '#9fdcff'], core:['#d9f4ff', '#6db7f2'], plate:['#143a8c', '#2c63c4'], name:['#ffffff', '#c4ecff'], meta:'#cfeaff', brand:'#173a8a', badge:['#1d4fb0', '#4fb4f2'], holo:.4, blend:'soft-light', flat:['#bfe6fb', '#4a7fd8'], flatName:'#c4ecff', art2:.25, artBlend:'screen', metal:'#ffffff', edge:['#bfe9ff', '#ffffff', '#7fc4f5', '#eefaff', '#cfe0ff', '#bfe9ff'], glow:'rgba(150,220,255,.95)'}}
+    card:{frame:['#f2fdff', '#93d2f8', '#4a7fd8'], win:'#ffffff', art:['#2f6fd0', '#9fdcff'], core:['#d9f4ff', '#6db7f2'], plate:['#1c7895', '#2c97ae'], name:['#ffffff', '#c4ecff'], meta:'#cfeaff', brand:'#173a8a', badge:['#1f2f42', '#2b7fb5'], holo:.4, blend:'soft-light', flat:['#bfe6fb', '#4a7fd8'], flatName:'#c4ecff', art2:.25, artBlend:'screen', metal:'#ffffff', edge:['#bfe9ff', '#ffffff', '#7fc4f5', '#eefaff', '#cfe0ff', '#bfe9ff'], glow:'rgba(150,220,255,.95)'}}
 };
 const isSeries = c => !!KITS[c.rarity];
 // the small card of a series takes its colours from KITS.….card, so the binder, the 3D card and the shared picture always agree
@@ -2256,7 +2256,7 @@ function apply(){
 /* ---------- real 3D card (card3d.js, Three.js) ----------
    Takes over from the CSS card once its first frame is ready; when anything fails the CSS card just stays. */
 let card3d = null, fails3d = 0;
-const load3D = () => import('./card3d.js?v=12');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
+const load3D = () => import('./card3d.js?v=13');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
 const warm3D = () => { if (!DB.lowPower && fails3d < 3 && location.protocol.startsWith('http')) load3D().then(m => m.warm()).catch(() => {}); };
 async function start3D(delay = 0){
   const card = vCard, c = curCard;
@@ -3763,7 +3763,7 @@ async function openKit(k){
   if (matchMedia('(prefers-reduced-motion:reduce)').matches || !location.protocol.startsWith('http')) return dealKit();
   stop3D(); run.box = {destroy(){}};
   try {
-    const [mod, faces, cv] = await Promise.all([import('./card3d-box.js?v=12'), kitFaces(k), back]), here = () => kitRun === run && !run.dealt; if (!here()) return;
+    const [mod, faces, cv] = await Promise.all([import('./card3d-box.js?v=13'), kitFaces(k), back]), here = () => kitRun === run && !run.dealt; if (!here()) return;
     const box = await mod.openBox({host:view, scene:$('#kitScene'), kit:K, shapes:SHAPES, sleeve:SLEEVES[K.sleeve], charm:CHARM_ART[K.charm], faces, card:cv, alive:here,
       places:() => [...$('#kitLoot').querySelectorAll('.kl-in')].map(e => e.getBoundingClientRect()),
       onTap(){ $('#kitTip').classList.add('out'); sfx.rumble(4); navigator.vibrate?.([20, 40, 20, 40, 30]); },

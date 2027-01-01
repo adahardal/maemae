@@ -19,6 +19,9 @@ export const SERIES_LOOKS = {
     mats:{frame:{id:'galaxy', a:'#1b0d5a', b:'#8a4dff', size:1.2, power:.9, holo:.7}, art:{id:'galaxy', a:'#0d0636', b:'#d04dff', size:1.9, power:1, holo:.6}}, line:'#1d0b52', glow:'rgba(120,220,255,.9)', rimLight:[.35, .5, 1], tones:['#8ff7ee', '#e0b0ff']},
   blossom: {base:'mythic', colors:{side:'#ffa6cc', frame:['#ffd3e6', '#ff93c4', '#e06bd0'], name:['#ff5fa6', '#b3246f'], edge:'#ffe3f0'}, parts:{body:[.8, .18, .6]}, power:{metal:.35, holoFrame:.42, holoArt:.35, rim:1.9}, fx:{rays:1, foil:0, pearl:1},
     mats:{frame:{id:'dragon', a:'#ff8fc2', b:'#ffe3f0', size:1.25, power:.8, relief:.8, holo:.8, shine:.55}}, ray:[1, .55, .75], line:'#a12b6c', glow:'rgba(255,255,255,.9)', rimLight:[1, .35, .7], tones:['#ff9fd0', '#ffffff']},
-  frost: {base:'mythic', colors:{side:'#a9d8f8', frame:['#e9fbff', '#8fd0f7', '#4c86dc'], name:['#ffffff', '#c4ecff'], edge:'#ffffff'}, parts:{body:[.9, .14, .6]}, power:{metal:.4, holoFrame:.45, holoArt:.45, rim:2}, fx:{rays:0, foil:0, snow:46},
-    mats:{frame:{id:'ice', a:'#a9defc', b:'#ffffff', size:1.35, power:.75, holo:.7}, art:{id:'diamond', a:'#3f8be0', b:'#e8f8ff', size:1.7, power:.5, holo:.7}}, line:'#1c3f92', glow:'rgba(140,220,255,.95)', rimLight:[.3, .7, 1], tones:['#ffffff', '#bfeaff']}
+  frost: {base:'mythic', colors:{side:'#a9d8f8', frame:['#e9fbff', '#8fd0f7', '#4c86dc'], name:['#ffffff', '#c4ecff'], edge:'#ffffff', plate:['#143a8c', '#2c63c4'], badge:['#1d4fb0', '#4fb4f2']}, parts:{body:[.9, .14, .6]}, power:{metal:.4, holoFrame:.45, holoArt:.45, rim:2}, fx:{rays:0, foil:0, snow:46},
+    mats:{frame:{id:'ice', a:'#a9defc', b:'#ffffff', size:1.69, power:.22, holo:.7, turn:-139}, art:{id:'diamond', a:'#3f8be0', b:'#e8f8ff', size:1.7, power:.07, relief:3, holo:.7, shine:1},
+      plate:{id:'jade', a:'#2cc3c0', b:'#4a2f1c', size:1, power:.43, relief:3, holo:1, shine:.5, metal:1, tilt:3, light:1.06}, badge:{id:'flake', a:'#27323d', b:'#35b6ff', size:1.13, power:1, relief:1, holo:1, shine:1, turn:20, metal:1, tilt:.37, light:2},
+      edge:{id:'satin', a:'#78a9c4', b:'#d9fbff', size:1, power:1, relief:1, holo:.3, shine:0, metal:1}, back:{id:'topo', a:'#f7f5f2', b:'#5b6070', size:4, power:1, relief:1, holo:.3, shine:.5}},
+    line:'#1c3f92', glow:'rgba(140,220,255,.95)', rimLight:[.3, .7, 1], tones:['#ffffff', '#bfeaff']}
 };

@@ -72,7 +72,7 @@ const frame = document.createElement('iframe'); frame.title = 'Kart'; frame.srcd
 await new Promise((ok, no) => { const end = Date.now() + 15000, t = setInterval(() => { if (frame.contentWindow?.shop?.db) { clearInterval(t); ok(); } else if (Date.now() > end) { clearInterval(t); no(); } }, 60); }).catch(() => stop('Kart açılamadı. Sayfayı yenile, yine olmazsa Claude\'a haber ver.'));
 const win = frame.contentWindow, app = win.shop, scene = app.vScene;
 const load = u => win.eval(`import('${new URL(u, location.href).href}')`);
-const [engine, fx, mats, looks, thumbs, boxes] = await Promise.all(['card3d', 'card3d-fx', 'card3d-mats', 'card3d-looks', 'atolye-thumbs', 'card3d-box'].map(n => load(`./${n}.js?v=12`)));
+const [engine, fx, mats, looks, thumbs, boxes] = await Promise.all(['card3d', 'card3d-fx', 'card3d-mats', 'card3d-looks', 'atolye-thumbs', 'card3d-box'].map(n => load(`./${n}.js?v=13`)));
 const {CONFIG} = engine, {POWER} = fx, {PARTS, MATS, GROUPS} = mats, {KITS} = app, SER = looks.SERIES_LOOKS, CV = app.kit.CV, FLAKE = app.kit.FLAKE;
 
 /* ---- state, saved in this browser. looks: one per rarity or series; kits: what is changed on a series (package, printed colours) or a new one */
@@ -304,7 +304,7 @@ async function openPad(){
   const u = $('#under').getContext('2d'); u.clearRect(0, 0, 1000, 1400); ix.clearRect(0, 0, 1000, 1400); undo.length = 0;
   const put = (s, c) => new Promise(ok => { const i = new Image(); i.onload = () => { c.drawImage(i, 0, 0, 1000, 1400); ok(); }; i.onerror = ok; i.src = s; });
   // the card itself, flat, as a guide under the drawing
-  const paint = await load('./card3d-paint.js?v=12'), c = card(), host = await paint.layOut(app.cardHTML(c, true));
+  const paint = await load('./card3d-paint.js?v=13'), c = card(), host = await paint.layOut(app.cardHTML(c, true));
   try { const l = full(), f = await paint.paintFace(host, 'front', c, {...app.kit, TEX:app.drawAll}, CONFIG.parts, {...l, images:{...l.images, over:undefined}}); u.globalAlpha = .75; u.drawImage(f.color, 0, 0, 1000, 1400); u.globalAlpha = 1; } finally { host.remove(); }
   if (L().images?.over) await put(L().images.over, ix);
   $('#pad').classList.add('on');
