@@ -2,10 +2,10 @@
    a card is opened. If anything here fails, index.html simply keeps showing the CSS card. */
 import * as THREE from 'three';
 import { HDRLoader } from './vendor/three/HDRLoader.js';
-import { layOut, paintFace } from './card3d-paint.js?v=13';
-import { effectsOf, surface, surfaceUniforms, lookCode, flakeMaterial, flakeGeometry, particleMaterial, particleGeometry, atlasTexture } from './card3d-fx.js?v=13';
-import { makeSleeve, SLEEVE_SCALE } from './card3d-sleeve.js?v=13';
-import { LOOKS, SERIES_LOOKS } from './card3d-looks.js?v=13';
+import { layOut, paintFace } from './card3d-paint.js?v=14';
+import { effectsOf, surface, surfaceUniforms, lookCode, flakeMaterial, flakeGeometry, particleMaterial, particleGeometry, atlasTexture } from './card3d-fx.js?v=14';
+import { makeSleeve, SLEEVE_SCALE } from './card3d-sleeve.js?v=14';
+import { LOOKS, SERIES_LOOKS } from './card3d-looks.js?v=14';
 
 /* ---------- everything worth tuning ---------- */
 export const CONFIG = {
@@ -165,13 +165,17 @@ const sideMaterial = (r, color = CONFIG.sideColor[r]) => new THREE.MeshPhysicalM
 
 const breathe = () => new Promise(r => setTimeout(r));   // let the page draw between the heavy steps
 
+// a special series card is drawn like its base rarity, with its own colours, materials and effects
+function asBase(o){ const own = SERIES_LOOKS[o.card.rarity]; if (!own) return o; const r = o.card.rarity, b = own.base, K = o.kit; return {...o, look:o.look || own, card:{...o.card, rarity:b}, kit:{...K, CV:{...K.CV, [b]:K.CV[r]}, FLAKE:{...K.FLAKE, [b]:K.FLAKE[r]}}}; }
+// the printed front without light and materials, as a guide for drawing in the workshop
+export async function flat(o){ o = asBase(o); const w = withLook(o.kit, o.card.rarity, o.look), host = await layOut(o.html); try { return (await paintFace(host, 'front', o.card, w.kit, w.parts, o.look)).color; } finally { host.remove(); } }
+
 /* Shows card c in 3D inside `scene` (the .scene element that already holds the CSS card).
    o: {scene, card, html, kit, sleeve, look, quiet, pose(), current(), onReady(), onPose(rx, ry), onLost()}
    look: used instead of LOOKS (workshop), quiet: replaces the card on screen without a fade or a nudge → controller, or null when closed meanwhile */
 export async function mount(o){
   const s = await getStage(); if (!o.current()) return null;
-  const own = SERIES_LOOKS[o.card.rarity];   // a special series card is drawn like its base rarity, with its own colours, materials and effects
-  if (own) { const r = o.card.rarity, b = own.base, K = o.kit; o = {...o, look:o.look || own, card:{...o.card, rarity:b}, kit:{...K, CV:{...K.CV, [b]:K.CV[r]}, FLAKE:{...K.FLAKE, [b]:K.FLAKE[r]}}}; }
+  o = asBase(o);
   if (!o.quiet) current?.unmount();
   let look = o.look || LOOKS[o.card.rarity]; const styled = withLook(o.kit, o.card.rarity, look), needPart = lookCode(look);
   const {renderer, canvas, scene, camera, group} = s, c = o.card, textures = [], materials = [], shapes = [], extras = [], retune = [], zones = [];

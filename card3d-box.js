@@ -3,8 +3,8 @@
    land exactly on their places on the kit screen (index.html, "special series kits").
    Uses the stage (renderer, studio light) of card3d.js: there is only ever one WebGLRenderer. */
 import * as THREE from 'three';
-import { getStage } from './card3d.js?v=13';
-import { makeSleeve, puffCharm } from './card3d-sleeve.js?v=13';
+import { getStage } from './card3d.js?v=14';
+import { makeSleeve, puffCharm } from './card3d-sleeve.js?v=14';
 
 const W = 1.1, D = .5, H = .25, T = .012, SEAM = H / 2;   // in card widths; same proportions as KIT_BOX in index.html
 

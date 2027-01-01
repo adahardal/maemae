@@ -4,7 +4,7 @@
    Particles   - snow, rain, season petals, twinkling stars and sparkles that really float in front of the picture
    Coordinates are in "cqw" like the CSS: the card is 100 wide and 140 tall, y goes down. */
 import * as THREE from 'three';
-import { MAT_HEAD, MAT_MAIN, PARTS, MATS, matNo, matsOf, matCode } from './card3d-mats.js?v=13';
+import { MAT_HEAD, MAT_MAIN, PARTS, MATS, matNo, matsOf, matCode } from './card3d-mats.js?v=14';
 
 /* how strong the shiny parts are. A part only gets its effect when the card rolled it (card.fxOff / card.fx) */
 /* tone mapping that leaves every printed colour exactly as it is and only lets light brighter than white bleach out softly */

@@ -27,7 +27,7 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 | `card3d.js`, `card3d-fx.js`, `card3d-paint.js` | Kuzey: açılan kartın gerçek 3D hali (Three.js). `index.html` içinde `start3D()` ile yüklenir; başarısız olursa CSS kart kalır. Bir 3D dosyası değişince `?v=` sayısı her yerde birlikte artırılır: `index.html` (`load3D` ve `openKit`), `card3d.js`, `card3d-fx.js`, `card3d-box.js`, `atolye.html`, `atolye-thumbs.js`. |
 | `card3d-sleeve.js` | Kuzey: 3D sleeve (şeffaf plastik, renkli kenar, kabarık süsler). |
 | `card3d-box.js` | Kuzey: özel seri paketin 3D kutusu ve açılışı. |
-| `card3d-mats.js` | Kuzey: 108 materyal (8 grup) ve konabildikleri 9 kart parçası. Her kart sadece kullandığı materyalleri derler (`matCode`), liste uzasa da telefon yavaşlamaz. |
+| `card3d-mats.js` | Kuzey: 202 materyal (10 grup) ve konabildikleri 9 kart parçası. Her kart sadece kullandığı materyalleri derler (`matCode`), liste uzasa da telefon yavaşlamaz. |
 | `atolye-thumbs.js` | Kuzey: atölyedeki materyal resimleri. Uygulama bunu yüklemez. |
 | `card3d-looks.js` | Kuzey: nadirliğe göre özel görünüm ayarları (`LOOKS`). **Şu an boş**, yani kartlar standart görünümde. |
 | `atolye.html`, `atolye.bat` (Windows), `atolye.command` (Mac) | Kuzey: kart atölyesi, sadece bilgisayarda. Aşağıda "Kart atölyesi" bölümüne bak. |
@@ -71,7 +71,7 @@ Derleme yok, framework yok. Her şey statik dosya; GitHub Pages'te yayında.
 - ☰ Menü listesi, 🔑 hesap kurtarma kodu (uçtan uca test edildi), 🔔 bildirimler (isteğe bağlı), 🔋 pil tasarrufu (3D'yi kapatır), paylaşılabilir kart resmi (`cardPNG`).
 - Kuzey (30.12.2026): sleeve'ler, vitrin, hava/dönem efektlerini kapatma, kart atölyesi. Ayrıntı hemen aşağıda.
 
-## Son güncelleme: sleeve, vitrin, efekt ayarları, atölye (30.12.2026, `main`'de) + özel seri kitler ve 108 materyal (02.01.2027)
+## Son güncelleme: sleeve, vitrin, efekt ayarları, atölye (30.12.2026, `main`'de) + özel seri kitler, 202 materyal ve kart süsleri (02.01.2027)
 
 Supabase'de çalıştırılacak **yeni SQL yok**: yeni alanlar kartın `data`'sında ve profilin `extra`'sında (`EXTRA` listesi) taşınır.
 
@@ -113,10 +113,12 @@ Supabase'de çalıştırılacak **yeni SQL yok**: yeni alanlar kartın `data`'s�
 
 ### 🛠️ Kart atölyesi
 
-Kod yazmadan kart tasarlama sayfası: nadirlikler ve özel seriler için materyal galerisi (arama, favori), renk, parlaklık, efekt, kendi resmini yükleme, elle çizme, özel seri paketi (3D açılışıyla), yeni seri yapma, tasarım saklama, geri al/ileri, bütün kartları yan yana görme. Gerçek hesaba, kartlara ve canlı siteye dokunmaz; canlı adreste açılmaz.
+Kod yazmadan kart tasarlama sayfası: nadirlikler ve özel seriler için materyal galerisi (arama, favori), renk, parlaklık, efekt, karta emoji / şekil / yazı koyma, kendi resmini yükleme, elle çizme, özel seri paketi (3D açılışıyla), yeni seri yapma, tasarım saklama, geri al/ileri, bütün kartları yan yana görme. Gerçek hesaba, kartlara ve canlı siteye dokunmaz; canlı adreste açılmaz.
 
 - **Windows (Kuzey):** `atolye.bat`'a çift tıkla.
 - **Mac (Ada):** Finder'da proje klasöründeki `atolye.command`'a çift tıkla; sunucuyu başlatır, atölyeyi tarayıcıda açar. İş bitince açılan Terminal penceresini kapat. Kuzey Windows'ta yazdı, **Mac'te henüz denenmedi**. Aşağıda "Ada'nın Mac'inde ilk kurulum" var.
+- **🧸 Süs sekmesi:** emoji, şekil ya da yazı seçilir, kartın üstünde sürüklenerek istenen yere konur (ön ya da arka yüz, en çok 80 süs). Boy, açı, renk, kenar, kaplama (kâğıt / parlak / metal / holo) ve derinlik (kedinin arkası / yazıların altı / en üst) ayarlanır. Bir seviyenin ya da serinin **bütün kartlarında** görünür.
+- **Süslerin kodu:** `look.marks` listesi; alanları ve çizimi `card3d-paint.js`'te (`FINISH`, `MARK_SHAPES`, `markCanvas`). Emojiler cihazın kendi yazı tipiyle çizilir, yani iPhone ve Mac'te Windows'takinden farklı görünür.
 - Ayarlar o tarayıcıda saklanır. "Kopyala" ayarları metin olarak verir; resimler metne girmez, onlar için "Dosya" düğmesiyle inen `kart-atolyesi.json` da gerekir.
 
 #### Ada'nın Mac'inde ilk kurulum (Ada'nın Claude'u için)
@@ -138,7 +140,7 @@ Ada "atölyeyi aç" derse ya da ilk kez kullanacaksa bunları sen yap, Ada'ya ko
 Biri kopyaladığı ayarları yapıştırırsa Claude'un yapacakları:
 
 1. JSON'daki `LOOKS` ve `SERIES_LOOKS`'u `card3d-looks.js`'e, `KITS`'i `index.html`'deki `KITS`'e yaz (`yeni:true` olan yeni bir seridir: `yeni` ve `from` alanlarını sil, `SLEEVES`'te sleeve'i olduğundan emin ol). `"RESİM: kaydedilen dosyada"` yazan yerler için `kart-atolyesi.json` dosyasını iste.
-2. `LOOKS` **sadece 3D kartı** değiştirir. Küçük kartların ve pil tasarrufunun CSS'ini (`.card[data-r=…]`), `CV` renklerini ve paylaşım resmini (`cardPNG`) elle ona benzet.
+2. `LOOKS` **sadece 3D kartı** değiştirir; süsler (`marks`) de sadece 3D kartta çıkar. Küçük kartların ve pil tasarrufunun CSS'ini (`.card[data-r=…]`), `CV` renklerini ve paylaşım resmini (`cardPNG`) elle ona benzet.
 3. `?v=` sayısını altı dosyada birlikte artır (yukarıdaki tabloda yazıyor), yoksa telefonlar eski dosyayı kullanır.
 
 Atölye `index.html`'i metin olarak okuyup bulut adresini ve `indexedDB.open('maemae', 1)` satırını etkisiz hale getirir. **`index.html`'de bu iki satırın yazılışını değiştirirsen `atolye.html`'deki karşılığını da hemen güncelle**; yoksa atölye ya açılmaz ya da gerçek yerel kayda dokunabilir.

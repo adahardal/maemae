@@ -1,6 +1,6 @@
 /* Small pictures of the materials for the gallery of the workshop (atolye.html). The same code as on the card, with one simple light. */
-import { MATS, matCode, matNo } from './card3d-mats.js?v=13';
-import { TOOLS } from './card3d-fx.js?v=13';
+import { MATS, matCode, matNo } from './card3d-mats.js?v=14';
+import { TOOLS } from './card3d-fx.js?v=14';
 
 const N = 132, VIEW = 34, VERT = '#version 300 es\nin vec2 p; out vec2 u; void main(){ u = p; gl_Position = vec4(p, 0., 1.); }';
 let gl = null, cv = null; const programs = new Map(), done = new Map();

@@ -33,7 +33,7 @@ Sokakta gördüğümüz kedileri fotoğraflayıp koleksiyon kartına dönüştü
 | `card3d-paint.js` | HTML kartı 3D için resme ve folyo maskesine çevirir. Yerleri CSS'ten okur. |
 | `card3d-fx.js` | 3D kartın hareketli efektleri: sim, kar, yağmur, mevsim taneleri, ışınlar, gökkuşağı, shiny kedi. |
 | `card3d-sleeve.js` | 3D sleeve: şeffaf plastik, renkli kenar, kabarık süsler. |
-| `card3d-mats.js` | 108 materyal (karbon fiber, kırık buz, ejderha pulu…) ve konabildikleri kart parçaları. |
+| `card3d-mats.js` | 202 materyal (karbon fiber, kırık buz, ejderha pulu…) ve konabildikleri kart parçaları. |
 | `card3d-looks.js` | Nadirliklere özel görünüm ayarları. Atölyeden kopyalanan ayarlar buraya yazılır. Şu an boş. |
 | `atolye.html`, `atolye.bat`, `atolye.command` | **Kart atölyesi:** kod yazmadan kart tasarlama sayfası, sadece bilgisayarda (localhost) çalışır. Windows'ta `atolye.bat`'a, Mac'te `atolye.command`'a çift tıkla. |
 | `vendor/three/`, `assets/*.hdr` | Three.js 0.188.0 ve stüdyo ışığı. Sadece ilk kart açılınca iner. |

@@ -2256,7 +2256,7 @@ function apply(){
 /* ---------- real 3D card (card3d.js, Three.js) ----------
    Takes over from the CSS card once its first frame is ready; when anything fails the CSS card just stays. */
 let card3d = null, fails3d = 0;
-const load3D = () => import('./card3d.js?v=13');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
+const load3D = () => import('./card3d.js?v=14');   // raise v (also in card3d.js) when one of the 3D files changes, so phones don't mix old and new
 const warm3D = () => { if (!DB.lowPower && fails3d < 3 && location.protocol.startsWith('http')) load3D().then(m => m.warm()).catch(() => {}); };
 async function start3D(delay = 0){
   const card = vCard, c = curCard;
@@ -3763,7 +3763,7 @@ async function openKit(k){
   if (matchMedia('(prefers-reduced-motion:reduce)').matches || !location.protocol.startsWith('http')) return dealKit();
   stop3D(); run.box = {destroy(){}};
   try {
-    const [mod, faces, cv] = await Promise.all([import('./card3d-box.js?v=13'), kitFaces(k), back]), here = () => kitRun === run && !run.dealt; if (!here()) return;
+    const [mod, faces, cv] = await Promise.all([import('./card3d-box.js?v=14'), kitFaces(k), back]), here = () => kitRun === run && !run.dealt; if (!here()) return;
     const box = await mod.openBox({host:view, scene:$('#kitScene'), kit:K, shapes:SHAPES, sleeve:SLEEVES[K.sleeve], charm:CHARM_ART[K.charm], faces, card:cv, alive:here,
       places:() => [...$('#kitLoot').querySelectorAll('.kl-in')].map(e => e.getBoundingClientRect()),
       onTap(){ $('#kitTip').classList.add('out'); sfx.rumble(4); navigator.vibrate?.([20, 40, 20, 40, 30]); },

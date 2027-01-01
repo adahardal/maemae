@@ -42,6 +42,9 @@ small{opacity:.72;display:block}
 .sv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sv>div{background:#f8f1f6;border-radius:12px;padding:6px;text-align:center;font-size:12px;overflow-wrap:anywhere}.sv img{width:100%;display:block}.sv button{padding:3px 8px;font-size:12px;margin:3px 1px 0}
 .box{width:100%;max-width:300px;display:block;margin:0 auto 8px;filter:drop-shadow(0 8px 8px #4a335055)}
 kbd{font:700 12px system-ui;background:#f3eef2;border-radius:5px;padding:1px 6px}
+.em{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:3px;max-height:190px;overflow-y:auto;scrollbar-width:thin;margin:6px 0;padding:2px}.em button{padding:0;height:38px;font-size:23px;line-height:1;background:#f8f1f6}.em img{width:28px;height:28px;object-fit:contain;vertical-align:middle}
+.mk{display:flex;flex-wrap:wrap;gap:5px}.mk button{width:44px;height:44px;padding:4px;background:#f8f1f6 center/30px no-repeat;border:2px solid transparent}.mk button.on{border-color:var(--p);background-color:#fbe6f0}
+#ghost{position:absolute;z-index:2;pointer-events:none;display:none;filter:drop-shadow(0 6px 6px #0005)}
 #pad{position:absolute;inset:0;display:none;place-items:center;background:#e9d9eaf5;z-index:3}#pad.on{display:grid}
 #pad .sheet{position:relative;margin:0 auto;height:min(76vh,900px);aspect-ratio:5/7;border-radius:3.5%;overflow:hidden;box-shadow:0 10px 40px -12px #4a3350}
 #pad canvas{position:absolute;inset:0;width:100%;height:100%}#ink{touch-action:none;cursor:crosshair}
@@ -52,7 +55,7 @@ kbd{font:700 12px system-ui;background:#f3eef2;border-radius:5px;padding:1px 6px
 <main id="stage"><div id="msg">Kart hazırlanıyor…</div><div id="said" role="status"></div>
   <div class="tool"><button id="bUndo" title="Ctrl+Z">↩️ Geri al</button><button id="bRedo" title="Ctrl+Y">↪️ İleri</button><button id="bFlip" title="F">🔄 Çevir</button><button id="bSpin" title="Boşluk">🎠 Kendi dönsün</button><button id="bHome" title="0">🎯 Düzelt</button><button id="bOld" title="E tuşunu basılı tut">👁️ Basılı tut: eski hali</button><button id="bDark" title="D">🌗 Zemin</button><button id="bDice" title="R">🎲 Şaşırt beni</button><button id="bAll">🗂️ Hepsini gör</button><button id="bShot">📸 Resmini al</button></div>
   <div id="pad"><div><div class="ptools"><input type="color" id="pC" value="#ff5d92" aria-label="Fırça rengi"><label>Kalınlık <input type="range" id="pS" min="3" max="120" value="22" style="width:130px"></label><button id="pE">🧽 Silgi</button><button id="pU">↩️</button><button id="pX">Temizle</button><button id="pOK" class="on">✓ Karta koy</button></div><div class="sheet"><canvas id="under" width="1000" height="1400"></canvas><canvas id="ink" width="1000" height="1400"></canvas></div></div></div>
-  <div id="all"></div>
+  <img id="ghost" alt=""><div id="all"></div>
 </main>
 <aside id="panel"><div class="head"><h1>🛠️ Kart atölyesi</h1><select id="who" aria-label="Hangi kart"></select><div class="tabs" id="tabs"></div></div><div id="ui"></div>
 <div class="foot"><button class="go" id="bCopy">📋 Claude için kopyala</button><button id="bSave" title="Resimler ve kayıtlı tasarımlarla birlikte dosyaya kaydet">💾 Dosya</button><label class="file" title="Kaydettiğin dosyayı aç">📂 Aç<input type="file" id="bLoad" accept=".json" hidden></label></div></aside>
@@ -72,7 +75,7 @@ const frame = document.createElement('iframe'); frame.title = 'Kart'; frame.srcd
 await new Promise((ok, no) => { const end = Date.now() + 15000, t = setInterval(() => { if (frame.contentWindow?.shop?.db) { clearInterval(t); ok(); } else if (Date.now() > end) { clearInterval(t); no(); } }, 60); }).catch(() => stop('Kart açılamadı. Sayfayı yenile, yine olmazsa Claude\'a haber ver.'));
 const win = frame.contentWindow, app = win.shop, scene = app.vScene;
 const load = u => win.eval(`import('${new URL(u, location.href).href}')`);
-const [engine, fx, mats, looks, thumbs, boxes] = await Promise.all(['card3d', 'card3d-fx', 'card3d-mats', 'card3d-looks', 'atolye-thumbs', 'card3d-box'].map(n => load(`./${n}.js?v=13`)));
+const [engine, fx, mats, looks, thumbs, boxes, paint] = await Promise.all(['card3d', 'card3d-fx', 'card3d-mats', 'card3d-looks', 'atolye-thumbs', 'card3d-box', 'card3d-paint'].map(n => load(`./${n}.js?v=14`)));
 const {CONFIG} = engine, {POWER} = fx, {PARTS, MATS, GROUPS} = mats, {KITS} = app, SER = looks.SERIES_LOOKS, CV = app.kit.CV, FLAKE = app.kit.FLAKE;
 
 /* ---- state, saved in this browser. looks: one per rarity or series; kits: what is changed on a series (package, printed colours) or a new one */
@@ -95,11 +98,11 @@ function store(){ try { localStorage[KEY] = JSON.stringify(S); } catch { say('Re
 const HOME = {rx:-4, ry:14}, pose = {...HOME}; let ctl = null, painting = false, again = false, old = false, painted = '', boxing = null, zoom = 1, spin = 0;
 const card = (k = S.rar) => ({...app.db.cards[S.cat % app.db.cards.length], sample:true, rarity:k, name:S.name, photo:S.photo, fxOff:app.SHINY.includes(k) ? S.off : undefined, fx:app.SHINY.includes(k) || isSer(k) ? undefined : S.fx, weather:S.wx ? {k:S.wx, t:18} : undefined, season:S.season || undefined, shinyCat:S.shinyCat || undefined, sleeve:undefined});
 // what needs new pictures; everything else is changed on the running card
-const paintKey = l => JSON.stringify([S.rar, S.name, S.cat, S.shinyCat, S.photo?.length, S.off, S.fx, S.wx, S.season, l.colors, l.parts, l.images, l.fx, l.tones, l.line, l.glow, l.flakes, S.kits[S.rar]?.card, fx.lookCode(l)]);
+const paintKey = l => JSON.stringify([S.rar, S.name, S.cat, S.shinyCat, S.photo?.length, S.off, S.fx, S.wx, S.season, l.colors, l.parts, l.images, l.fx, l.marks, l.tones, l.line, l.glow, l.flakes, S.kits[S.rar]?.card, fx.lookCode(l)]);
 const mount = (k, l, quiet, sleeve, charm) => engine.mount({scene, card:card(k), html:app.cardHTML(card(k), true), sleeve, charm, look:l, quiet, kit:{...app.kit, TEX:app.drawAll}, current:() => true, pose:() => ({rx:pose.rx, ry:pose.ry}), onReady(){}, onPose(){}, onLost(){ ctl = null; painted = ''; setTimeout(show, 300); }});
 async function show(){
   if (boxing) return; if (painting) { again = true; return; }
-  const l = old ? first(S.rar) : tidy(L()), key = paintKey(l);
+  let l = old ? first(S.rar) : tidy(L()); if (lifted && !old) l = {...l, marks:l.marks.filter(m => m !== lifted)}; const key = paintKey(l);
   if (ctl && key === painted) { ctl.tune(l); if (ctl.sleeve !== S.sleeve || (ctl.charm || '') !== app.charm3D(S.charm)) ctl.setSleeve(S.sleeve, S.sleeve ? ctl.sleeve === S.sleeve ? '' : 'in' : 'out', app.charm3D(S.charm)); return; }
   painting = true;
   try {
@@ -116,15 +119,27 @@ const steps = () => { $('#bUndo').disabled = !history.length; $('#bRedo').disabl
 function travel(from, to){ note(); const p = from.pop(); if (!p) return say('Başka adım yok'); to.push(before); [S.looks, S.kits] = JSON.parse(p); before = p; dressKits(); before = snapNow(); store(); steps(); build(); show(); }
 const undo_ = () => travel(history, future), redo_ = () => { const f = [...future]; note(); if (!f.length) return say('Başka adım yok'); future.splice(0, future.length, ...f); travel(future, history); };
 
+/* ornaments: they are dragged on the card itself while their page is open */
+let sel = null, lifted = null;   // the chosen one; the one in the hand is not painted, its picture follows the pointer
+const marks = () => L().marks ||= [], chosen = () => L().marks?.includes(sel) ? sel : null, ghost = $('#ghost'), isBack = () => Math.cos(pose.ry * Math.PI / 180) * Math.cos(pose.rx * Math.PI / 180) < 0;
+function markAt(h){ return h && [...(L().marks || [])].reverse().find(m => { if (!!m.back !== h.back) return false; const a = -(m.turn || 0) * Math.PI / 180, x = h.x - m.x, y = h.y - m.y, u = x * Math.cos(a) - y * Math.sin(a), v = x * Math.sin(a) + y * Math.cos(a), w = paint.markCanvas(m, 2, app.SHAPES).w; return Math.abs(u) < Math.max(2.5, w / 2) && Math.abs(v) < Math.max(2.5, m.s / 2); }); }
+function carry(e){
+  const h = ctl?.pick(e.clientX, e.clientY), d = drag; if (!lifted) { lifted = d.mark; const k = scene.offsetWidth / 100 * zoomOf(), q = Math.max(2, k), {cv} = paint.markCanvas(lifted, q, app.SHAPES); ghost.src = cv.toDataURL(); ghost.style.cssText = `display:block;opacity:${lifted.op ?? 1};width:${cv.width * k / q}px;transform:translate(-50%,-50%) rotate(${lifted.turn || 0}deg) scaleX(${lifted.flip ? -1 : 1})`; show(); }
+  ghost.style.left = e.clientX - d.ox + 'px'; ghost.style.top = e.clientY - d.oy + 'px'; if (h && h.back === !!lifted.back) { d.mx = h.x + d.dx; d.my = h.y + d.dy; }
+}
+const zoomOf = () => scene.getBoundingClientRect().width / scene.offsetWidth || 1, place = (m, x, y) => { m.x = +Math.max(0, Math.min(100, x)).toFixed(1); m.y = +Math.max(0, Math.min(140, y)).toFixed(1); };
+function dropMark(d){ const m = lifted; lifted = null; if (d.mx !== undefined) place(m, d.mx, d.my); build(); changed(); setTimeout(() => { ghost.style.display = 'none'; }, 250); }
+
 /* turning, zoom, and choosing a part by clicking on it */
 let drag = null;
-scene.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, ...pose}; scene.setPointerCapture(e.pointerId); }, true);
-scene.addEventListener('pointermove', e => { if (!drag) return; if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) drag.moved = true; if (!drag.moved) return; pose.ry = drag.ry + (e.clientX - drag.x) * .5; pose.rx = Math.max(-40, Math.min(40, drag.rx - (e.clientY - drag.y) * .35)); ctl?.pose(pose.rx, pose.ry, true); }, true);
-for (const t of ['pointerup', 'pointercancel']) scene.addEventListener(t, e => { if (!drag) return; const d = drag; drag = null; ctl?.pose(pose.rx, pose.ry, false); if (t === 'pointerup' && !d.moved) choose(ctl?.pick(e.clientX, e.clientY)); }, true);   // stays where you leave it
+scene.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, ...pose}; scene.setPointerCapture(e.pointerId); const h = S.tab === 'mark' && ctl?.pick(e.clientX, e.clientY), m = h && markAt(h); if (m) { Object.assign(drag, {mark:m, dx:m.x - h.x, dy:m.y - h.y, ox:(h.x - m.x) * scene.getBoundingClientRect().width / 100, oy:(h.y - m.y) * scene.getBoundingClientRect().width / 100}); if (sel !== m) { sel = m; build(); } } }, true);
+scene.addEventListener('pointermove', e => { if (!drag) return; if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) drag.moved = true; if (!drag.moved) return; if (drag.mark) return carry(e); pose.ry = drag.ry + (e.clientX - drag.x) * .5; pose.rx = Math.max(-40, Math.min(40, drag.rx - (e.clientY - drag.y) * .35)); ctl?.pose(pose.rx, pose.ry, true); }, true);
+for (const t of ['pointerup', 'pointercancel']) scene.addEventListener(t, e => { if (!drag) return; const d = drag; drag = null; if (lifted) return dropMark(d); if (d.mark) return; ctl?.pose(pose.rx, pose.ry, false); if (t === 'pointerup' && !d.moved) choose(ctl?.pick(e.clientX, e.clientY)); }, true);   // stays where you leave it
 win.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * .0012)); }, {passive:false});
 function setZoom(z){ zoom = Math.max(.6, Math.min(2.2, z)); win.document.documentElement.style.setProperty('--zoom', zoom); }
 function choose(h){
-  if (!h) return; const {x, y, areas} = h, inside = r => r && x > r.x && y > r.y && x < r.x + r.w && y < r.y + r.h, [wf, pl] = areas.boxes, w = areas.win;
+  if (!h) return; if (S.tab === 'mark') { const m = chosen(); if (m) { m.back = h.back || undefined; if (!m.back) delete m.back; place(m, h.x, h.y); build(); changed(); } return; }
+  const {x, y, areas} = h, inside = r => r && x > r.x && y > r.y && x < r.x + r.w && y < r.y + r.h, [wf, pl] = areas.boxes, w = areas.win;
   const rim = Math.min(x, y, 100 - x, 140 - y) < 1.4;
   let p = rim ? 'rim' : h.back ? inside(wf) ? Math.min(x - wf.x, wf.x + wf.w - x, y - wf.y, wf.y + wf.h - y) < 2 ? 'edge' : 'back' : 'frame'
     : inside(w) ? Math.hypot((x - w.x - w.w / 2) / w.w, (y - w.y - w.h * .54) / w.h) < .3 ? 'cat' : 'art' : inside(pl) ? Math.min(x - pl.x, pl.x + pl.w - x, y - pl.y, pl.y + pl.h - y) < 1.6 ? 'edge' : Math.abs(x - 50) < 20 && y < pl.y + pl.h * .68 ? 'name' : 'plate' : inside(wf) ? 'edge' : y < wf.y && x > 66 && x < 95 && y > 3 ? 'badge' : 'frame';
@@ -143,6 +158,7 @@ $('#bShot').onclick = () => { if (!ctl) return; const a = document.createElement
 function keys(e){
   const box = e.target.closest?.('input:not([type=range],[type=color]),textarea,select'), k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey; if (box && !(c && 'zy'.includes(k) && box.type !== 'text' && box.type !== 'search')) return;
   if (c && k === 'z') { e.preventDefault(); return e.shiftKey ? redo_() : undo_(); } if (c && k === 'y') { e.preventDefault(); return redo_(); } if (c || e.altKey) return;
+  if (S.tab === 'mark' && chosen() && !box) { const m = chosen(), mv = {arrowleft:[-1, 0], arrowright:[1, 0], arrowup:[0, -1], arrowdown:[0, 1]}[k], st = e.shiftKey ? 5 : .5; if (mv) { e.preventDefault(); place(m, m.x + mv[0] * st, m.y + mv[1] * st); build(); return changed(); } if (k === 'delete' || k === 'backspace') { e.preventDefault(); return dropIt(); } }
   if (k === 'escape') { $('#all').classList.remove('on'); $('#pad').classList.remove('on'); return; }
   if (k === 'e') return e.repeat || hold(true)();
   if (k === ' ') { if (e.target.closest?.('button')) return; e.preventDefault(); return toggleSpin(); }
@@ -180,7 +196,7 @@ function picture(label, key, tip, type){
 }
 
 /* ---- materials */
-const PAL = [['#ff5d92', '#ffe0ec'], ['#ffb3d1', '#b9d8ff'], ['#7a3be0', '#8ff7ee'], ['#1b0d5a', '#d04dff'], ['#0b86c9', '#d9fbff'], ['#0f6b5c', '#7dffcf'], ['#2f9a6a', '#fff3b0'], ['#e2a52a', '#fff6d2'], ['#ff7a1a', '#ffe14d'], ['#a00e2a', '#ff8a9c'], ['#7a4524', '#f3d59a'], ['#23262e', '#8f9bb0'], ['#0b0a12', '#ffc93c'], ['#f7f5f2', '#5b6070'], ['#ffffff', '#ffd9f4'], ['#143a7a', '#f4f8ff']];
+const PAL = [['#ff5d92', '#ffe0ec'], ['#ffb3d1', '#b9d8ff'], ['#7a3be0', '#8ff7ee'], ['#1b0d5a', '#d04dff'], ['#0b86c9', '#d9fbff'], ['#0f6b5c', '#7dffcf'], ['#2f9a6a', '#fff3b0'], ['#e2a52a', '#fff6d2'], ['#ff7a1a', '#ffe14d'], ['#a00e2a', '#ff8a9c'], ['#7a4524', '#f3d59a'], ['#23262e', '#8f9bb0'], ['#0b0a12', '#ffc93c'], ['#f7f5f2', '#5b6070'], ['#ffffff', '#ffd9f4'], ['#143a7a', '#f4f8ff'], ['#b76e62', '#ffe1d6'], ['#3ddc97', '#1a5e63'], ['#ff9a8b', '#ff6a88'], ['#6a11cb', '#2575fc'], ['#f9d423', '#ff4e50'], ['#a8edea', '#fed6e3'], ['#0f2027', '#4ce0d2'], ['#c9d6ff', '#7f7fd5'], ['#3e2723', '#d7a86e'], ['#00c9a7', '#ffe66d'], ['#8e0e00', '#1f1c18'], ['#e0c3fc', '#8ec5fc'], ['#ff61d2', '#fe9090'], ['#2e7d32', '#c5e1a5'], ['#111111', '#ff2e63'], ['#f5f0e1', '#1e3d59']];
 const mat = id => MATS.find(m => m[0] === id), blank = (id, was) => ({size:1, power:1, relief:1, holo:.3, shine:.5, ...(was || {}), id, a:S.keep && was ? was.a : mat(id)[2], b:S.keep && was ? was.b : mat(id)[3]}), slot = () => L().mats?.[S.part]; let clip = null, group = '', find = '';
 let galTop = 0;
 const setMat = (part, m) => { if (m) put('mats', part, m); else delete L().mats?.[part]; };
@@ -191,7 +207,7 @@ function dice(){
 const pic = m => { try { return `background-image:url('${thumbs.thumb(m.id, m.a, m.b, m.size || 1, m.relief ?? 1)}')`; } catch (e) { console.error(e); return ''; } };
 // the gallery is made once; its pictures appear one after another
 const gallery = el('<div><div class="cl"><input type="search" placeholder="🔍 Materyal ara (örn. çiçek, altın, kedi)" aria-label="Materyal ara"></div><div class="seg"></div><div class="gal"></div></div>'), tiles = new Map(), plain = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
-const WORDS = {sakura:'çiçek pembe', daisy:'çiçek', paws:'kedi', calico:'kedi', fish:'kedi', wicker:'kedi sepet', kintsugi:'altın', leaf:'altın', deco:'altın', selcuk:'altın türk', cini:'türk seramik', kilim:'türk halı', ebru:'türk', nazar:'türk göz mavi', hearts:'aşk', flake:'kış yılbaşı', knit:'kış yılbaşı kazak', candy:'yılbaşı', leopard:'kedi hayvan', tiger:'kedi hayvan', snake:'hayvan', galaxy:'uzay yıldız', cosmos:'uzay', meteor:'uzay', starfoil:'yıldız'};
+const WORDS = {sakura:'çiçek pembe', daisy:'çiçek', paws:'kedi', calico:'kedi', fish:'kedi', wicker:'kedi sepet', kintsugi:'altın', leaf:'altın', deco:'altın', selcuk:'altın türk', cini:'türk seramik', kilim:'türk halı', ebru:'türk', nazar:'türk göz mavi', hearts:'aşk', flake:'kış yılbaşı', knit:'kış yılbaşı kazak', candy:'yılbaşı', leopard:'kedi hayvan', tiger:'kedi hayvan', snake:'hayvan', galaxy:'uzay yıldız', cosmos:'uzay', meteor:'uzay', starfoil:'yıldız', rosegold:'altın pembe', coins:'altın para', filigree:'gümüş türk', gears:'saat çark', bismuth:'gökkuşağı', emerald:'yeşil mücevher', ruby:'kırmızı mücevher', starsapphire:'mavi mücevher yıldız', gems:'elmas', heartholo:'aşk', pawholo:'kedi', mermaid:'deniz balık', foilcrush:'folyo', vapor:'güneş neon', zebra:'hayvan', giraffe:'hayvan', cow:'hayvan', feather:'kanat hayvan', honeycomb:'arı', roses:'çiçek aşk', sunflower:'çiçek sarı', tropic:'çiçek orman', lace:'çiçek beyaz', stitch:'aşk kalp işleme', puffstars:'yıldız', catfaces:'kedi', yarn:'kedi ip', shrooms:'orman', clover:'şans yaprak', cheese:'fare', stardust:'uzay galaksi', constell:'yıldız burç', planets:'satürn', fairylights:'yılbaşı ampul', firefly:'gece böcek', jellyfish:'deniz', led:'kalp aşk', damask:'altın', mandala:'altın', starrynight:'van gogh resim', meander:'yunan', embers:'ateş lav', rope:'ip'};
 for (const m of MATS) { const d = el(`<div><button type="button" title="${esc(m[4])}"><i></i>${m[1]}</button><button type="button" class="fav" aria-label="${m[1]}: favori">★</button></div>`); d.children[0].onclick = () => { setMat(S.part, {...(S.part === 'cat' ? {mix:'multiply'} : {}), ...blank(m[0], slot())}); build(); changed(); }; d.children[1].onclick = () => { S.favs = S.favs.includes(m[0]) ? S.favs.filter(x => x !== m[0]) : [...S.favs, m[0]]; store(); sift(); }; tiles.set(m[0], d); gallery.children[2].append(d); }
 gallery.children[2].addEventListener('scroll', () => { if (gallery.isConnected) galTop = gallery.children[2].scrollTop; });
 gallery.querySelector('input').oninput = e => { find = plain(e.target.value.trim()); sift(); };
@@ -241,6 +257,33 @@ function tabFx(){
     h2('Uçuşanlar'), s('Yanıp sönen yıldız', 'stars', 150, 1), s('Işıltı', 'sparkle', 100, 1), s('Süzülen yıldız', 'floaters', 40, 1), s('Kar', 'snow', 150, 1), s('Yağmur', 'rain', 200, 1), h2('Gökyüzü'), s('Güneş', 'sun', 1), s('Bulut', 'cloud', 1), s('Sis', 'fog', 1), s('Gece', 'night', 1), s('Fırtına', 'storm', 1, 1),
     h2('Sim'), seg([['flakesFrame', 'Çerçevede'], ['flakesArt', 'Resimde']], k => l.fx?.[k] ?? d[k], k => put('fx', k, !(l.fx?.[k] ?? d[k]))), btn('↺ Efektleri sıfırla', () => { back('fx'); build(); changed(); })];
 }
+const EMO = {'🐱 Kedi ve hayvan':'🐱 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🐈 🐈‍⬛ 🐾 🐟 🐠 🐡 🦐 🦀 🐙 🐭 🐁 🐹 🐰 🐇 🐶 🐻 🐼 🐻‍❄️ 🐨 🦊 🦁 🐯 🐮 🐷 🐸 🐵 🐔 🐧 🐤 🐣 🦆 🦉 🦄 🐝 🦋 🐞 🐌 🐢 🦖 🐉 🐬 🐳 🦭 🦔 🦦 🦥', '💖 Kalp ve ışıltı':'❤️ 🧡 💛 💚 💙 💜 🩷 🩵 🤍 🖤 🤎 💖 💗 💓 💞 💕 💘 💝 💟 ❣️ 💌 💋 ✨ 🌟 ⭐ 💫 ⚡ 🔥 💥 🌈 ☀️ 🌙 🌛 🌞 ☁️ ❄️ 💧 🫧 💎 👑 🏆 🥇 🎀 🎁 🎉 🎊 🎈 🪩 🔮 🪄 🧿 🍀', '🌸 Doğa':'🌸 🌺 🌹 🥀 🌷 🌻 🌼 💐 🪷 🪻 🌱 🌿 ☘️ 🍃 🍂 🍁 🌵 🌴 🌲 🎄 🍄 🐚 🪸 🪨 🌊 🌍 🪐 ☄️ 🌌 🌋 🏝️ ⛄ ☃️ 🌧️ ⛈️ 🌪️', '🍓 Yiyecek':'🍓 🍒 🍎 🍑 🍋 🍊 🍉 🍇 🫐 🍍 🥝 🥑 🌽 🥕 🍞 🥐 🧀 🍕 🍔 🍟 🍣 🍙 🍜 🍩 🍪 🎂 🍰 🧁 🍦 🍭 🍬 🍫 🍿 🧋 ☕ 🍵 🥛 🍯', '😊 Yüz':'😊 😍 🥰 😘 😎 🤩 🥳 😜 🤭 🥹 😭 😡 😴 🤯 🥶 😈 👻 💀 👽 🤖 🎃 🤡 👀 👅 💅 💪 ✌️ 🤞 🤟 🫶 🙌 👏 🧚 🧜 🧙 🦸', '🎮 Eşya':'🎮 🕹️ 🎲 🎯 🎨 🎸 🎧 🎵 🎶 🎬 📷 💡 🔔 🔑 🗝️ 🔒 ⚔️ 🛡️ 🏹 🧶 🧸 🪆 🎐 🏮 🪁 🚀 🛸 ✈️ 🚗 ⛵ ⚓ 🏰 🎡 🎠 ⌛ ⏰ 💰 💣 🧨 📌 ✂️ 🖍️ ✅ ❌ ❗ ❓ 💯 ♾️ ♠️ ♥️ ♦️ ♣️ ☯️ ☮️'};
+const SHAPE_TR = {heart:'Kalp', star:'Yıldız', paw:'Pati', flower:'Çiçek', ear:'Kulak', bow:'Fiyonk', crown:'Taç', snow:'Kar tanesi', pearl:'Top', planet:'Gezegen', gem:'Mücevher', shell:'İstiridye', bell:'Zil', catplanet:'Kedi gezegen', cherry:'Kiraz çiçeği', snowcat:'Kardan kedi'};
+let emoGroup = Object.keys(EMO)[0], markCol = ['#ff5d92', '#ffc1d8']; const markPics = new Map(), markPic = m => { const k = JSON.stringify([m.k, m.v, m.a, m.b, m.line, m.lc, m.flip]); if (!markPics.has(k)) { if (markPics.size > 300) markPics.clear(); markPics.set(k, paint.markCanvas({...m, s:40, line:(m.line || 0) * 2}, 1.6, app.SHAPES).cv.toDataURL()); } return markPics.get(k); };
+const MAX_MARKS = 80, full_ = n => marks().length + n > MAX_MARKS && (say(`Bir kartta en fazla ${MAX_MARKS} süs olabilir`), true);
+function addMark(k, v){ if (!v || full_(1)) return; const n = marks().length, m = {k, v, x:50 + (n % 5 - 2) * 9, y:28 + (n % 3) * 9, s:k === 'text' ? 9 : 16, ...(k === 'emoji' ? {} : {a:markCol[0], b:markCol[1]}), ...(isBack() ? {back:true} : {})}; marks().push(m); sel = m; build(); changed(); say('Eklendi. Kartın üstünde sürükle ya da istediğin yere tıkla'); }
+function dropIt(){ const l = marks(), i = l.indexOf(sel); if (i < 0) return; l.splice(i, 1); sel = l[Math.min(i, l.length - 1)] || null; build(); changed(); }
+function spread(m, list){ if (full_(list.length)) return; marks().push(...list.map(p => ({...copy(m), ...p, x:+p.x.toFixed(1), y:+p.y.toFixed(1)}))); build(); changed(); }
+function tabMark(){
+  const m = chosen(), list = L().marks || [], grid = el('<div class="em"></div>'), shapes = el('<div class="em"></div>');
+  for (const e of EMO[emoGroup].split(' ')) grid.append(btn(e, () => addMark('emoji', e)));
+  for (const [k, t] of [...Object.entries(paint.MARK_SHAPES).map(([k, s]) => [k, s[0]]), ...Object.keys(app.SHAPES).map(k => [k, SHAPE_TR[k] || k])]) shapes.append(btn(`<img alt="${t}" src="${markPic({k:'shape', v:k, a:markCol[0], b:markCol[1]})}">`, () => addMark('shape', k), t));
+  const typed = (place_, max, k, tip) => { const i = el(`<input type="text" maxlength="${max}" placeholder="${place_}" aria-label="${place_}">`), go = () => { const v = i.value.trim(); if (v) addMark(k, v); }; i.onkeydown = e => { if (e.key === 'Enter') go(); }; const r = el('<div class="cl"></div>'); r.append(i, btn('Ekle', go, tip)); return r; };
+  const out = [hint('Birini seç, karta gelir. Sonra <b>kartın üstünde sürükle</b> ya da istediğin yere tıkla. Arkaya koymak için önce kartı çevir.')];
+  if (list.length) { const r = el('<div class="mk"></div>'); list.forEach(x => { const b = btn('', () => { sel = x; if (!!x.back !== isBack()) flip(); build(); }, (x.back ? 'Arka yüzde: ' : '') + (x.k === 'shape' ? paint.MARK_SHAPES[x.v]?.[0] || SHAPE_TR[x.v] : x.v)); b.style.backgroundImage = `url('${markPic(x)}')`; b.style.backgroundSize = 'contain'; b.classList.toggle('on', x === m); b.setAttribute('aria-label', b.title); r.append(b); }); out.push(h2(`Karttakiler (${list.length})`), r); }
+  if (m) {
+    const sl = (t, k, d, a, b, st) => slider(t, m[k] ?? d, a, b, v => { m[k] = v; }, d, st), at = list.indexOf(m), go = d => () => { list.splice(at, 1); list.splice(Math.max(0, Math.min(list.length, at + d)), 0, m); build(); changed(); }, up = m.k === 'shape';
+    if (m.k === 'text') { const i = el(`<div class="r2"><span>Yazı</span><input type="text" maxlength="40" value="${esc(m.v)}"></div>`); i.lastChild.oninput = e => { m.v = e.target.value || ' '; changed(); }; out.push(i); }
+    if (m.k !== 'emoji') out.push(swatches('Renkleri', [m.a, m.b], v => { [m.a, m.b] = markCol = [...v]; }));
+    out.push(sl('Boyu', 's', 16, 2, 90, .5), sl('Açı', 'turn', 0, -180, 180, 1), sl('Yatay yeri', 'x', 50, 0, 100, .5), sl('Dikey yeri', 'y', 70, 0, 140, .5), sl('Görünürlük', 'op', 1, .05, 1), sl('Sticker kenarı', 'line', 0, 0, 3, .1)); if (m.line) out.push(swatches('Kenarın rengi', [m.lc || '#ffffff'], v => { m.lc = v[0]; }));
+    out.push(el('<small>Yüzeyi</small>'), seg(Object.entries(paint.FINISH).map(([k, f]) => [k, f[0]]), k => (m.fin || 'paper') === k, k => { m.fin = k; }), el('<small>Nerede dursun</small>'), seg(m.back ? [['top', 'En üstte'], ['print', 'Yazıların altında']] : [['top', 'En üstte'], ['print', 'Yazıların altında'], ['cat', 'Kedinin arkasında']], k => (m.at || 'top') === k, k => { m.at = k; }),
+      row(btn('🪞 Ters çevir', () => { m.flip = !m.flip; build(); changed(); }), btn(m.drop ? '✓ Gölge' : 'Gölge', () => { m.drop = !m.drop; build(); changed(); }), btn('⬆️ Öne al', go(1)), btn('⬇️ Arkaya al', go(-1))),
+      row(btn('➕ Çoğalt', () => { if (full_(1)) return; const n = {...copy(m), x:Math.min(96, m.x + 7), y:Math.min(136, m.y + 7)}; marks().push(n); sel = n; build(); changed(); }), btn('↔️ Karşısına da koy', () => spread(m, [{x:100 - m.x, y:m.y, turn:-(m.turn || 0), flip:!m.flip}])), btn('🔲 4 köşeye', () => { const t = m.turn || 0; spread(m, [{x:100 - m.x, y:m.y, turn:-t, flip:!m.flip}, {x:m.x, y:140 - m.y, turn:up ? 180 - t : t, flip:up ? !m.flip : m.flip}, {x:100 - m.x, y:140 - m.y, turn:up ? 180 + t : -t, flip:up ? m.flip : !m.flip}].map(p => ({...p, turn:(p.turn + 540) % 360 - 180}))); }, 'Öbür üç köşeye de koyar'),
+        btn('⭕ Kenara diz', () => { const P = []; for (let i = 0; i < 24; i++) { let d = i / 24 * 444; P.push(d < 91 ? {x:4.5 + d, y:4.5} : (d -= 91) < 131 ? {x:95.5, y:4.5 + d} : (d -= 131) < 91 ? {x:95.5 - d, y:135.5} : {x:4.5, y:135.5 - (d - 91)}); } const s = Math.min(m.s, 7); spread({...m, s}, P); }, 'Kartın kenarı boyunca 24 tane'), btn('🗑️ Sil', dropIt, 'Delete tuşu')));
+  }
+  out.push(h2('Emoji'), seg(Object.keys(EMO).map(k => [k, k.split(' ')[0]]), k => k === emoGroup, k => { emoGroup = k; }), grid, typed('Başka bir emoji yapıştır', 12, 'emoji', 'Windows: Win + nokta · Mac: Ctrl + Cmd + Boşluk'), h2('Şekil'), shapes, h2('Yazı'), typed('Karta yazılacak yazı', 40, 'text', ''), list.length ? btn('🗑️ Hepsini kaldır', () => { delete L().marks; sel = null; build(); changed(); say('Kaldırıldı. ↩️ ile geri gelir'); }) : '');
+  return out.filter(Boolean);
+}
 const tabPic = () => [picture('Çerçeve resmi', 'frame', 'Bütün kartı kaplar, 1000×1400 iyi olur', 'image/jpeg'), picture('Resmin arka planı', 'art', 'Kedinin arkasına gelir', 'image/jpeg'), picture('Üst katman', 'over', 'Şeffaf PNG: süs, desen, kenarlık. Kedi ve isim üstte kalır', 'image/png'), btn('🖌️ Elle çiz', () => openPad())];
 function tabBox(){
   const k = S.rar;
@@ -279,7 +322,7 @@ function tabSaved(){
   const other = el(`<select aria-label="Başka karttan al"><option value="">Kart seç…</option>${cards().filter(k => k !== S.rar && (S.looks[k] || isSer(k))).map(k => `<option value="${k}">${title(k)}</option>`).join('')}</select>`); other.onchange = () => { const l = copy(L(other.value)); if (isSer(S.rar)) l.base = SER[S.rar].base; else { delete l.base; delete l.gold; } S.looks[S.rar] = l; build(); changed(); say('Alındı'); };
   return [h2('Bu tasarımı sakla'), row(name, btn('⭐ Sakla', () => { S.saved.unshift({n:name.value.trim() || title(S.rar), look:copy(L()), pic:ctl ? small() : ''}); store(); build(); say('Saklandı'); })), S.saved.length ? list : hint('Henüz saklanan tasarım yok. Farklı denemelerini burada biriktirebilirsin.'), h2('Başka bir kartın tasarımını al'), other,
     h2('Sıfırla'), row(btn(`🗑️ ${title(S.rar)} tasarımını sıfırla`, () => { S.looks[S.rar] = first(S.rar); if (KIT0[S.rar]) delete S.kits[S.rar]; dressKits(); build(); changed(); say('Sıfırlandı. ↩️ ile dönebilirsin'); })),
-    h2('Kısayollar'), el('<small><kbd>Ctrl Z</kbd> geri al · <kbd>Ctrl Y</kbd> ileri · <kbd>F</kbd> çevir · <kbd>Boşluk</kbd> kendi dönsün · <kbd>0</kbd> düzelt · <kbd>E</kbd> basılı tut: eski hali · <kbd>D</kbd> zemin · <kbd>R</kbd> şaşırt beni · tekerlek: yakınlaştır · ayarın adına çift tıkla: eski değer</small>')];
+    h2('Kısayollar'), el('<small><kbd>Ctrl Z</kbd> geri al · <kbd>Ctrl Y</kbd> ileri · <kbd>F</kbd> çevir · <kbd>Boşluk</kbd> kendi dönsün · <kbd>0</kbd> düzelt · <kbd>E</kbd> basılı tut: eski hali · <kbd>D</kbd> zemin · <kbd>R</kbd> şaşırt beni · Süs sayfasında ok tuşları: seçili süsü oynat, <kbd>Delete</kbd>: sil · tekerlek: yakınlaştır · ayarın adına çift tıkla: eski değer</small>')];
 }
 function small(){ ctl.snap(); const c = document.createElement('canvas'), src = scene.querySelector('canvas.card3d'); c.width = 200; c.height = Math.round(200 * src.height / src.width); ctl.snap(); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c.toDataURL('image/webp', .8); }
 async function showAll(){   // every card once, as it looks now
@@ -289,7 +332,7 @@ async function showAll(){   // every card once, as it looks now
   Object.assign(pose, was); painting = false; painted = ''; show();
 }
 
-const TABS = {mat:['💎', 'Materyal', tabMat], col:['🎨', 'Renk', tabColor], shine:['✨', 'Parlaklık', tabShine], fx:['🌟', 'Efekt', tabFx], pic:['🖼️', 'Çizim', tabPic], box:['📦', 'Paket', tabBox], test:['🧪', 'Deneme', tabTest], saved:['⭐', 'Tasarımlar', tabSaved]};
+const TABS = {mat:['💎', 'Materyal', tabMat], col:['🎨', 'Renk', tabColor], shine:['✨', 'Parlaklık', tabShine], fx:['🌟', 'Efekt', tabFx], mark:['🧸', 'Süs', tabMark], pic:['🖼️', 'Çizim', tabPic], box:['📦', 'Paket', tabBox], test:['🧪', 'Deneme', tabTest], saved:['⭐', 'Tasarımlar', tabSaved]};
 function who(){ $('#who').innerHTML = `<optgroup label="Nadirlikler">${RAR.map(k => `<option value="${k}">${CAP[k]}</option>`).join('')}</optgroup><optgroup label="Özel seriler">${Object.keys(KITS).map(k => `<option value="${k}">${esc(title(k))}</option>`).join('')}</optgroup>`; $('#who').value = S.rar; }
 $('#who').onchange = e => { S.rar = e.target.value; S.off = []; S.fx = []; build(); changed(); };
 let shown = '';
@@ -304,8 +347,7 @@ async function openPad(){
   const u = $('#under').getContext('2d'); u.clearRect(0, 0, 1000, 1400); ix.clearRect(0, 0, 1000, 1400); undo.length = 0;
   const put = (s, c) => new Promise(ok => { const i = new Image(); i.onload = () => { c.drawImage(i, 0, 0, 1000, 1400); ok(); }; i.onerror = ok; i.src = s; });
   // the card itself, flat, as a guide under the drawing
-  const paint = await load('./card3d-paint.js?v=13'), c = card(), host = await paint.layOut(app.cardHTML(c, true));
-  try { const l = full(), f = await paint.paintFace(host, 'front', c, {...app.kit, TEX:app.drawAll}, CONFIG.parts, {...l, images:{...l.images, over:undefined}}); u.globalAlpha = .75; u.drawImage(f.color, 0, 0, 1000, 1400); u.globalAlpha = 1; } finally { host.remove(); }
+  const l = L(), c = card(), f = await engine.flat({card:c, html:app.cardHTML(c, true), look:{...l, images:{...l.images, over:undefined}}, kit:{...app.kit, TEX:app.drawAll}}); u.globalAlpha = .75; u.drawImage(f, 0, 0, 1000, 1400); u.globalAlpha = 1;
   if (L().images?.over) await put(L().images.over, ix);
   $('#pad').classList.add('on');
 }
